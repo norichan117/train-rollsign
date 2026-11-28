@@ -746,8 +746,8 @@ function drawLED223(){
     var numSize = ROWS*(num.length>1 ? 0.32 : 0.40);
     var nm = maskOf(function(x){ drawDots(x, num, carCx, ROWS*0.44, numSize, 700, '#fff', 'center', 0.92); });
     plotMask(c2, nm, JP);
-    var gmSize = Math.min(ROWS*0.29, carW*0.56);
-    var gm = maskOf(function(x){ drawDots(x, '号車', carCx, ROWS*0.76, gmSize, 700, '#fff', 'center', 0.84); }, 66);
+    var gmSize = Math.min(ROWS*0.31, carW*0.58);
+    var gm = maskOf(function(x){ drawDots(x, '号車', carCx, ROWS*0.77, gmSize, 600, '#fff', 'center', 0.86); }, 88);
     plotMask(c2, gm, '#d4dc00');
   }
 
