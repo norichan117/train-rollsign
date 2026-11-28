@@ -16,7 +16,7 @@
     --amber:#f0b64a;
     --red:#c8372a;
     --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;
-    --bleed:0.30;
+    --bleed:0.24;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -368,8 +368,8 @@
       </div>
       <div class="sliderrow">
         <span>透け具合</span>
-        <input type="range" id="bleedRange" min="0" max="100" value="30" aria-label="裏透けの強さ">
-        <span id="bleedVal">30%</span>
+        <input type="range" id="bleedRange" min="0" max="100" value="24" aria-label="裏透けの強さ">
+        <span id="bleedVal">24%</span>
       </div>
       <p class="hintline">幕の裏側の印刷が蛍光灯に透けて、上下逆の文字がうっすら見えます。0%で完全にOFF。</p>
     </div>
@@ -488,7 +488,7 @@ var PRESETS = [
 /* ---------- state ---------- */
 var state = {
   sound:true,
-  bleed:0.30,
+  bleed:0.24,
   orderIdx:0, typeIdx:0, destIdx:0,
   orders:ORDERS.slice(),
   types:TYPES.slice(),
@@ -662,7 +662,7 @@ Roll.prototype.fit = function(){
     while(fs > 8 && guard < 70){
       MCTX.font = '800 ' + fs + 'px ' + FONT;
       var tw = MCTX.measureText(t).width + t.length*fs*0.08;
-      if(tw <= w - 22) break;
+      if(tw <= w - Math.max(24, w*0.09)) break;
       fs -= 1; guard++;
     }
     f.style.fontSize = Math.max(8, fs) + 'px';
@@ -951,7 +951,7 @@ $('#bleedBtn').addEventListener('click', function(){
   var on = !this.classList.contains('on');
   this.classList.toggle('on', on);
   if(on){
-    var v = Number($('#bleedRange').value) || 30;
+    var v = Number($('#bleedRange').value) || 24;
     state.bleed = v/100;
   } else {
     state.bleed = 0;
