@@ -754,14 +754,14 @@ function drawLED223(){
   var x0 = carW + Math.max(4, Math.round(COLS*0.03)), maxDots = COLS - x0 - 4;
 
   /* 行先（日本語）— 細身で縦長のJR西日本LED文字 */
-  var js = dotTextSize(g, dest, maxDots, ROWS*0.58, 700, 0.94);
-  var jm = maskOf(function(x){ drawDots(x, dest, x0, ROWS*0.66, js, 700, '#fff', 'left', 0.94); });
+  var js = dotTextSize(g, dest, maxDots, ROWS*0.58, 600, 0.94);
+  var jm = maskOf(function(x){ drawDots(x, dest, x0, ROWS*0.66, js, 600, '#fff', 'left', 0.94); }, 104);
   plotMask(c2, jm, JP);
 
   /* 行先（英語） */
   if(en){
-    var es = dotTextSize(g, en, maxDots, ROWS*0.18, 700, 0.98);
-    var em = maskOf(function(x){ drawDots(x, en, x0, ROWS*0.95, es, 700, '#fff', 'left', 0.98); });
+    var es = dotTextSize(g, en, maxDots, ROWS*0.18, 600, 0.98);
+    var em = maskOf(function(x){ drawDots(x, en, x0, ROWS*0.95, es, 600, '#fff', 'left', 0.98); }, 92);
     plotMask(c2, em, EN);
   }
 
