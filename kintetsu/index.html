@@ -3,292 +3,367 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16110c">
-<title>近鉄ホーム ロール式方向幕</title>
+<meta name="theme-color" content="#14171a">
+<title>近鉄 字幕回転式発車標（河内長野駅）</title>
 <style>
   :root{
-    --bg:#120e0a;
-    --card:#1d1712;
-    --card2:#241c15;
-    --line:#3a2f24;
-    --txt:#f2e8d6;
-    --sub:#b3a28c;
-    --amber:#f0b64a;
-    --red:#c8372a;
-    --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;
-    --bleed:0.24;
+    --bg:#0e1012;
+    --ink:#e8e4dc;
+    --sub:#9a948a;
+    --amber:#f0a63c;
+    --line:#2e3337;
+    --font:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif;
+    --film:#f7faf0;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
     background:
-      radial-gradient(1100px 500px at 50% -5%, #2a2018 0%, transparent 62%),
-      radial-gradient(800px 500px at 50% 115%, #1c150f 0%, transparent 60%),
+      radial-gradient(1100px 520px at 50% -8%, #23282c 0%, transparent 62%),
+      radial-gradient(800px 480px at 50% 118%, #14181b 0%, transparent 60%),
       var(--bg);
-    color:var(--txt);
+    color:var(--ink);
     font-family:var(--font);
     min-height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);
   }
   .topbar{
     display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:14px clamp(12px,3vw,28px) 8px;max-width:1360px;margin:0 auto;
+    padding:14px clamp(12px,3vw,28px) 8px;max-width:1240px;margin:0 auto;
   }
   .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
   .brand>div{min-width:0}
   .brand .mark{
-    flex:none;width:42px;height:42px;border-radius:10px;
-    background:linear-gradient(160deg,#c8372a,#8d2118);
-    display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff4e2;
-    box-shadow:0 4px 14px rgba(160,40,25,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    flex:none;width:42px;height:42px;border-radius:9px;
+    background:linear-gradient(160deg,#c9302a,#8d1c17);
+    display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff3e2;
+    box-shadow:0 4px 14px rgba(160,40,25,.4), inset 0 1px 0 rgba(255,255,255,.28);
     font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
   }
-  .brand h1{margin:0;font-size:clamp(13px,2.4vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-  .brand p{margin:2px 0 0;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand h1{margin:0;font-size:clamp(13px,2.4vw,19px);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{margin:3px 0 0;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tools{display:flex;gap:8px;flex:none}
   .tool{
-    appearance:none;border:1px solid #443628;background:#221a13;color:#e5d7c2;
-    font-family:var(--font);font-size:12.5px;font-weight:600;border-radius:999px;
+    appearance:none;border:1px solid #343a3e;background:#1a1e21;color:#cfc9bd;
+    font-family:var(--font);font-size:12.5px;font-weight:700;border-radius:999px;
     padding:9px 13px;cursor:pointer;transition:.16s;white-space:nowrap;
   }
-  .tool:hover{background:#2c2219}
-  .tool.on{color:#241404;background:linear-gradient(180deg,#ffd98c,#eaa93f);border-color:#eaa93f;box-shadow:0 0 14px rgba(240,180,70,.3)}
-  @media(max-width:430px){
-    .brand .mark{width:34px;height:34px;font-size:14px}
+  .tool:hover{background:#22272b;border-color:#444b50}
+  .tool.on{color:#2a1600;background:linear-gradient(180deg,#ffd489,#eaa63c);border-color:#eaa63c;box-shadow:0 0 14px rgba(240,166,60,.28)}
+  @media(max-width:480px){
+    .brand .mark{width:34px;height:34px;font-size:14px;border-radius:8px}
     .brand p{display:none}
     .tool{padding:8px 10px;font-size:11.5px}
   }
 
-  main{max-width:1360px;margin:0 auto;padding:0 clamp(10px,3vw,28px) 40px}
+  main{max-width:1240px;margin:0 auto;padding:0 clamp(8px,2.4vw,24px) 44px}
 
-  /* ===== board ===== */
-  .stage{display:flex;flex-direction:column;align-items:center;padding:clamp(8px,2vw,18px) 0 0}
-  .board{
-    width:min(100%,1080px);position:relative;
-    border-radius:16px;
-    padding:clamp(9px,1.5vw,16px);
-    background:
-      linear-gradient(180deg,#cfc6b1 0%,#b8ae97 18%,#a99f88 55%,#8e846e 100%);
-    box-shadow:
-      0 26px 60px rgba(0,0,0,.7),
-      0 2px 0 rgba(255,255,255,.35) inset,
-      0 -6px 18px rgba(0,0,0,.35) inset;
-  }
-  .board::before{
-    content:"";position:absolute;inset:5px;border-radius:12px;pointer-events:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), inset 0 0 0 3px rgba(0,0,0,.08);
-  }
-  .screw{position:absolute;width:9px;height:9px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#e8e2d2,#7d7566 60%,#403b33);
-    box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.25);}
-  .screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:rgba(0,0,0,.35);transform:rotate(20deg)}
-  .screw.tl{top:7px;left:7px}.screw.tr{top:7px;right:7px}.screw.bl{bottom:7px;left:7px}.screw.br{bottom:7px;right:7px}
+  /* ================= stage ================= */
+  .stage{display:flex;flex-direction:column;align-items:center;padding:clamp(6px,1.8vw,18px) 0 0}
 
-  .boardhead{
-    display:flex;align-items:center;gap:10px;padding:2px 6px 9px;position:relative;
-  }
-  .ktag{
-    font-size:10px;font-weight:800;letter-spacing:.18em;color:#fff2dd;
-    background:linear-gradient(180deg,#c8372a,#95241a);border-radius:3px;padding:3px 7px;
-    box-shadow:0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28);
-  }
-  .btitle{font-size:12px;font-weight:800;letter-spacing:.22em;color:#3a3125;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-  .bhead-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.18em;color:#5a5142;font-weight:700}
-  .lampdot{width:7px;height:7px;border-radius:50%;background:#ffd18a;box-shadow:0 0 10px #ffb347;animation:hum 7s infinite}
-
-  @keyframes hum{0%,100%{opacity:1}44%{opacity:1}45%{opacity:.72}46%{opacity:1}78%{opacity:.94}79%{opacity:1}}
-
-  .windows{
-    display:grid;grid-template-columns:.86fr 1.5fr 3.1fr;
-    gap:clamp(6px,1vw,10px);
-    aspect-ratio:5.4/1;
+  .cabinet{
     position:relative;
-  }
-  .unit{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
-  .ulabel{
-    font-size:9.5px;font-weight:800;letter-spacing:.2em;color:#4a4030;
-    padding-left:2px;text-shadow:0 1px 0 rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;
-  }
-  .win{
-    position:relative;overflow:hidden;flex:1;min-height:0;border-radius:4px;
-    background:#0e0b07;
+    width:min(100%,1080px);
+    aspect-ratio:1.72/1;
+    padding:2.2% 2.2% 1.7%;
+    border-radius:clamp(10px,1.9vw,24px);
+    background:
+      radial-gradient(130% 70% at 50% -12%, rgba(255,255,255,.10), transparent 62%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg,#4b5054 0%,#3b4044 18%,#2f3438 55%,#23282b 88%,#1b1f22 100%);
+    border:1px solid #565d61;
     box-shadow:
-      0 0 0 3px #2b231a,
-      0 0 0 4px #0c0a07,
-      0 6px 18px rgba(0,0,0,.55) inset;
+      0 30px 62px rgba(0,0,0,.72),
+      0 2px 0 rgba(255,255,255,.12) inset,
+      0 -6px 18px rgba(0,0,0,.55) inset;
+    container-type:inline-size;
+    display:flex;flex-direction:column;
+    isolation:isolate;
+  }
+  .cabinet::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.35);
+  }
+  /* corner + edge screws */
+  .scr{position:absolute;width:1.05cqw;height:1.05cqw;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#8d949a,#4a5055 58%,#202427 100%);
+    box-shadow:0 1px 2px rgba(0,0,0,.7), inset 0 0 0 .5px rgba(0,0,0,.55);z-index:7}
+  .scr::after{content:"";position:absolute;left:18%;right:18%;top:48%;height:.14cqw;background:rgba(0,0,0,.55);transform:rotate(24deg)}
+  .scr.s1{left:-.2%;top:46%}.scr.s2{right:-.2%;top:46%}
+  .scr.s3{left:50%;bottom:-.2%;transform:translateX(-50%)}
+  .scr.s4{left:1.4%;bottom:1.2%;opacity:.7}
+
+  /* ---------- top lamp band ---------- */
+  .cab-top{
+    position:relative;flex:0 0 30%;display:flex;align-items:center;justify-content:space-between;
+    padding:0 3% 1.4%;gap:3%;
+  }
+  .lampshell{
+    flex:1 1 auto;max-width:62%;height:80%;
+    display:flex;align-items:center;gap:4%;
+    padding:2.4% 3.4%;
+    border-radius:clamp(5px,1.1cqw,13px);
+    background:linear-gradient(180deg,#3c4145,#2b3033 62%,#23272a);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.11),
+      inset 0 -2px 6px rgba(0,0,0,.55),
+      0 2px 5px rgba(0,0,0,.45);
+  }
+  .lamp-unit{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%}
+  .lampwin{
+    width:100%;flex:0 0 44%;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:clamp(2px,.5cqw,6px);
+    background:linear-gradient(180deg,#0a0b0c,#14171a 60%,#0b0d0e);
+    box-shadow:
+      inset 0 2px 5px #000,
+      inset 0 -1px 0 rgba(255,255,255,.06),
+      inset 0 0 0 1px #3d4347,
+      0 1px 0 rgba(255,255,255,.06);
+    font-weight:900;letter-spacing:.16em;font-size:2.35cqw;
+    color:transparent;line-height:1;overflow:hidden;
+    transition:background .18s, box-shadow .18s, color .18s;
+  }
+  .lampcap{
+    flex:0 0 auto;font-size:1.6cqw;font-weight:700;letter-spacing:.16em;color:#71777b;line-height:1;
+    transition:color .18s;
+  }
+  .lamp-unit.on .lampwin{
+    background:
+      radial-gradient(120% 160% at 50% 38%, #ffe1a3 0%, #ffbb5c 38%, #f39a2b 70%, #dd8112 100%);
+    box-shadow:
+      0 0 2vw rgba(255,150,50,.5),
+      0 0 0.6vw rgba(255,200,120,.55),
+      inset 0 0 1.2vw rgba(255,246,214,.85),
+      inset 0 0 0 1px rgba(120,70,10,.5);
+    color:#331a00;
+  }
+  .lamp-unit.on .lampcap{color:#ffc980}
+
+  .platlamp{
+    flex:none;width:15.4%;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;
+    font-weight:900;line-height:1;font-size:7.1cqw;letter-spacing:-.02em;
+    color:#33383b;
+    background:
+      radial-gradient(circle at 38% 32%, #4e555a 0%, #2c3134 48%, #191d1f 82%, #14171a 100%);
+    box-shadow:
+      inset 0 0 0 .55cqw #2a2f32,
+      inset 0 0 0 .75cqw #4c5357,
+      inset 0 .5cqw 1.2cqw rgba(0,0,0,.75),
+      0 3px 8px rgba(0,0,0,.6);
+    transition:background .18s, box-shadow .18s, color .18s;
+  }
+  .platlamp.on{
+    color:#1e0f00;
+    background:
+      radial-gradient(circle at 42% 34%, #ffdfa4 0%, #ffc266 36%, #ffa53a 66%, #ef8c19 90%, #d47a11 100%);
+    box-shadow:
+      inset 0 0 0 .35cqw rgba(255,214,150,.55),
+      inset 0 0 0 .7cqw #b98a55,
+      inset 0 0 1.4cqw rgba(255,246,214,.35),
+      0 0 2.6cqw rgba(255,150,50,.42),
+      0 3px 9px rgba(0,0,0,.5);
+  }
+  .platlamp.off{color:#2a2e31}
+
+  /* ---------- display panel ---------- */
+  .panel{
+    position:relative;flex:1 1 auto;min-height:0;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:clamp(3px,.6vw,7px);
+    background:
+      radial-gradient(120% 90% at 22% 12%, rgba(255,255,255,.20), transparent 55%),
+      radial-gradient(90% 70% at 80% 90%, rgba(0,0,0,.12), transparent 60%),
+      repeating-linear-gradient(24deg, rgba(120,126,116,.045) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(-16deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg,#cdd0c9 0%,#c3c7c0 32%,#b9bdb6 68%,#adb2ab 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -2px 6px rgba(0,0,0,.25),
+      inset 0 0 0 1px rgba(0,0,0,.28),
+      0 2px 5px rgba(0,0,0,.45);
+  }
+  .panel .rivet{position:absolute;width:.9cqw;height:.9cqw;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#9aa09a,#6d736c 55%,#3d423c);
+    box-shadow:0 1px 1px rgba(0,0,0,.45), inset 0 0 0 .4px rgba(0,0,0,.4)}
+  .panel .rivet.r1{left:1.6%;top:8%}.panel .rivet.r2{right:1.6%;top:8%}
+  .panel .rivet.r3{left:1.6%;bottom:8%}.panel .rivet.r4{right:1.6%;bottom:8%}
+
+  .win{
+    position:relative;width:88%;height:84%;overflow:hidden;
+    background:var(--film);
+    box-shadow:
+      0 0 0 2px #0b0d0e,
+      0 0 0 3px #2b3033,
+      0 0 0 4px rgba(255,255,255,.25),
+      inset 0 8px 16px rgba(60,66,44,.35),
+      inset 0 -8px 16px rgba(60,66,44,.35),
+      0 6px 14px rgba(0,0,0,.35);
+    container-type:size;
     cursor:pointer;
     isolation:isolate;
   }
   .win::after{
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:4px;
+    content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
     background:
-      radial-gradient(130% 100% at 50% 0%, rgba(255,214,150,.20), transparent 62%),
-      linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 26%, rgba(0,0,0,.18) 100%);
+      radial-gradient(140% 130% at 50% 42%, rgba(255,255,244,.12), rgba(255,255,240,.03) 58%, transparent 78%),
+      linear-gradient(180deg, rgba(120,130,90,.16) 0%, transparent 12%, transparent 88%, rgba(120,130,90,.16) 100%);
     mix-blend-mode:screen;
   }
   .win::before{
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:4px;
-    box-shadow:inset 0 0 26px rgba(255,170,80,.35), inset 0 0 6px rgba(255,220,160,.5);
-    animation:hum 9s infinite;
+    content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+    box-shadow:inset 0 0 2.2vh rgba(120,110,60,.30);
   }
-  .strip{display:flex;flex-direction:column;will-change:transform;position:relative;z-index:2}
-  .rframe{
-    height:var(--fh,80px);width:100%;display:flex;align-items:center;justify-content:center;
-    white-space:nowrap;overflow:hidden;font-weight:800;letter-spacing:.08em;
-    position:relative;padding:0 10px;
-  }
-  .rframe::after{
-    content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
-    background:rgba(0,0,0,.22);box-shadow:0 1px 0 rgba(255,255,255,.06);
-  }
-  .rframe.flip{opacity:.92}
-  .rframe.flip .inin{transform:scaleY(-1)}
-  .rframe .inin{display:block;transform-origin:50% 50%}
-
-  /* paper texture on destination roll */
-  .rframe.dest{
+  .strip{position:relative;z-index:2;display:flex;flex-direction:column;will-change:transform}
+  .frame{
+    position:relative;flex:none;width:100%;height:var(--fh,120px);overflow:hidden;
     background:
-      repeating-linear-gradient(0deg, rgba(110,90,55,.05) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(110,90,55,.035) 0 1px, transparent 1px 4px),
-      linear-gradient(180deg,#f6f0db,#e8dfc4 60%,#ddd2b3);
-    color:#181510;
+      repeating-linear-gradient(0deg, rgba(150,160,120,.03) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, rgba(150,160,120,.018) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg,#fdfef9 0%,#f9fbf1 55%,#f2f6e9 100%);
+    background-color:#f8fbec;
   }
-  .rframe.dest.flip{
-    background:
-      repeating-linear-gradient(0deg, rgba(110,90,55,.05) 0 1px, transparent 1px 3px),
-      linear-gradient(180deg,#e3d9bd,#d3c7a6 60%,#c9bb98);
-  }
+  .finner{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.2% 1.7% 3%;transform-origin:50% 50%}
+  .frame.flip .finner{transform:rotate(180deg)}
 
-  /* ghost / see-through layer */
-  .bleed{
-    position:absolute;inset:0;z-index:3;pointer-events:none;
-    display:flex;align-items:center;justify-content:center;
-    transform:scaleY(-1);
-    filter:blur(2.1px);
-    opacity:var(--bleed);
-    transition:opacity .35s;
-    padding:0 10px;
+  .fmain{flex:1 1 auto;min-height:0;display:flex;gap:2.2%;align-items:center}
+  .finner:not(.nostops) .tbox{align-self:stretch}
+  .tbox{
+    flex:0 0 34%;min-width:0;
+    border:0.9cqh solid var(--c,#0aa);
+    border-radius:1.3cqh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 4%;
+    overflow:hidden;
   }
-  .bleed span{
-    display:block;white-space:nowrap;font-weight:800;letter-spacing:.08em;
-    transform:translate(-9%, 12px) scale(0.97);
+  .tjp{
+    font-weight:900;line-height:1;letter-spacing:.015em;white-space:nowrap;
+    color:var(--c,#0aa);
   }
-  body.rolling .bleed{opacity:0}
-
-  .rollbtns{display:flex;gap:6px}
-  .rbtn{
-    flex:1;appearance:none;cursor:pointer;font-family:var(--font);
-    border:1px solid #2e251b;background:linear-gradient(180deg,#4a3d2e,#2e251b);
-    color:#f0e2cb;font-size:11px;font-weight:800;border-radius:6px;padding:5px 4px;
-    box-shadow:0 1px 0 rgba(255,255,255,.16) inset, 0 2px 4px rgba(0,0,0,.4);
-    letter-spacing:.02em;white-space:nowrap;transition:.12s;
+  .trule{flex:none;width:96%;height:0.55cqh;background:var(--c,#0aa);margin:1.15cqh 0 .95cqh;opacity:.95}
+  .ten{
+    font-weight:700;line-height:1;letter-spacing:.12em;white-space:nowrap;
+    color:var(--c,#0aa);
   }
-  .rbtn:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(0,0,0,.5) inset}
+  .fdest{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:1%}
+  .dline{display:flex;align-items:flex-end;white-space:nowrap;min-width:0;overflow:hidden}
+  .dpre{font-weight:700;line-height:1;color:#4d524c;margin-right:.07em;padding-bottom:.05em;letter-spacing:0}
+  .dmain{font-weight:900;line-height:.98;color:#23271f;letter-spacing:.005em}
+  .den{font-weight:600;line-height:1;color:#5b605a;white-space:nowrap;overflow:hidden;letter-spacing:.10em;margin-top:.55em}
 
-  .stage-hint{margin-top:10px;font-size:11px;color:#8d7d69;text-align:center;line-height:1.5;padding:0 10px}
+  .fstops{flex:none;display:flex;align-items:center;gap:1.6%;margin-top:1.6%;height:21%}
+  .finner.nostops .fstops{display:none}
+  .sstop{
+    flex:none;background:#14171a;color:#fff;font-weight:700;line-height:1;
+    padding:.34em .42em;letter-spacing:.06em;border-radius:.2em;
+    box-shadow:0 0 0 .12em #fff inset;
+  }
+  .stxt{flex:1 1 auto;min-width:0;color:#1d211c;font-weight:700;white-space:nowrap;overflow:hidden;letter-spacing:.01em}
 
-  /* ===== console ===== */
-  .panel{margin-top:clamp(12px,2vw,20px);display:grid;gap:12px}
-  @media(min-width:920px){ .panel{grid-template-columns:1fr 1fr} .span2{grid-column:1/-1} }
+  /* tiny indicator lamp on the cabinet (as in the photo) */
+  .indicator{position:absolute;right:1.6%;bottom:1.2%;width:.75cqw;height:.75cqw;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#8ff0e2,#19b9a6 60%,#0a6f63);
+    box-shadow:0 0 1.2cqw rgba(40,220,200,.55);z-index:7;opacity:.9}
+
+  .stage-hint{margin-top:10px;font-size:11px;color:#7d7a72;text-align:center;line-height:1.55;padding:0 12px}
+
+  /* ================= controls ================= */
+  .controls{margin-top:clamp(14px,2.4vw,24px);display:grid;gap:12px}
+  @media(min-width:900px){.controls{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
   .card{
-    background:linear-gradient(180deg,rgba(38,29,21,.95),rgba(24,18,13,.95));
-    border:1px solid #392d22;border-radius:14px;padding:13px 14px 15px;
-    box-shadow:0 6px 18px rgba(0,0,0,.4);
+    min-width:0;
+    background:linear-gradient(180deg,rgba(30,35,38,.95),rgba(19,23,26,.95));
+    border:1px solid #2d3336;border-radius:14px;padding:13px 14px 15px;
+    box-shadow:0 8px 20px rgba(0,0,0,.32);
   }
-  .glabel{
-    font-size:11px;font-weight:800;letter-spacing:.13em;color:#c0a887;
-    margin:0 0 9px;display:flex;align-items:center;gap:8px;
-  }
-  .glabel .n{color:#7b6a56;font-weight:600;letter-spacing:.04em;font-size:10px}
+  .glabel{font-size:11px;font-weight:800;letter-spacing:.14em;color:#a9a294;margin:0 0 9px;display:flex;align-items:center;gap:8px}
+  .glabel .n{color:#6c675e;font-weight:600;letter-spacing:.04em;font-size:10px}
   .chips{display:flex;flex-wrap:wrap;gap:7px}
   .chip{
     appearance:none;cursor:pointer;font-family:var(--font);
-    border:1px solid #423427;background:#2a2118;color:#e8dcc8;
-    border-radius:8px;padding:7px 11px;font-size:13px;font-weight:800;
+    border:1px solid #3a4145;background:#232a2d;color:#ddd7ca;
+    border-radius:8px;padding:8px 11px;font-size:13px;font-weight:800;
     display:inline-flex;align-items:center;gap:7px;transition:.15s;line-height:1.15;
   }
-  .chip:hover{background:#332a1f}
-  .chip.sel{border-color:#f0b64a;box-shadow:0 0 0 1px #f0b64a inset, 0 0 12px rgba(240,182,74,.18)}
-  .chip .sw{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-  .chip.preset{font-size:12.5px;font-weight:700;background:#241c14;border-color:#3d3125}
-  .chip.preset::before{content:"▶";font-size:9px;color:#f0b64a}
+  .chip:hover{background:#2b3337}
+  .chip.sel{border-color:#f0a63c;box-shadow:0 0 0 1px #f0a63c inset,0 0 12px rgba(240,166,60,.16)}
+  .chip .sw{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
   .chip.destchip{font-weight:700;font-size:12.5px}
-  .destscroll{max-height:150px;overflow:auto}
+  .chip.plat{min-width:40px;justify-content:center;font-size:13.5px}
+  .destscroll{max-height:158px;overflow:auto;padding-right:2px}
   .destscroll::-webkit-scrollbar{width:6px}
-  .destscroll::-webkit-scrollbar-thumb{background:#4a3a29;border-radius:3px}
+  .destscroll::-webkit-scrollbar-thumb{background:#414a4e;border-radius:3px}
 
-  .showbtn{
-    appearance:none;cursor:pointer;font-family:var(--font);border:0;border-radius:11px;
-    padding:11px 16px;font-size:13px;font-weight:800;color:#2a1600;
-    background:linear-gradient(180deg,#ffd98c,#eaa93f);
-    box-shadow:0 6px 16px rgba(230,170,60,.22);white-space:nowrap;
+  .seg{display:flex;gap:6px;background:#12171a;border:1px solid #2b3236;border-radius:11px;padding:4px}
+  .seg button{
+    flex:1;min-width:0;appearance:none;border:0;background:transparent;color:#a7a196;
+    font-family:var(--font);font-size:13px;font-weight:800;border-radius:8px;
+    padding:10px 8px;cursor:pointer;transition:.15s;white-space:nowrap;
   }
-  .showbtn.playing{background:linear-gradient(180deg,#ff9b86,#d8482f);color:#fff4ec}
-  .switch{
+  .seg button.on{background:linear-gradient(180deg,#3a3529,#2a261c);color:#ffd79a;box-shadow:0 0 0 1px rgba(240,166,60,.45) inset}
+
+  .rollctl{display:flex;gap:8px;flex-wrap:wrap}
+  .rbtn{
     appearance:none;cursor:pointer;font-family:var(--font);font-size:12.5px;font-weight:800;
-    border-radius:999px;padding:8px 13px;border:1px solid #423427;background:#2a2118;color:#c3b19a;
-    display:inline-flex;align-items:center;gap:8px;transition:.15s;
+    border:1px solid #3a4145;background:linear-gradient(180deg,#333a3e,#232a2d);color:#e6dfd1;
+    border-radius:9px;padding:11px 13px;letter-spacing:.02em;
+    box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
-  .switch .knob{width:28px;height:16px;border-radius:999px;background:#4d4030;position:relative;transition:.18s}
-  .switch .knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#a2927c;transition:.18s}
-  .switch.on{color:#fff0d8;border-color:#8a6a35;background:#31240f}
-  .switch.on .knob{background:#d99b31}
-  .switch.on .knob::after{left:14px;background:#fff6e6}
+  .rbtn:active{transform:translateY(1px)}
+  .rbtn.show{background:linear-gradient(180deg,#5a4a22,#3a3016);border-color:#7a6330;color:#ffd79a}
+  .rbtn.show.playing{background:linear-gradient(180deg,#6a3428,#43201a);border-color:#8d4636;color:#ffd0c2}
 
-  .sliderrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:11px;color:#a9987f}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;height:4px;border-radius:3px;
-    background:#4a3a29;flex:1;outline:none;max-width:190px;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
-    background:#f0b64a;border:2px solid #2a2118;cursor:pointer;
-  }
-  .hintline{font-size:11px;color:#8d7d69;line-height:1.6;margin:9px 0 0}
+  .hintline{font-size:11px;color:#827d73;line-height:1.6;margin:9px 0 0}
+  .kicker{font-size:10.5px;color:#827d73;letter-spacing:.02em;margin:0 0 10px;line-height:1.6}
 
   .setgrid{display:grid;gap:10px;grid-template-columns:1fr}
-  @media(min-width:620px){.setgrid{grid-template-columns:1fr 1fr}}
+  @media(min-width:640px){.setgrid{grid-template-columns:1fr 1fr}}
   .field{display:flex;flex-direction:column;gap:5px;min-width:0}
-  .field label{font-size:11px;color:#a9987f;font-weight:700}
+  .field label{font-size:11px;color:#a9a294;font-weight:700}
   .rowin{display:flex;gap:6px;align-items:center;min-width:0}
   .rowin input[type=text]{
-    flex:1;min-width:0;background:#150f0a;border:1px solid #3d3125;border-radius:8px;
-    color:#f7eeda;font-family:var(--font);font-size:14px;font-weight:700;padding:9px 10px;
+    flex:1;min-width:0;background:#0e1214;border:1px solid #333b3f;border-radius:8px;
+    color:#f4efe4;font-family:var(--font);font-size:14px;font-weight:700;padding:9px 10px;
   }
-  .rowin input[type=text]:focus{outline:none;border-color:#d99b31;box-shadow:0 0 0 2px rgba(217,155,49,.18)}
-  .rowin input[type=color]{
-    flex:none;width:38px;height:38px;padding:0;border:1px solid #3d3125;border-radius:8px;background:#150f0a;cursor:pointer;
-  }
+  .rowin input[type=text]:focus{outline:none;border-color:#d99b31;box-shadow:0 0 0 2px rgba(217,155,49,.16)}
+  .rowin input[type=color]{flex:none;width:40px;height:38px;padding:0;border:1px solid #333b3f;border-radius:8px;background:#0e1214;cursor:pointer}
   .setbtn{
     appearance:none;cursor:pointer;font-family:var(--font);border:1px solid #8a6a35;border-radius:9px;
-    padding:0 12px;height:38px;font-size:12px;font-weight:800;color:#ffe9c2;
+    padding:11px 14px;font-size:12.5px;font-weight:800;color:#ffe9c2;
     background:linear-gradient(180deg,#4a3617,#2f2210);white-space:nowrap;
   }
   .setbtn:active{transform:translateY(1px)}
-  .minilabel{font-size:10px;color:#7b6a56}
+  .minilabel{font-size:10px;color:#736e65}
 
   /* fullscreen */
   #stage:fullscreen{
-    width:100vw;height:100vh;padding:0;background:#0b0805;
+    width:100vw;height:100vh;padding:0;background:#050607;
     display:flex;align-items:center;justify-content:center;
   }
-  #stage:fullscreen .board{width:min(97vw, calc(46vh * 4.4))}
-  #stage:fullscreen .windows{aspect-ratio:auto;height:34vh}
-  @media(max-width:700px){
-    #stage:fullscreen .board{width:96vw}
-    #stage:fullscreen .windows{height:auto;aspect-ratio:auto}
-    #stage:fullscreen .win{height:21vh}
-  }
-  #stage:fullscreen .rollbtns{display:none}
+  #stage:fullscreen .cabinet{width:min(96vw,calc(84vh*1.72))}
   #stage:fullscreen .stage-hint{display:none}
-  body.pseudo-fs #stage{position:fixed;inset:0;z-index:99;background:#0b0805;justify-content:center;display:flex;align-items:center}
-  body.pseudo-fs .rollbtns,body.pseudo-fs .stage-hint{display:none}
+  body.pseudo-fs #stage{position:fixed;inset:0;z-index:99;background:#050607;justify-content:center;display:flex;align-items:center}
+  body.pseudo-fs .cabinet{width:min(96vw,calc(84vh*1.72))}
+  body.pseudo-fs .stage-hint{display:none}
 
-  /* portrait: stack the three windows */
-  @media(max-width:700px){
-    .windows{grid-template-columns:1fr;grid-template-rows:auto auto auto;aspect-ratio:auto;gap:9px}
-    .unit{height:auto}
-    .win{flex:none;height:clamp(64px,19vw,104px)}
-    .ulabel{font-size:9px;letter-spacing:.16em}
+  @media(max-height:560px) and (min-width:600px){
+    .topbar{padding-top:6px;padding-bottom:2px}
+    .brand p{display:none}
+    .stage{padding-top:2px}
+    .cabinet{width:min(100%, calc((100vh - 74px) * 1.72))}
+  }
+  @media(max-width:560px){
+    .cabinet{aspect-ratio:1.52/1}
+    .cab-top{flex:0 0 27%;padding:0 2% 1%}
+    .lampshell{max-width:66%;height:78%}
+    .lampcap{font-size:2.4cqw}
+    .lampwin{font-size:3.1cqw}
+    .platlamp{width:19%;font-size:8.6cqw}
+    .win{width:91%;height:86%}
+    .panel .rivet{width:1.6cqw;height:1.6cqw}
+    .tbox{border-width:.75cqh}
+    .stage-hint{font-size:10.5px}
   }
 </style>
 </head>
@@ -298,8 +373,8 @@
   <div class="brand">
     <div class="mark">近</div>
     <div>
-      <h1>近鉄ホーム 方向幕</h1>
-      <p>昭和〜平成のロール式 発車案内</p>
+      <h1>近鉄 字幕回転式発車標</h1>
+      <p>河内長野駅（1976–2020）ホーム吊り下げ型</p>
     </div>
   </div>
   <div class="tools">
@@ -310,126 +385,100 @@
 
 <main>
   <section class="stage" id="stage">
-    <div class="board">
-      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-      <div class="boardhead">
-        <span class="ktag">近鉄</span>
-        <span class="btitle">発車案内</span>
-        <span class="bhead-right"><span class="lampdot"></span>KINTETSU HOME</span>
+    <div class="cabinet" id="cabinet">
+      <span class="scr s1"></span><span class="scr s2"></span><span class="scr s3"></span><span class="scr s4"></span>
+
+      <div class="cab-top">
+        <div class="lampshell">
+          <div class="lamp-unit" id="lampNext">
+            <div class="lampwin"><span>次発</span></div>
+            <div class="lampcap">次発</div>
+          </div>
+          <div class="lamp-unit on" id="lampFirst">
+            <div class="lampwin"><span>先発</span></div>
+            <div class="lampcap">先発</div>
+          </div>
+        </div>
+        <div class="platlamp on" id="platLamp"><span id="platNum">2</span></div>
       </div>
 
-      <div class="windows" id="windows">
-        <div class="unit">
-          <div class="ulabel">発車順</div>
-          <div class="win" id="winOrder" data-roll="order">
-            <div class="strip" id="stripOrder"></div>
-            <div class="bleed" id="bleedOrder"></div>
-          </div>
-          <div class="rollbtns">
-            <button class="rbtn" data-dir="prev" data-roll="order" type="button">▲ 1コマ前</button>
-            <button class="rbtn" data-dir="next" data-roll="order" type="button">▼ 1コマ次</button>
-          </div>
-        </div>
-
-        <div class="unit">
-          <div class="ulabel">種別</div>
-          <div class="win" id="winType" data-roll="type">
-            <div class="strip" id="stripType"></div>
-            <div class="bleed" id="bleedType"></div>
-          </div>
-          <div class="rollbtns">
-            <button class="rbtn" data-dir="prev" data-roll="type" type="button">▲ 1コマ前</button>
-            <button class="rbtn" data-dir="next" data-roll="type" type="button">▼ 1コマ次</button>
-          </div>
-        </div>
-
-        <div class="unit">
-          <div class="ulabel">行先</div>
-          <div class="win" id="winDest" data-roll="dest">
-            <div class="strip" id="stripDest"></div>
-            <div class="bleed" id="bleedDest"></div>
-          </div>
-          <div class="rollbtns">
-            <button class="rbtn" data-dir="prev" data-roll="dest" type="button">▲ 1コマ前</button>
-            <button class="rbtn" data-dir="next" data-roll="dest" type="button">▼ 1コマ次</button>
-          </div>
+      <div class="panel">
+        <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
+        <div class="win" id="win" role="button" tabindex="0" aria-label="字幕回転式の幕（タップで1コマ送り）">
+          <div class="strip" id="strip"></div>
         </div>
       </div>
+
+      <span class="indicator"></span>
     </div>
-    <div class="stage-hint">幕を回すと、途中で上下逆さまのコマが混ざって通過します。<br>スマホは横向き＋全画面でホームの表示器らしくなります。</div>
+    <div class="stage-hint">幕をタップすると次のコマへ。回転中は上下逆さまのコマが通過し、止まると正しい向きでピタッと止まります。</div>
   </section>
 
-  <section class="panel">
+  <section class="controls">
     <div class="card">
-      <div class="glabel">演出 <span class="n">EXTRAS</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="showbtn" id="showBtn" type="button">🎞 幕回しショー</button>
-        <button class="switch on" id="bleedBtn" type="button"><span class="knob"></span>裏透け</button>
+      <div class="glabel">ランプ <span class="n">LAMPS</span></div>
+      <div class="seg" id="lampSeg">
+        <button type="button" data-lamp="first" class="on">先発</button>
+        <button type="button" data-lamp="next">次発</button>
       </div>
-      <div class="sliderrow">
-        <span>透け具合</span>
-        <input type="range" id="bleedRange" min="0" max="100" value="24" aria-label="裏透けの強さ">
-        <span id="bleedVal">24%</span>
-      </div>
-      <p class="hintline">幕の裏側の印刷が蛍光灯に透けて、上下逆の文字がうっすら見えます。0%で完全にOFF。</p>
+      <div class="glabel" style="margin-top:14px">番線 <span class="n">PLATFORM</span></div>
+      <div class="chips" id="platChips"></div>
+      <p class="hintline">点灯したランプは写真と同じアンバー色になります。番線は消灯もできます。</p>
     </div>
 
     <div class="card">
-      <div class="glabel">定番プリセット <span class="n">1 TAP</span></div>
-      <div class="chips" id="presetChips"></div>
-      <p class="hintline">タップで発車順・種別・行先が同時に回ります。</p>
-    </div>
-
-    <div class="card span2">
-      <div class="glabel">発車順のコマ <span class="n">ORDER</span></div>
-      <div class="chips" id="orderChips"></div>
-      <div class="setgrid" style="margin-top:12px">
-        <div class="field">
-          <label for="cOrder">自由入力（発車順）</label>
-          <div class="rowin">
-            <input type="text" id="cOrder" maxlength="10" placeholder="例：本日最終" autocomplete="off">
-            <input type="color" id="cOrderBg" value="#16222e" title="背景色">
-            <input type="color" id="cOrderFg" value="#f7f2e3" title="文字色">
-            <button class="setbtn" data-set="order" type="button">幕にセット</button>
-          </div>
-        </div>
+      <div class="glabel">コマ送り <span class="n">ROLL</span></div>
+      <div class="rollctl">
+        <button class="rbtn" id="prevBtn" type="button">▲ 1コマ前</button>
+        <button class="rbtn" id="nextBtn" type="button">▼ 1コマ次</button>
+        <button class="rbtn show" id="showBtn" type="button">🎞 幕回しショー</button>
       </div>
+      <p class="hintline">モーター音と停止音つき。幕をタップしても1コマ送りできます。</p>
     </div>
 
     <div class="card span2">
       <div class="glabel">種別のコマ <span class="n">TYPE</span></div>
       <div class="chips" id="typeChips"></div>
-      <div class="setgrid" style="margin-top:12px">
-        <div class="field">
-          <label for="cType">自由入力（種別）</label>
-          <div class="rowin">
-            <input type="text" id="cType" maxlength="12" placeholder="例：臨時特急" autocomplete="off">
-            <input type="color" id="cTypeBg" value="#c8372a" title="背景色">
-            <input type="color" id="cTypeFg" value="#ffffff" title="文字色">
-            <button class="setbtn" data-set="type" type="button">幕にセット</button>
-          </div>
-        </div>
-        <div class="field" style="justify-content:flex-end">
-          <div class="minilabel">背景色／文字色も自由に変えられます</div>
-        </div>
-      </div>
     </div>
 
     <div class="card span2">
       <div class="glabel">行先のコマ <span class="n">DESTINATION</span></div>
       <div class="chips destscroll" id="destChips"></div>
-      <div class="setgrid" style="margin-top:12px">
+    </div>
+
+    <div class="card span2">
+      <div class="glabel">自由入力 <span class="n">CUSTOM</span></div>
+      <p class="kicker">種別・行先・停車駅を自由に設定して「幕にセット」を押すと、幕が回転してそのコマで停止します。</p>
+      <div class="setgrid">
         <div class="field">
-          <label for="cDest">自由入力（行先）</label>
+          <label for="cTypeJP">種別（日本語）</label>
           <div class="rowin">
-            <input type="text" id="cDest" maxlength="14" placeholder="例：大阪阿部野橋" autocomplete="off">
-            <input type="color" id="cDestBg" value="#f2ebd4" title="背景色">
-            <input type="color" id="cDestFg" value="#181510" title="文字色">
-            <button class="setbtn" data-set="dest" type="button">幕にセット</button>
+            <input type="text" id="cTypeJP" maxlength="8" placeholder="例：臨時特急" autocomplete="off">
+            <input type="color" id="cTypeColor" value="#d8232a" title="種別の色">
           </div>
         </div>
+        <div class="field">
+          <label for="cTypeEN">種別（英語）</label>
+          <input type="text" id="cTypeEN" maxlength="24" placeholder="例：EXTRA LTD. EXP." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="cDestMain">行先（大書き）</label>
+          <div class="rowin">
+            <input type="text" id="cDestMain" maxlength="10" placeholder="例：阿部野橋" autocomplete="off">
+            <input type="text" id="cDestPre" maxlength="4" placeholder="大阪" style="max-width:92px" title="行先の小書き（大阪・近鉄 など）">
+          </div>
+        </div>
+        <div class="field">
+          <label for="cDestEN">行先（英語）</label>
+          <input type="text" id="cDestEN" maxlength="30" placeholder="例：ŌSAKA-ABENOBASHI" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="cStops">停車駅案内（空欄なら表示なし）</label>
+          <input type="text" id="cStops" maxlength="40" placeholder="例：藤井寺までの各駅と河内松原" autocomplete="off">
+        </div>
         <div class="field" style="justify-content:flex-end">
-          <div class="minilabel">和紙のような幕地の色も変えられます</div>
+          <button class="setbtn" id="setBtn" type="button">▶ 幕にセット</button>
+          <div class="minilabel">入力を変えて幕を回します</div>
         </div>
       </div>
     </div>
@@ -444,502 +493,609 @@ window.__errors = window.__errors || [];
 window.addEventListener('error', function(e){ window.__errors.push(String(e.message)); });
 window.addEventListener('unhandledrejection', function(e){ window.__errors.push('rejection: '+String(e.reason)); });
 
-var FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,sans-serif';
+var FONT = '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif';
 
-/* ---------- data ---------- */
-var ORDERS = [
-  {label:'先発', bg:'#16222e', fg:'#f8f2e0'},
-  {label:'次発', bg:'#1d2c3b', fg:'#f8f2e0'},
-  {label:'当駅止り', bg:'#8c1c12', fg:'#fff2dd'},
-  {label:'臨時', bg:'#6a4a12', fg:'#fff2dd'},
-  {label:'回送', bg:'#242424', fg:'#e8e0cf'}
-];
-
+/* ---------------- data ---------------- */
 var TYPES = [
-  {label:'特急', bg:'#c8372a', fg:'#fff6e8'},
-  {label:'名阪特急', bg:'#b52a1e', fg:'#fff6e8'},
-  {label:'観光特急しまかぜ', bg:'#e08a13', fg:'#fffaf0'},
-  {label:'快速急行', bg:'#d8321f', fg:'#fff6e8'},
-  {label:'急行', bg:'#e2621a', fg:'#fff6e8'},
-  {label:'準急', bg:'#0f7a3d', fg:'#f4ffe9'},
-  {label:'区間準急', bg:'#8bb51f', fg:'#1b1a10'},
-  {label:'普通', bg:'#1d3f7a', fg:'#f4f8ff'},
-  {label:'回送', bg:'#2b2b2b', fg:'#eae2d2'},
-  {label:'試運転', bg:'#2b2b2b', fg:'#eae2d2'},
-  {label:'団体', bg:'#6d2b80', fg:'#fdf2ff'}
+  {jp:'特急',     en:'LIMITED EXP.',        c:'#d8232a'},
+  {jp:'名阪特急', en:'MEIHAN LTD. EXP.',    c:'#c81f2a'},
+  {jp:'観光特急しまかぜ', en:'SHIMAKAZE',   c:'#b8741a'},
+  {jp:'快速急行', en:'RAPID EXP.',          c:'#d8232a'},
+  {jp:'急行',     en:'EXPRESS',             c:'#e2611a'},
+  {jp:'準急',     en:'SEMI-EXP.',           c:'#00a651'},
+  {jp:'区間準急', en:'SUBURBAN SEMI-EXP.',  c:'#00864a'},
+  {jp:'普通',     en:'LOCAL',               c:'#00a9e3'},
+  {jp:'回送',     en:'OUT OF SERVICE',      c:'#3c3c3c'},
+  {jp:'試運転',   en:'TEST RUN',            c:'#3c3c3c'}
 ];
 
 var DESTS = [
-  '大阪難波','大阪上本町','近鉄名古屋','京都','近鉄奈良','大和西大寺','橿原神宮前',
-  '賢島','鳥羽','宇治山田','五十鈴川','吉野','河内長野','富田林','生駒','東生駒',
-  '五位堂','大和八木','名張','松阪','津','高安','布施','阿部野橋','回送'
+  {pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI', stops:'藤井寺までの各駅と河内松原'},
+  {pre:'大阪', main:'難波',     en:'ŌSAKA-NAMBA',      stops:'鶴橋・生駒・学園前・大和西大寺'},
+  {pre:'近鉄', main:'奈良',     en:'KINTETSU-NARA',    stops:'鶴橋・生駒・学園前・大和西大寺'},
+  {pre:'近鉄', main:'名古屋',   en:'KINTETSU-NAGOYA',  stops:'大和八木・伊勢市・津'},
+  {pre:'',     main:'京都',     en:'KYŌTO',            stops:'丹波橋・竹田・東寺'},
+  {pre:'',     main:'吉野',     en:'YOSHINO',          stops:'橿原神宮前・下市口'},
+  {pre:'',     main:'賢島',     en:'KASHIKOJIMA',      stops:'大和八木・伊勢市・宇治山田・鳥羽'},
+  {pre:'',     main:'宇治山田', en:'UJIYAMADA',        stops:'大和八木・伊勢市'},
+  {pre:'',     main:'鳥羽',     en:'TOBA',             stops:'宇治山田・志摩磯部'},
+  {pre:'',     main:'大和西大寺', en:'YAMATO-SAIDAIGI', stops:'生駒・学園前'},
+  {pre:'',     main:'橿原神宮前', en:'KASHIHARA-JINGŪ-MAE', stops:'大和八木'},
+  {pre:'',     main:'河内長野', en:'KAWACHI-NAGANO',   stops:'藤井寺までの各駅と河内松原'},
+  {pre:'',     main:'古市',     en:'FURUICHI',         stops:'藤井寺までの各駅'},
+  {pre:'',     main:'東生駒',   en:'HIGASHI-IKOMA',    stops:'生駒まで各駅'},
+  {pre:'',     main:'五位堂',   en:'GOIDŌ',            stops:''},
+  {pre:'',     main:'名張',     en:'NABARI',           stops:'大和八木・桔梗が丘'},
+  {pre:'',     main:'松阪',     en:'MATSUSAKA',        stops:'大和八木・伊勢市'},
+  {pre:'',     main:'津',       en:'TSU',              stops:''},
+  {pre:'',     main:'生駒',     en:'IKOMA',            stops:''},
+  {pre:'',     main:'布施',     en:'FUSE',             stops:''},
+  {pre:'',     main:'高安',     en:'TAKAYASU',         stops:''},
+  {pre:'',     main:'富田林',   en:'TONDABAYASHI',     stops:''}
 ];
 
-var PRESETS = [
-  {order:'先発', type:'特急', dest:'大阪難波'},
-  {order:'次発', type:'快速急行', dest:'近鉄奈良'},
-  {order:'先発', type:'急行', dest:'吉野'},
-  {order:'当駅止り', type:'普通', dest:'五位堂'},
-  {order:'先発', type:'観光特急しまかぜ', dest:'賢島'},
-  {order:'次発', type:'準急', dest:'東生駒'},
-  {order:'回送', type:'回送', dest:'回送'}
-];
-
-/* ---------- state ---------- */
+/* ---------------- state ---------------- */
 var state = {
   sound:true,
-  bleed:0.24,
-  orderIdx:0, typeIdx:0, destIdx:0,
-  orders:ORDERS.slice(),
-  types:TYPES.slice(),
-  dests:DESTS.map(function(d){ return {label:d, bg:'#f2ebd4', fg:'#181510', custom:false}; })
+  lamp:'first',
+  plat:2,
+  frames:[],
+  cur:0
 };
 
-/* ---------- util ---------- */
-function $(s){ return document.querySelector(s); }
-function lum(hex){
-  var c = String(hex).replace('#','');
-  if(c.length===3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
-  var r=parseInt(c.substr(0,2),16)/255, g=parseInt(c.substr(2,2),16)/255, b=parseInt(c.substr(4,2),16)/255;
-  return 0.2126*r+0.7152*g+0.0722*b;
+function tp(name){
+  for(var i=0;i<TYPES.length;i++) if(TYPES[i].jp === name) return TYPES[i];
+  return TYPES[0];
 }
-function esc(t){ return String(t); }
+function dp(main){
+  for(var i=0;i<DESTS.length;i++) if(DESTS[i].main === main) return DESTS[i];
+  return DESTS[0];
+}
+function stopsFor(type, dest){
+  if(type.jp === '普通' || type.jp === '回送' || type.jp === '試運転') return '';
+  return dest.stops || '';
+}
+function mkFrame(type, dest, stops){
+  return {
+    type:{jp:type.jp, en:type.en, c:type.c},
+    dest:{pre:dest.pre||'', main:dest.main, en:dest.en},
+    stops: (stops === undefined || stops === null) ? stopsFor(type, dest) : stops
+  };
+}
+function sameFrame(a, b){
+  return a.type.jp===b.type.jp && a.type.en===b.type.en && a.type.c===b.type.c &&
+         a.dest.pre===b.dest.pre && a.dest.main===b.dest.main && a.dest.en===b.dest.en &&
+         a.stops===b.stops;
+}
 
-/* ---------- audio ---------- */
-var AC=null;
+/* initial film */
+(function initFrames(){
+  var list = [
+    mkFrame(tp('準急'), dp('阿部野橋')),
+    mkFrame(tp('普通'), dp('阿部野橋')),
+    mkFrame(tp('急行'), dp('阿部野橋')),
+    mkFrame(tp('特急'), dp('難波')),
+    mkFrame(tp('快速急行'), dp('奈良')),
+    mkFrame(tp('普通'), dp('古市')),
+    mkFrame(tp('急行'), dp('吉野')),
+    mkFrame(tp('準急'), dp('河内長野')),
+    mkFrame(tp('特急'), dp('賢島')),
+    mkFrame(tp('特急'), dp('京都')),
+    mkFrame(tp('準急'), dp('東生駒')),
+    mkFrame(tp('回送'), dp('古市'), '')
+  ];
+  state.frames = list;
+  state.cur = 0;
+})();
+
+/* ---------------- audio ---------------- */
+var AC = null;
 function ac(){
   if(!state.sound) return null;
   try{
-    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==='suspended') AC.resume();
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === 'suspended') AC.resume();
     return AC;
   }catch(e){ return null; }
 }
 function playMotor(ms){
-  var c=ac(); if(!c) return;
-  var dur=Math.max(0.16, ms/1000), t0=c.currentTime;
-  var len=Math.max(1, Math.floor(c.sampleRate*dur));
-  var buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
-  for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*0.6; }
-  var src=c.createBufferSource(); src.buffer=buf;
-  var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(560,t0);
-  bp.frequency.linearRampToValueAtTime(1150,t0+dur*0.7); bp.Q.value=1.4;
-  var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2000;
-  var g=c.createGain();
-  g.gain.setValueAtTime(0.0001,t0);
-  g.gain.exponentialRampToValueAtTime(0.13,t0+0.06);
-  g.gain.setValueAtTime(0.13,t0+Math.max(0.08,dur-0.16));
-  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  var c = ac(); if(!c) return;
+  var dur = Math.max(0.2, ms/1000), t0 = c.currentTime;
+  var len = Math.max(1, Math.floor(c.sampleRate*dur));
+  var buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i] = (Math.random()*2-1)*0.6;
+  var src = c.createBufferSource(); src.buffer = buf;
+  var bp = c.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.setValueAtTime(420, t0);
+  bp.frequency.linearRampToValueAtTime(980, t0+dur*0.75);
+  bp.Q.value = 1.5;
+  var lp = c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1900;
+  var g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.125, t0+0.06);
+  g.gain.setValueAtTime(0.125, t0+Math.max(0.09, dur-0.18));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
   src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(c.destination);
   src.start(t0); src.stop(t0+dur);
 
-  var osc=c.createOscillator(); osc.type='sawtooth';
-  osc.frequency.setValueAtTime(72,t0);
-  osc.frequency.linearRampToValueAtTime(104,t0+dur);
-  var og=c.createGain(); og.gain.value=0.05;
-  var olp=c.createBiquadFilter(); olp.type='lowpass'; olp.frequency.value=520;
+  var osc = c.createOscillator(); osc.type='sawtooth';
+  osc.frequency.setValueAtTime(68, t0);
+  osc.frequency.linearRampToValueAtTime(102, t0+dur);
+  var og = c.createGain(); og.gain.value = 0.05;
+  var olp = c.createBiquadFilter(); olp.type='lowpass'; olp.frequency.value=480;
   osc.connect(olp); olp.connect(og); og.connect(c.destination);
   osc.start(t0); osc.stop(t0+dur);
 }
 function playClack(){
-  var c=ac(); if(!c) return;
-  var t0=c.currentTime;
-  [[0,300,0.13],[0.07,170,0.1]].forEach(function(pa){
-    var o=c.createOscillator(); o.type='square';
+  var c = ac(); if(!c) return;
+  var t0 = c.currentTime;
+  [[0,290,0.13],[0.07,165,0.1]].forEach(function(pa){
+    var o = c.createOscillator(); o.type='square';
     o.frequency.setValueAtTime(pa[1], t0+pa[0]);
-    var g=c.createGain();
+    var g = c.createGain();
     g.gain.setValueAtTime(pa[2], t0+pa[0]);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0+pa[0]+0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+pa[0]+0.07);
     o.connect(g); g.connect(c.destination);
-    o.start(t0+pa[0]); o.stop(t0+pa[0]+0.08);
+    o.start(t0+pa[0]); o.stop(t0+pa[0]+0.09);
   });
 }
 function playTick(){
-  var c=ac(); if(!c) return;
-  var t0=c.currentTime;
-  var o=c.createOscillator(); o.type='triangle';
-  o.frequency.setValueAtTime(900,t0); o.frequency.exponentialRampToValueAtTime(520,t0+0.05);
-  var g=c.createGain(); g.gain.setValueAtTime(0.05,t0);
-  g.gain.exponentialRampToValueAtTime(0.0001,t0+0.06);
+  var c = ac(); if(!c) return;
+  var t0 = c.currentTime;
+  var o = c.createOscillator(); o.type='triangle';
+  o.frequency.setValueAtTime(880, t0);
+  o.frequency.exponentialRampToValueAtTime(520, t0+0.05);
+  var g = c.createGain(); g.gain.setValueAtTime(0.05, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+0.06);
   o.connect(g); g.connect(c.destination);
   o.start(t0); o.stop(t0+0.07);
 }
 
-/* ---------- Roll ---------- */
+/* ---------------- measuring / fitting ---------------- */
 var MCTX = document.createElement('canvas').getContext('2d');
-
-function Roll(kind){
-  this.kind = kind;
-  this.win = $('#win' + kind.charAt(0).toUpperCase() + kind.slice(1));
-  this.strip = $('#strip' + kind.charAt(0).toUpperCase() + kind.slice(1));
-  this.bleedEl = $('#bleed' + kind.charAt(0).toUpperCase() + kind.slice(1));
-  this.items = [];
-  this.aug = [];
-  this.realPos = [];
-  this.pos = 0;
-  this.h = 0;
-  this.off = 0;
-  this.busy = false;
-  var self = this;
-  if(window.ResizeObserver){
-    new ResizeObserver(function(){ self.relayout(); }).observe(this.win);
-  } else {
-    window.addEventListener('resize', function(){ self.relayout(); });
-  }
-  this.win.addEventListener('click', function(e){
-    if(self.busy) return;
-    self.step(1);
-  });
+function measureW(text, size, weight, track){
+  MCTX.font = weight+' '+size+'px '+FONT;
+  var w = MCTX.measureText(text).width;
+  return w + Math.max(0, text.length-1) * (track||0) * size;
 }
-Roll.prototype.makeFrame = function(item, flip){
-  var d = document.createElement('div');
-  d.className = 'rframe ' + this.kind + (flip ? ' flip' : '');
-  if(this.kind === 'dest'){
-    if(item.custom){
-      if(item.bg) d.style.background = item.bg;
-      if(item.fg) d.style.color = item.fg;
-    }
-  } else {
-    d.style.background = item.bg;
-    d.style.color = item.fg;
+function fitSize(text, maxW, maxSize, minSize, weight, track){
+  var s = maxSize;
+  if(!text) return s;
+  var guard = 0;
+  while(s > minSize && measureW(text, s, weight, track) > maxW && guard < 200){
+    s -= Math.max(0.4, s*0.025);
+    guard++;
   }
-  var s = document.createElement('span');
-  s.className = 'inin';
-  s.textContent = item.label;
-  d.appendChild(s);
-  return d;
+  return Math.max(minSize, Math.round(s*10)/10);
+}
+
+/* ---------------- roll ---------------- */
+var winEl = document.getElementById('win');
+var stripEl = document.getElementById('strip');
+var rolls = {
+  aug: [],
+  realPos: [],
+  pos: 0,
+  h: 0,
+  off: 0,
+  busy: false
 };
-Roll.prototype.setItems = function(items, index){
-  this.items = items;
-  this.aug = [];
-  this.realPos = [];
-  for(var i=0;i<items.length;i++){
-    this.realPos[i] = this.aug.length;
-    this.aug.push({item:items[i], flip:false});
-    if(items.length > 2 && (i % 3 === 2)){
-      var nb = items[(i+1) % items.length];
-      this.aug.push({item:nb, flip:true});
-    }
+
+function frameHTML(f, flip){
+  var cls = 'frame' + (flip ? ' flip' : '');
+  var noStops = !f.stops;
+  var tboxStyle = '--c:'+f.type.c+';';
+  var pre = f.dest.pre ? '<span class="dpre">'+esc(f.dest.pre)+'</span>' : '';
+  return '<div class="'+cls+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(f.dest.pre||'')+'" data-main="'+esc(f.dest.main)+'" data-den="'+esc(f.dest.en)+'">'+
+    '<div class="finner'+(noStops?' nostops':'')+'">'+
+      '<div class="fmain">'+
+        '<div class="tbox" style="'+tboxStyle+'">'+
+          '<div class="tjp">'+esc(f.type.jp)+'</div>'+
+          '<div class="trule"></div>'+
+          '<div class="ten">'+esc(f.type.en)+'</div>'+
+        '</div>'+
+        '<div class="fdest">'+
+          '<div class="dline">'+pre+'<span class="dmain">'+esc(f.dest.main)+'</span></div>'+
+          '<div class="den">'+esc(f.dest.en)+'</div>'+
+        '</div>'+
+      '</div>'+
+      (noStops ? '' :
+        '<div class="fstops"><span class="sstop">停車駅</span><span class="stxt">'+esc(f.stops)+'</span></div>')+
+    '</div>'+
+  '</div>';
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function buildAug(){
+  var n = state.frames.length;
+  var aug = [], real = [];
+  for(var i=0;i<n;i++){
+    real[i] = aug.length;
+    aug.push({f:state.frames[i], flip:false});
+    aug.push({f:state.frames[(i+1)%n], flip:true});
   }
-  if(items.length > 2){
-    this.aug.push({item:items[0], flip:true});
-  }
-  this.build();
-  index = Math.max(0, Math.min(items.length-1, index|0));
-  this.pos = this.aug.length + this.realPos[index];
-  this.off = 0;
-  this.relayout(true);
-  this.updateBleed();
-};
-Roll.prototype.build = function(){
-  this.strip.innerHTML = '';
+  rolls.aug = aug;
+  rolls.realPos = real;
+}
+function buildStrip(){
   var frag = document.createDocumentFragment();
+  var html = [];
   for(var c=0;c<3;c++){
-    for(var i=0;i<this.aug.length;i++){
-      frag.appendChild(this.makeFrame(this.aug[i].item, this.aug[i].flip));
+    for(var i=0;i<rolls.aug.length;i++){
+      html.push(frameHTML(rolls.aug[i].f, rolls.aug[i].flip));
     }
   }
-  this.strip.appendChild(frag);
-};
-Roll.prototype.relayout = function(force){
-  var h = this.win.clientHeight;
+  stripEl.innerHTML = html.join('');
+}
+function setItems(index){
+  buildAug();
+  buildStrip();
+  rolls.pos = rolls.aug.length + rolls.realPos[Math.max(0,Math.min(state.frames.length-1, index|0))];
+  rolls.off = 0;
+  relayout(true);
+}
+function relayout(force){
+  var h = winEl.clientHeight;
+  var w = winEl.clientWidth;
   if(!h) return;
-  if(!force && h === this.h){ this.apply(); return; }
-  this.h = h;
-  this.strip.style.setProperty('--fh', h + 'px');
-  this.apply();
-  this.fit();
-};
-Roll.prototype.fit = function(){
-  var w = this.win.clientWidth;
-  if(!w) return;
-  var frames = this.strip.children;
-  var base = Math.round(this.h * 0.58);
-  for(var i=0;i<frames.length;i++){
-    var f = frames[i];
-    var t = f.firstChild ? f.firstChild.textContent : '';
-    var fs = Math.max(9, base), guard = 0;
-    while(fs > 8 && guard < 70){
-      MCTX.font = '800 ' + fs + 'px ' + FONT;
-      var tw = MCTX.measureText(t).width + t.length*fs*0.08;
-      if(tw <= w - Math.max(24, w*0.09)) break;
-      fs -= 1; guard++;
-    }
-    f.style.fontSize = Math.max(8, fs) + 'px';
-  }
-  this.updateBleed();
-};
-Roll.prototype.apply = function(){
-  if(!this.h) return;
-  this.strip.style.transform = 'translate3d(0,' + (-(this.pos*this.h + this.off)) + 'px,0)';
-};
-Roll.prototype.normalize = function(){
-  var n = this.aug.length;
+  if(!force && h === rolls.h) { apply(); return; }
+  rolls.h = h;
+  stripEl.style.setProperty('--fh', h+'px');
+  stripEl.style.height = (h*rolls.aug.length*3)+'px';
+  apply();
+  fitAll(w, h);
+}
+function apply(){
+  if(!rolls.h) return;
+  stripEl.style.transform = 'translate3d(0,' + (-(rolls.pos*rolls.h + rolls.off)) + 'px,0)';
+}
+function normalize(){
+  var n = rolls.aug.length;
   if(!n) return;
-  while(this.pos >= 2*n) this.pos -= n;
-  while(this.pos < n) this.pos += n;
-};
-Roll.prototype.index = function(){
-  var n = this.aug.length || 1;
-  return ((this.pos % n) + n) % n;
-};
-Roll.prototype.realIndexNow = function(){
-  var cur = this.index();
-  for(var i=0;i<this.realPos.length;i++){ if(this.realPos[i] === cur) return i; }
+  while(rolls.pos >= 2*n) rolls.pos -= n;
+  while(rolls.pos < n) rolls.pos += n;
+}
+function augIndex(){
+  var n = rolls.aug.length || 1;
+  return ((rolls.pos % n) + n) % n;
+}
+function realIndexNow(){
+  var cur = augIndex();
+  for(var i=0;i<rolls.realPos.length;i++) if(rolls.realPos[i] === cur) return i;
   return -1;
-};
-Roll.prototype.updateBleed = function(){
-  if(!this.bleedEl) return;
-  var ri = this.realIndexNow();
-  if(ri < 0){ this.bleedEl.innerHTML = ''; return; }
-  var next = this.items[(ri+1) % this.items.length];
-  if(!next){ this.bleedEl.innerHTML = ''; return; }
-  var el = document.createElement('span');
-  el.textContent = next.label;
-  var frameEl = this.strip.children[this.realPos[ri]];
-  if(frameEl && frameEl.style.fontSize){
-    el.style.fontSize = frameEl.style.fontSize;
-    el.style.letterSpacing = '0.08em';
+}
+
+/* fit every frame's text into the film window */
+function fitAll(W, H){
+  var padX = W*0.017, padTop = H*0.032, padBot = H*0.030;
+  var contentW = W - padX*2;
+  var contentH = H - padTop - padBot;
+  var tboxW = contentW*0.34;
+  var border = H*0.009;
+  var tboxInner = tboxW*0.92 - border*2;
+  var destW = contentW - tboxW - contentW*0.022 - W*0.01;
+  var frames = stripEl.children;
+
+  for(var i=0;i<frames.length;i++){
+    var fr = frames[i];
+    var inner = fr.firstElementChild;
+    if(!inner || inner.__fit) continue;
+    var jp = fr.getAttribute('data-jp');
+    var ten = fr.getAttribute('data-ten');
+    var pre = fr.getAttribute('data-pre');
+    var main = fr.getAttribute('data-main');
+    var den = fr.getAttribute('data-den');
+    var hasStops = !!inner.querySelector('.fstops');
+
+    var stopsH = hasStops ? contentH*0.235 : 0;
+    var mainH = contentH - stopsH - (hasStops ? H*0.018 : 0);
+
+    var tjpEl = inner.querySelector('.tjp');
+    var tenEl = inner.querySelector('.ten');
+    var preEl = inner.querySelector('.dpre');
+    var mainEl = inner.querySelector('.dmain');
+    var denEl = inner.querySelector('.den');
+    var stopEl = inner.querySelector('.sstop');
+    var stxtEl = inner.querySelector('.stxt');
+
+    var jpSize = fitSize(jp, tboxInner, Math.min(mainH*0.46, H*0.30), H*0.10, 900, 0.015);
+    tjpEl.style.fontSize = jpSize+'px';
+    var tenSize = fitSize(ten, tboxInner, H*0.076, H*0.042, 700, 0.12);
+    tenEl.style.fontSize = tenSize+'px';
+
+    var preSize = 0, preW = 0;
+    if(pre){
+      preSize = H*0.145;
+      preW = measureW(pre, preSize, 700, 0)*1.02;
+    }
+    var mainMax = Math.min(mainH*0.56, H*0.292);
+    var mainAvail = destW - preW;
+    var mainSize = fitSize(main, mainAvail, mainMax, H*0.11, 900, 0.005);
+    /* keep the prefix proportional to the destination */
+    if(pre){
+      preSize = Math.min(preSize, mainSize*0.55);
+      var total = measureW(pre, preSize, 700, 0)*1.02 + measureW(main, mainSize, 900, 0.005);
+      if(total > destW){
+        mainSize = fitSize(main, destW - measureW(pre, preSize, 700, 0)*1.02, mainSize, H*0.10, 900, 0.005);
+      }
+      preEl.style.fontSize = preSize+'px';
+    }
+    mainEl.style.fontSize = mainSize+'px';
+    var denSize = fitSize(den, destW, H*0.088, H*0.042, 600, 0.10);
+    denEl.style.fontSize = denSize+'px';
+
+    if(hasStops && stxtEl){
+      var labSize = H*0.073;
+      stopEl.style.fontSize = labSize+'px';
+      var labW = measureW('停車駅', labSize, 700, 0.06) + labSize*0.9;
+      var stopsAvail = contentW - labW - W*0.02;
+      var stxtSize = fitSize(stxtEl.textContent, stopsAvail, H*0.079, H*0.038, 700, 0.01);
+      stxtEl.style.fontSize = stxtSize+'px';
+    }
+    inner.__fit = true;
   }
-  var light = lum(this.kind === 'dest' ? (next.custom ? next.bg : '#f2ebd4') : next.bg) > 0.45;
-  if(light){ this.bleedEl.style.color = 'rgba(60,44,18,.85)'; this.bleedEl.style.mixBlendMode = 'multiply'; }
-  else { this.bleedEl.style.color = 'rgba(255,240,210,.8)'; this.bleedEl.style.mixBlendMode = 'screen'; }
-  this.bleedEl.innerHTML = '';
-  this.bleedEl.appendChild(el);
-};
-Roll.prototype.bounce = function(dir){
-  var self = this;
+}
+
+function bounce(dir){
   return new Promise(function(res){
     var t0 = performance.now(), A = dir>0 ? 8 : -8, D = 170;
     function step(t){
       var p = Math.min(1,(t-t0)/D);
-      self.off = Math.sin(p*Math.PI)*A;
-      self.apply();
+      rolls.off = Math.sin(p*Math.PI)*A;
+      apply();
       if(p<1) requestAnimationFrame(step);
-      else { self.off = 0; self.apply(); res(); }
+      else { rolls.off = 0; apply(); res(); }
     }
     requestAnimationFrame(step);
   });
-};
-Roll.prototype.rollToReal = function(k, dir){
-  var self = this, n = this.aug.length;
-  if(this.busy) return Promise.resolve();
-  if(!n || !this.realPos.length) return Promise.resolve();
-  var target = this.realPos[Math.max(0, Math.min(this.realPos.length-1, k))];
-  var cur = this.index();
+}
+
+function rollToReal(k, dir){
+  var n = rolls.aug.length;
+  if(rolls.busy || !n || !rolls.realPos.length) return Promise.resolve();
+  k = Math.max(0, Math.min(rolls.realPos.length-1, k));
+  var target = rolls.realPos[k];
+  var cur = augIndex();
   var steps;
   if(dir === 'prev'){
     steps = -(((cur - target) % n + n) % n);
-    if(steps === 0) steps = -n * 0;
+    if(steps === 0) steps = -n;
   } else if(dir === 'next'){
     steps = ((target - cur) % n + n) % n;
     if(steps === 0) steps = n;
   } else {
     steps = ((target - cur) % n + n) % n;
+    if(steps === 0) return Promise.resolve();
   }
-  if(steps === 0) return Promise.resolve();
   var abs = Math.abs(steps);
-  var dur = Math.min(2400, Math.max(430, abs*88));
-  var startPos = this.pos, endPos = this.pos + steps, t0 = performance.now();
-  this.busy = true;
-  document.body.classList.add('rolling');
+  var dur = Math.min(2000, Math.max(780, abs*150));
+  var startPos = rolls.pos, endPos = rolls.pos + steps;
+  var t0 = performance.now();
+  rolls.busy = true;
   playMotor(dur);
   return new Promise(function(res){
     function step(t){
       var p = Math.min(1,(t-t0)/dur);
       var e = p<0.5 ? 8*Math.pow(p,4) : 1 - Math.pow(-2*p+2,4)/2;
-      self.pos = startPos + steps*e;
-      self.apply();
+      rolls.pos = startPos + steps*e;
+      apply();
       if(p<1){ requestAnimationFrame(step); }
       else {
-        self.pos = endPos;
-        self.normalize();
-        self.apply();
-        self.bounce(steps>0?1:-1).then(function(){
+        rolls.pos = endPos;
+        normalize();
+        apply();
+        state.cur = k;
+        bounce(steps>0?1:-1).then(function(){
           playClack();
-          self.busy = false;
-          document.body.classList.remove('rolling');
-          self.updateBleed();
+          rolls.busy = false;
+          syncChips();
           res();
         });
       }
     }
     requestAnimationFrame(step);
   });
-};
-Roll.prototype.step = function(delta){
-  var n = this.realPos.length;
-  if(!n || this.busy) return;
-  var me = this.realIndexNow();
-  if(me < 0) me = 0;
-  var next = (me + delta + n) % n;
-  return this.rollToReal(next, delta > 0 ? 'next' : 'prev');
-};
-
-var rolls = {
-  order:new Roll('order'),
-  type:new Roll('type'),
-  dest:new Roll('dest')
-};
-
-/* ---------- state -> rolls ---------- */
-function setOrder(idx, animate, dir){
-  state.orderIdx = idx;
-  var r = rolls.order;
-  if(!r.busy) return r.rollToReal(idx, animate ? (dir||'auto') : null);
-  return Promise.resolve();
-}
-function setType(idx, animate, dir){
-  state.typeIdx = idx;
-  var r = rolls.type;
-  if(!r.busy) return r.rollToReal(idx, animate ? (dir||'auto') : null);
-  return Promise.resolve();
-}
-function setDest(idx, animate, dir){
-  state.destIdx = idx;
-  var r = rolls.dest;
-  if(!r.busy) return r.rollToReal(idx, animate ? (dir||'auto') : null);
-  return Promise.resolve();
-}
-function applyAll(animate, dir){
-  return Promise.all([
-    setOrder(state.orderIdx, animate, dir),
-    setType(state.typeIdx, animate, dir),
-    setDest(state.destIdx, animate, dir)
-  ]);
 }
 
-/* ---------- build UI ---------- */
-function markSel(sel, attr, val){
-  var nodes = document.querySelectorAll(sel + ' .chip');
-  for(var i=0;i<nodes.length;i++){
-    nodes[i].classList.toggle('sel', nodes[i].getAttribute(attr) === String(val));
+function goToFrame(idx, animate, dir){
+  if(idx < 0 || idx >= state.frames.length) return Promise.resolve();
+  if(!animate) {
+    state.cur = idx;
+    setItems(idx);
+    syncChips();
+    return Promise.resolve();
   }
+  return rollToReal(idx, dir || 'auto');
 }
-function buildChips(kind){
-  var wrap = kind === 'order' ? $('#orderChips') : kind === 'type' ? $('#typeChips') : $('#destChips');
-  var items = kind === 'order' ? state.orders : kind === 'type' ? state.types : state.dests;
+
+/* add or reuse a frame, then roll to it */
+function useFrame(f){
+  var idx = -1;
+  for(var i=0;i<state.frames.length;i++) if(sameFrame(state.frames[i], f)){ idx = i; break; }
+  if(idx < 0){
+    state.frames.push(f);
+    setItems(state.cur);
+    idx = state.frames.length - 1;
+  }
+  return rollToReal(idx, 'next').then(function(){ state.cur = idx; syncChips(); });
+}
+
+function step(delta){
+  if(rolls.busy) return;
+  stopShow();
+  var n = state.frames.length;
+  var me = realIndexNow();
+  if(me < 0) me = state.cur;
+  var next = (me + delta + n) % n;
+  rollToReal(next, delta > 0 ? 'next' : 'prev');
+}
+
+/* ---------------- lamps / platform ---------------- */
+var uiReady = false;
+function setLamp(which){
+  state.lamp = which;
+  document.getElementById('lampFirst').classList.toggle('on', which === 'first');
+  document.getElementById('lampNext').classList.toggle('on', which === 'next');
+  var btns = document.querySelectorAll('#lampSeg button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-lamp') === which);
+  if(uiReady) playTick();
+}
+function setPlat(n){
+  state.plat = n;
+  var el = document.getElementById('platLamp');
+  var num = document.getElementById('platNum');
+  if(n === 0){
+    el.classList.remove('on');
+    el.classList.add('off');
+    num.textContent = '';
+  } else {
+    el.classList.add('on');
+    el.classList.remove('off');
+    num.textContent = String(n);
+  }
+  var chips = document.querySelectorAll('#platChips .chip');
+  for(var i=0;i<chips.length;i++) chips[i].classList.toggle('sel', Number(chips[i].getAttribute('data-plat')) === n);
+  if(uiReady) playTick();
+}
+
+/* ---------------- UI ---------------- */
+function buildPlatChips(){
+  var wrap = document.getElementById('platChips');
   wrap.innerHTML = '';
-  items.forEach(function(it, i){
+  for(var n=1;n<=6;n++){
+    (function(n){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip plat' + (n === state.plat ? ' sel' : '');
+      b.setAttribute('data-plat', String(n));
+      b.textContent = String(n);
+      b.addEventListener('click', function(){ setPlat(n); });
+      wrap.appendChild(b);
+    })(n);
+  }
+  var off = document.createElement('button');
+  off.type = 'button';
+  off.className = 'chip plat';
+  off.setAttribute('data-plat', '0');
+  off.textContent = '消灯';
+  off.addEventListener('click', function(){ setPlat(0); });
+  wrap.appendChild(off);
+}
+
+function buildTypeChips(){
+  var wrap = document.getElementById('typeChips');
+  wrap.innerHTML = '';
+  TYPES.forEach(function(t){
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip' + (kind === 'dest' ? ' destchip' : '');
+    b.className = 'chip';
     var sw = document.createElement('span');
     sw.className = 'sw';
-    sw.style.background = it.bg;
+    sw.style.background = t.c;
     b.appendChild(sw);
-    b.appendChild(document.createTextNode(it.label));
-    b.dataset.idx = i;
-    b.dataset.label = it.label;
+    b.appendChild(document.createTextNode(t.jp));
     b.addEventListener('click', function(){
       stopShow();
-      if(kind === 'order') setOrder(i, true);
-      if(kind === 'type') setType(i, true);
-      if(kind === 'dest') setDest(i, true);
-      markSel(kind === 'order' ? '#orderChips' : kind === 'type' ? '#typeChips' : '#destChips', 'data-idx', i);
+      var dest = dp(state.frames[state.cur].dest.main);
+      useFrame(mkFrame(t, dest));
     });
     wrap.appendChild(b);
   });
 }
-function buildPresets(){
-  var wrap = $('#presetChips');
+
+function buildDestChips(){
+  var wrap = document.getElementById('destChips');
   wrap.innerHTML = '';
-  PRESETS.forEach(function(p){
+  DESTS.forEach(function(d){
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip preset';
-    b.textContent = p.order + '｜' + p.type + '｜' + (p.dest || '—');
+    b.className = 'chip destchip';
+    b.textContent = (d.pre ? d.pre : '') + d.main;
     b.addEventListener('click', function(){
       stopShow();
-      var oi = state.orders.findIndex(function(x){ return x.label === p.order; });
-      var ti = state.types.findIndex(function(x){ return x.label === p.type; });
-      var di = state.dests.findIndex(function(x){ return x.label === p.dest; });
-      state.orderIdx = oi < 0 ? 0 : oi;
-      state.typeIdx = ti < 0 ? 0 : ti;
-      state.destIdx = di < 0 ? 0 : di;
-      markSel('#orderChips','data-idx', state.orderIdx);
-      markSel('#typeChips','data-idx', state.typeIdx);
-      markSel('#destChips','data-idx', state.destIdx);
-      applyAll(true);
+      var cur = state.frames[state.cur];
+      var type = {jp:cur.type.jp, en:cur.type.en, c:cur.type.c};
+      useFrame(mkFrame(type, d));
     });
     wrap.appendChild(b);
   });
 }
 
-/* ---------- custom frames ---------- */
-function setCustom(kind){
-  var textEl = kind === 'order' ? $('#cOrder') : kind === 'type' ? $('#cType') : $('#cDest');
-  var bgEl = kind === 'order' ? $('#cOrderBg') : kind === 'type' ? $('#cTypeBg') : $('#cDestBg');
-  var fgEl = kind === 'order' ? $('#cOrderFg') : kind === 'type' ? $('#cTypeFg') : $('#cDestFg');
-  var text = textEl.value.trim();
-  if(!text){ textEl.focus(); return; }
-  var list = kind === 'order' ? state.orders : kind === 'type' ? state.types : state.dests;
-  var roll = rolls[kind];
-  var curReal = roll.realIndexNow();
-  if(curReal < 0) curReal = 0;
-  var item = { label:text, bg:bgEl.value, fg:fgEl.value, custom:true };
-  var idx = -1;
-  for(var i=0;i<list.length;i++){
-    if(list[i].label === text){ idx = i; break; }
+function syncChips(){
+  var cur = state.frames[state.cur];
+  if(!cur) return;
+  /* 表示中のコマを自由入力欄にも反映 */
+  document.getElementById('cTypeJP').value = cur.type.jp;
+  document.getElementById('cTypeEN').value = cur.type.en;
+  document.getElementById('cTypeColor').value = cur.type.c;
+  document.getElementById('cDestPre').value = cur.dest.pre || '';
+  document.getElementById('cDestMain').value = cur.dest.main;
+  document.getElementById('cDestEN').value = cur.dest.en;
+  document.getElementById('cStops').value = cur.stops || '';
+  var tchips = document.querySelectorAll('#typeChips .chip');
+  for(var i=0;i<tchips.length;i++){
+    var txt = tchips[i].textContent.replace(/^\s+|\s+$/g,'');
+    tchips[i].classList.toggle('sel', txt === cur.type.jp);
   }
-  if(idx >= 0){
-    list[idx] = Object.assign({}, list[idx], {bg:item.bg, fg:item.fg, custom:true});
-  } else {
-    list.push(item);
-    idx = list.length - 1;
+  var dchips = document.querySelectorAll('#destChips .chip');
+  for(var j=0;j<dchips.length;j++){
+    var t2 = dchips[j].textContent;
+    dchips[j].classList.toggle('sel', t2 === (cur.dest.pre||'') + cur.dest.main);
   }
-  roll.setItems(list, curReal);
-  roll.updateBleed();
-  buildChips(kind);
-  if(kind === 'order'){ state.orderIdx = idx; markSel('#orderChips','data-idx', idx); }
-  if(kind === 'type'){ state.typeIdx = idx; markSel('#typeChips','data-idx', idx); }
-  if(kind === 'dest'){ state.destIdx = idx; markSel('#destChips','data-idx', idx); }
-  roll.rollToReal(idx, 'next');
-  playTick();
 }
 
-/* ---------- show ---------- */
+/* ---------------- show ---------------- */
 var showTimer = null, showPlaying = false;
 function stopShow(){
   if(showTimer){ clearTimeout(showTimer); showTimer = null; }
   if(showPlaying){
     showPlaying = false;
-    var b = $('#showBtn');
+    var b = document.getElementById('showBtn');
     b.classList.remove('playing');
     b.textContent = '🎞 幕回しショー';
   }
 }
 function showTick(){
   if(!showPlaying) return;
-  var oi = Math.floor(Math.random()*state.orders.length);
-  var ti = Math.floor(Math.random()*state.types.length);
-  var di = Math.floor(Math.random()*state.dests.length);
-  state.orderIdx = oi; state.typeIdx = ti; state.destIdx = di;
-  markSel('#orderChips','data-idx', oi);
-  markSel('#typeChips','data-idx', ti);
-  markSel('#destChips','data-idx', di);
-  applyAll(true, 'next');
-  showTimer = setTimeout(showTick, 2700);
+  var n = state.frames.length;
+  var me = realIndexNow(); if(me < 0) me = state.cur;
+  var next = (me + 1 + Math.floor(Math.random()*(n-1))) % n;
+  rollToReal(next, 'next').then(function(){
+    if(showPlaying) showTimer = setTimeout(showTick, 1200);
+  });
 }
 function toggleShow(){
   if(showPlaying){ stopShow(); return; }
   showPlaying = true;
-  var b = $('#showBtn');
+  var b = document.getElementById('showBtn');
   b.classList.add('playing');
   b.textContent = '■ 停止';
   showTick();
 }
 
-/* ---------- events ---------- */
-$('#soundBtn').addEventListener('click', function(){
+/* ---------------- events ---------------- */
+document.getElementById('lampSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  setLamp(b.getAttribute('data-lamp'));
+});
+document.getElementById('prevBtn').addEventListener('click', function(){ step(-1); });
+document.getElementById('nextBtn').addEventListener('click', function(){ step(1); });
+document.getElementById('showBtn').addEventListener('click', toggleShow);
+winEl.addEventListener('click', function(){ step(1); });
+winEl.addEventListener('keydown', function(e){ if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); step(1); } });
+
+document.getElementById('soundBtn').addEventListener('click', function(){
   state.sound = !state.sound;
   this.classList.toggle('on', state.sound);
   this.textContent = state.sound ? '🔊 音 ON' : '🔇 音 OFF';
   this.setAttribute('aria-pressed', String(state.sound));
   if(state.sound) playTick();
 });
-$('#fsBtn').addEventListener('click', function(){
-  var st = $('#stage');
+
+document.getElementById('fsBtn').addEventListener('click', function(){
+  var st = document.getElementById('stage');
   if(!document.fullscreenElement){
     var p = st.requestFullscreen ? st.requestFullscreen() : null;
     if(p && p.catch) p.catch(function(){ document.body.classList.toggle('pseudo-fs'); });
@@ -947,78 +1103,70 @@ $('#fsBtn').addEventListener('click', function(){
     document.exitFullscreen();
   }
 });
-$('#bleedBtn').addEventListener('click', function(){
-  var on = !this.classList.contains('on');
-  this.classList.toggle('on', on);
-  if(on){
-    var v = Number($('#bleedRange').value) || 24;
-    state.bleed = v/100;
-  } else {
-    state.bleed = 0;
-  }
-  document.documentElement.style.setProperty('--bleed', state.bleed);
+
+document.getElementById('setBtn').addEventListener('click', function(){
+  stopShow();
+  var type = {
+    jp: document.getElementById('cTypeJP').value.trim() || '臨時',
+    en: document.getElementById('cTypeEN').value.trim().toUpperCase() || 'EXTRA',
+    c: document.getElementById('cTypeColor').value
+  };
+  var dest = {
+    pre: document.getElementById('cDestPre').value.trim(),
+    main: document.getElementById('cDestMain').value.trim() || '大阪阿部野橋',
+    en: document.getElementById('cDestEN').value.trim().toUpperCase() || 'ŌSAKA-ABENOBASHI'
+  };
+  var stops = document.getElementById('cStops').value.trim();
+  useFrame({type:type, dest:dest, stops:stops});
   playTick();
 });
-$('#bleedRange').addEventListener('input', function(){
-  var v = Number(this.value);
-  state.bleed = v/100;
-  document.documentElement.style.setProperty('--bleed', state.bleed);
-  $('#bleedVal').textContent = v + '%';
-  var btn = $('#bleedBtn');
-  btn.classList.toggle('on', v > 0);
-});
-$('#showBtn').addEventListener('click', toggleShow);
 
-document.querySelectorAll('.rbtn').forEach(function(b){
-  b.addEventListener('click', function(e){
-    e.stopPropagation();
-    stopShow();
-    var kind = this.getAttribute('data-roll');
-    var dir = this.getAttribute('data-dir');
-    var roll = rolls[kind];
-    if(!roll || roll.busy) return;
-    var me = roll.realIndexNow();
-    if(me < 0) me = 0;
-    var n = roll.realPos.length;
-    var next = (me + (dir === 'next' ? 1 : -1) + n) % n;
-    if(kind === 'order') state.orderIdx = next;
-    if(kind === 'type') state.typeIdx = next;
-    if(kind === 'dest') state.destIdx = next;
-    roll.rollToReal(next, dir);
-    markSel(kind === 'order' ? '#orderChips' : kind === 'type' ? '#typeChips' : '#destChips', 'data-idx', next);
+/* ---------------- init ---------------- */
+buildPlatChips();
+buildTypeChips();
+buildDestChips();
+setLamp('first');
+setPlat(2);
+setItems(0);
+syncChips();
+uiReady = true;
+
+/* fill the custom inputs with the current frame */
+(function fillInputs(){
+  var f = state.frames[0];
+  document.getElementById('cTypeJP').value = f.type.jp;
+  document.getElementById('cTypeEN').value = f.type.en;
+  document.getElementById('cTypeColor').value = f.type.c;
+  document.getElementById('cDestPre').value = f.dest.pre;
+  document.getElementById('cDestMain').value = f.dest.main;
+  document.getElementById('cDestEN').value = f.dest.en;
+  document.getElementById('cStops').value = f.stops;
+})();
+
+window.addEventListener('load', function(){ relayout(true); });
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){
+    /* re-fit after the webfont settles */
+    var frames = stripEl.children;
+    for(var i=0;i<frames.length;i++){ if(frames[i].firstElementChild) frames[i].firstElementChild.__fit = false; }
+    relayout(true);
   });
-});
-document.querySelectorAll('.setbtn').forEach(function(b){
-  b.addEventListener('click', function(){
-    stopShow();
-    setCustom(this.getAttribute('data-set'));
-  });
-});
-
-/* ---------- init ---------- */
-buildChips('order');
-buildChips('type');
-buildChips('dest');
-buildPresets();
-
-rolls.order.setItems(state.orders, state.orderIdx);
-rolls.type.setItems(state.types, state.typeIdx);
-rolls.dest.setItems(state.dests, state.destIdx);
-
-document.documentElement.style.setProperty('--bleed', state.bleed);
-markSel('#orderChips','data-idx', 0);
-markSel('#typeChips','data-idx', 0);
-markSel('#destChips','data-idx', 0);
-
-window.addEventListener('load', function(){
-  rolls.order.relayout(true);
-  rolls.type.relayout(true);
-  rolls.dest.relayout(true);
-});
+}
+var rz;
 window.addEventListener('resize', function(){
-  rolls.order.relayout();
-  rolls.type.relayout();
-  rolls.dest.relayout();
+  clearTimeout(rz);
+  rz = setTimeout(function(){ 
+    var frames = stripEl.children;
+    for(var i=0;i<frames.length;i++){ if(frames[i].firstElementChild) frames[i].firstElementChild.__fit = false; }
+    relayout(true);
+  }, 160);
+});
+window.addEventListener('fullscreenchange', function(){
+  setTimeout(function(){
+    var frames = stripEl.children;
+    for(var i=0;i<frames.length;i++){ if(frames[i].firstElementChild) frames[i].firstElementChild.__fit = false; }
+    relayout(true);
+  }, 120);
 });
 
 })();
