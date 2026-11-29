@@ -18,9 +18,9 @@
     --font:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif;
     --font-sign:"RSG","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif;
     --film:#f7faf0;
-    --sx-jp:.80;      /* 縦長（長体）率：種別 */
-    --sx-main:.80;    /* 行先の大書き */
-    --sx-pre:.86;     /* 行先の小書き */
+    --sx-jp:.84;      /* 縦長（長体）率：種別 */
+    --sx-main:.72;    /* 行先の大書き（実物どおり縦長） */
+    --sx-pre:.74;     /* 行先の小書き */
     --sx-en:.90;      /* 種別の英語 */
     --sx-den:.94;     /* 行先の英語 */
   }
@@ -228,13 +228,13 @@
   .frame.flip .finner{transform:rotate(180deg)}
 
   .fmain{flex:1 1 auto;min-height:0;display:flex;gap:2.2%;align-items:center}
-  .finner:not(.nostops) .tbox{align-self:stretch}
+  .finner:not(.nostops) .tbox{align-self:center}
   .tbox{
-    flex:0 0 33%;min-width:0;
-    border:0.62cqh solid var(--c,#0aa);
-    border-radius:1.1cqh;
+    flex:0 0 30%;min-width:0;height:auto;
+    border:1.2cqh solid var(--c,#0aa);
+    border-radius:1.5cqh;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:0 4%;
+    padding:0 3.5%;
     overflow:hidden;
   }
   .tjp{
@@ -243,21 +243,25 @@
     color:var(--c,#0aa);
     transform:scaleX(var(--sx-jp));transform-origin:center;
   }
-  .trule{flex:none;width:96%;height:0.55cqh;background:var(--c,#0aa);margin:1.15cqh 0 .95cqh;opacity:.95}
+  .trule{display:none}
   .ten{
     font-family:var(--font-sign);
     font-weight:400;line-height:1;letter-spacing:.15em;white-space:nowrap;
     color:var(--c,#0aa);
     transform:scaleX(var(--sx-en));transform-origin:center;
   }
-  .fdest{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:1%}
-  .dline{display:flex;align-items:flex-end;white-space:nowrap;min-width:0;overflow:hidden}
-  .dpre{font-family:var(--font-sign);font-weight:400;line-height:1;color:#4d524c;margin-right:.09em;padding-bottom:.04em;letter-spacing:0;
-    transform:scaleX(var(--sx-pre)) translateY(-.30em);transform-origin:left 85%}
-  .dmain{font-family:var(--font-sign);font-weight:500;line-height:.98;color:#24281f;letter-spacing:0;
-    transform:scaleX(var(--sx-main));transform-origin:left 50%}
-  .den{font-family:var(--font-sign);font-weight:400;line-height:1;color:#5b605a;white-space:nowrap;overflow:hidden;letter-spacing:.13em;margin-top:.6em;
-    transform:scaleX(var(--sx-den));transform-origin:left 50%}
+  .fdest{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:0}
+  /* 小書き（大阪など）のない行先は、余白が偏らないよう中央にそろえる */
+  .fdest.solo{align-items:center}
+  .fdest.solo .dline{width:100%;justify-content:center}
+  .fdest.solo .den{width:100%;text-align:center;transform-origin:center top}
+  .dline{display:flex;align-items:flex-start;white-space:nowrap;min-width:0;overflow:hidden}
+  .dpre{font-family:var(--font-sign);font-weight:500;line-height:1;color:#4d524c;margin-right:.07em;padding-top:.14em;letter-spacing:0;
+    transform:scaleX(var(--sx-pre));transform-origin:left top}
+  .dmain{font-family:var(--font-sign);font-weight:600;line-height:.92;color:#24281f;letter-spacing:0;
+    transform:scaleX(var(--sx-main));transform-origin:left top}
+  .den{font-family:var(--font-sign);font-weight:400;line-height:1;color:#5b605a;white-space:nowrap;overflow:hidden;letter-spacing:.13em;margin-top:.55em;
+    transform:scaleX(var(--sx-den));transform-origin:left top}
 
   .fstops{flex:none;display:flex;align-items:center;gap:1.6%;margin-top:1.6%;height:21%}
   .finner.nostops .fstops{display:none}
@@ -497,45 +501,25 @@ window.addEventListener('unhandledrejection', function(e){ window.__errors.push(
 var FONT = '"RSG","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif';
 
 /* 長体（縦長）率。CSS の transform:scaleX() と同じ値をフィット計算にも使う */
-var SX_JP = 0.80, SX_EN = 0.90, SX_PRE = 0.86, SX_MAIN = 0.80, SX_DEN = 0.94, SX_STXT = 0.86;
+var SX_JP = 0.84, SX_EN = 0.90, SX_PRE = 0.74, SX_MAIN = 0.72, SX_DEN = 0.94, SX_STXT = 0.88;
 
 /* ---------------- data ---------------- */
+/* 河内長野駅（長野線・南大阪線）に実際に設定のある種別だけを収録 */
 var TYPES = [
-  {jp:'特急',     en:'LIMITED EXP.',        c:'#d8232a'},
-  {jp:'名阪特急', en:'MEIHAN LTD. EXP.',    c:'#c81f2a'},
-  {jp:'観光特急しまかぜ', en:'SHIMAKAZE',   c:'#b8741a'},
-  {jp:'快速急行', en:'RAPID EXP.',          c:'#d8232a'},
-  {jp:'急行',     en:'EXPRESS',             c:'#e2611a'},
-  {jp:'準急',     en:'SEMI-EXP.',           c:'#00a651'},
-  {jp:'区間準急', en:'SUBURBAN SEMI-EXP.',  c:'#00864a'},
-  {jp:'普通',     en:'LOCAL',               c:'#00a9e3'},
-  {jp:'回送',     en:'OUT OF SERVICE',      c:'#3c3c3c'},
-  {jp:'試運転',   en:'TEST RUN',            c:'#3c3c3c'}
+  {jp:'急行',     en:'EXPRESS',        c:'#e2611a'},
+  {jp:'区間急行', en:'SUB. EXP.',      c:'#00864a'},
+  {jp:'準急',     en:'SEMI-EXP.',      c:'#00a651'},
+  {jp:'普通',     en:'LOCAL',          c:'#00a9e3'},
+  {jp:'回送',     en:'OUT OF SERVICE', c:'#3c3c3c'},
+  {jp:'試運転',   en:'TEST RUN',       c:'#3c3c3c'}
 ];
 
+/* 河内長野駅は上り（大阪阿部野橋方面）のみ。実在する行先だけを並べる */
 var DESTS = [
-  {pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI', stops:'藤井寺までの各駅と河内松原'},
-  {pre:'大阪', main:'難波',     en:'ŌSAKA-NAMBA',      stops:'鶴橋・生駒・学園前・大和西大寺'},
-  {pre:'近鉄', main:'奈良',     en:'KINTETSU-NARA',    stops:'鶴橋・生駒・学園前・大和西大寺'},
-  {pre:'近鉄', main:'名古屋',   en:'KINTETSU-NAGOYA',  stops:'大和八木・伊勢市・津'},
-  {pre:'',     main:'京都',     en:'KYŌTO',            stops:'丹波橋・竹田・東寺'},
-  {pre:'',     main:'吉野',     en:'YOSHINO',          stops:'橿原神宮前・下市口'},
-  {pre:'',     main:'賢島',     en:'KASHIKOJIMA',      stops:'大和八木・伊勢市・宇治山田・鳥羽'},
-  {pre:'',     main:'宇治山田', en:'UJIYAMADA',        stops:'大和八木・伊勢市'},
-  {pre:'',     main:'鳥羽',     en:'TOBA',             stops:'宇治山田・志摩磯部'},
-  {pre:'',     main:'大和西大寺', en:'YAMATO-SAIDAIGI', stops:'生駒・学園前'},
-  {pre:'',     main:'橿原神宮前', en:'KASHIHARA-JINGŪ-MAE', stops:'大和八木'},
-  {pre:'',     main:'河内長野', en:'KAWACHI-NAGANO',   stops:'藤井寺までの各駅と河内松原'},
-  {pre:'',     main:'古市',     en:'FURUICHI',         stops:'藤井寺までの各駅'},
-  {pre:'',     main:'東生駒',   en:'HIGASHI-IKOMA',    stops:'生駒まで各駅'},
-  {pre:'',     main:'五位堂',   en:'GOIDŌ',            stops:''},
-  {pre:'',     main:'名張',     en:'NABARI',           stops:'大和八木・桔梗が丘'},
-  {pre:'',     main:'松阪',     en:'MATSUSAKA',        stops:'大和八木・伊勢市'},
-  {pre:'',     main:'津',       en:'TSU',              stops:''},
-  {pre:'',     main:'生駒',     en:'IKOMA',            stops:''},
-  {pre:'',     main:'布施',     en:'FUSE',             stops:''},
-  {pre:'',     main:'高安',     en:'TAKAYASU',         stops:''},
-  {pre:'',     main:'富田林',   en:'TONDABAYASHI',     stops:''}
+  {pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI'},
+  {pre:'',     main:'古市',     en:'FURUICHI'},
+  {pre:'',     main:'回送',     en:'OUT OF SERVICE', chip:false},
+  {pre:'',     main:'試運転',   en:'TEST RUN',       chip:false}
 ];
 
 /* ---------------- state ---------------- */
@@ -555,9 +539,22 @@ function dp(main){
   for(var i=0;i<DESTS.length;i++) if(DESTS[i].main === main) return DESTS[i];
   return DESTS[0];
 }
+/* 河内長野発・上り。実物の発車標と同じ言い回しで、種別×行先ごとに返す */
+var STOPS = {
+  '準急|阿部野橋':     '藤井寺までの各駅と河内松原',
+  '準急|古市':         '古市までの各駅',
+  '急行|阿部野橋':     '古市までの各駅',
+  '急行|古市':         '古市までの各駅',
+  '区間急行|阿部野橋': '古市までの各駅',
+  '区間急行|古市':     '古市までの各駅',
+  '普通|阿部野橋':     '',
+  '普通|古市':         '',
+  '回送|回送':         '',
+  '試運転|試運転':     ''
+};
 function stopsFor(type, dest){
-  if(type.jp === '普通' || type.jp === '回送' || type.jp === '試運転') return '';
-  return dest.stops || '';
+  var k = type.jp + '|' + dest.main;
+  return Object.prototype.hasOwnProperty.call(STOPS, k) ? STOPS[k] : '';
 }
 function mkFrame(type, dest, stops){
   return {
@@ -578,15 +575,10 @@ function sameFrame(a, b){
     mkFrame(tp('準急'), dp('阿部野橋')),
     mkFrame(tp('普通'), dp('阿部野橋')),
     mkFrame(tp('急行'), dp('阿部野橋')),
-    mkFrame(tp('特急'), dp('難波')),
-    mkFrame(tp('快速急行'), dp('奈良')),
+    mkFrame(tp('区間急行'), dp('阿部野橋')),
     mkFrame(tp('普通'), dp('古市')),
-    mkFrame(tp('急行'), dp('吉野')),
-    mkFrame(tp('準急'), dp('河内長野')),
-    mkFrame(tp('特急'), dp('賢島')),
-    mkFrame(tp('特急'), dp('京都')),
-    mkFrame(tp('準急'), dp('東生駒')),
-    mkFrame(tp('回送'), dp('古市'), '')
+    mkFrame(tp('回送'), dp('回送')),
+    mkFrame(tp('試運転'), dp('試運転'))
   ];
   state.frames = list;
   state.cur = 0;
@@ -699,7 +691,7 @@ function frameHTML(f, flip){
           '<div class="trule"></div>'+
           '<div class="ten">'+esc(f.type.en)+'</div>'+
         '</div>'+
-        '<div class="fdest">'+
+        '<div class="fdest'+(pre?'':' solo')+'">'+
           '<div class="dline">'+pre+'<span class="dmain">'+esc(f.dest.main)+'</span></div>'+
           '<div class="den">'+esc(f.dest.en)+'</div>'+
         '</div>'+
@@ -777,9 +769,9 @@ function fitAll(W, H){
   var padX = W*0.017, padTop = H*0.032, padBot = H*0.030;
   var contentW = W - padX*2;
   var contentH = H - padTop - padBot;
-  var tboxW = contentW*0.34;
-  var border = H*0.009;
-  var tboxInner = tboxW*0.84 - border*2;
+  var tboxW = contentW*0.30;
+  var border = H*0.012;
+  var tboxInner = tboxW*0.93 - border*2;
   var destW = contentW - tboxW - contentW*0.022 - W*0.01;
   var frames = stripEl.children;
 
@@ -797,6 +789,7 @@ function fitAll(W, H){
     var stopsH = hasStops ? contentH*0.235 : 0;
     var mainH = contentH - stopsH - (hasStops ? H*0.018 : 0);
 
+    var tboxEl = inner.querySelector('.tbox');
     var tjpEl = inner.querySelector('.tjp');
     var tenEl = inner.querySelector('.ten');
     var preEl = inner.querySelector('.dpre');
@@ -805,30 +798,31 @@ function fitAll(W, H){
     var stopEl = inner.querySelector('.sstop');
     var stxtEl = inner.querySelector('.stxt');
 
-    var jpSize = fitSize(jp, tboxInner, Math.min(mainH*0.54, H*0.35), H*0.10, 500, 0.01, SX_JP);
+    /* 種別枠は実物どおり窓の高さの約4割。文字は枠いっぱいに詰める */
+    var tboxH = Math.max(H*0.16, Math.min(mainH*0.52, H*0.44));
+    if(tboxEl) tboxEl.style.height = tboxH.toFixed(1)+'px';
+    var jpSize = fitSize(jp, tboxInner, Math.min(tboxH*0.74, H*0.34), H*0.10, 600, 0.01, SX_JP);
     tjpEl.style.fontSize = jpSize+'px';
-    var tenSize = fitSize(ten, tboxInner, H*0.082, H*0.042, 400, 0.15, SX_EN);
+    var tenSize = fitSize(ten, tboxInner, Math.min(tboxH*0.17, H*0.082), H*0.038, 400, 0.14, SX_EN);
     tenEl.style.fontSize = tenSize+'px';
 
-    var preSize = 0, preW = 0;
+    /* 行先：大書きを領域幅いっぱいに、小書きはその左上に添える */
+    var mainCap = Math.min(tboxH*1.13, H*0.42);
+    var mainSize = 0, preSize = 0;
+    var wMain1 = measureW(main, 1, 600, 0, SX_MAIN);
     if(pre){
-      preSize = H*0.155;
-      preW = measureW(pre, preSize, 400, 0, SX_PRE)*1.06;
+      var preRatio = 0.72;
+      var wPre1 = measureW(pre, 1, 500, 0, SX_PRE) * preRatio;
+      mainSize = Math.min(mainCap, destW*0.99 / (wMain1 + wPre1));
+      preSize = mainSize*preRatio;
+      preEl.style.fontSize = preSize.toFixed(1)+'px';
+      /* transform はレイアウト幅を変えないので、長体ぶんの幅を明示して隙間を詰める */
+      preEl.style.width = (measureW(pre, preSize, 500, 0, 1) * SX_PRE).toFixed(1)+'px';
+    } else {
+      mainSize = Math.min(mainCap, destW*0.99 / Math.max(0.0001, wMain1));
     }
-    var mainMax = Math.min(mainH*0.60, H*0.315);
-    var mainAvail = destW - preW;
-    var mainSize = fitSize(main, mainAvail, mainMax, H*0.11, 500, 0, SX_MAIN);
-    /* keep the prefix proportional to the destination */
-    if(pre){
-      preSize = Math.min(preSize, mainSize*0.55);
-      var total = measureW(pre, preSize, 400, 0, SX_PRE)*1.06 + measureW(main, mainSize, 500, 0, SX_MAIN);
-      if(total > destW){
-        mainSize = fitSize(main, destW - measureW(pre, preSize, 400, 0, SX_PRE)*1.06, mainSize, H*0.10, 500, 0, SX_MAIN);
-      }
-      preEl.style.fontSize = preSize+'px';
-    }
-    mainEl.style.fontSize = mainSize+'px';
-    var denSize = fitSize(den, destW, H*0.092, H*0.042, 400, 0.13, SX_DEN);
+    mainEl.style.fontSize = mainSize.toFixed(1)+'px';
+    var denSize = fitSize(den, destW, H*0.095, H*0.040, 400, 0.13, SX_DEN);
     denEl.style.fontSize = denSize+'px';
 
     if(hasStops && stxtEl){
@@ -843,6 +837,15 @@ function fitAll(W, H){
   }
 }
 
+function mechEase(p){
+  var a = 0.10, d = 0.30, v = 1/(1 - a/2 - d/2);
+  if(p <= 0) return 0;
+  if(p >= 1) return 1;
+  if(p < a) return v*p*p/(2*a);
+  if(p < 1-d) return v*(a/2 + (p-a));
+  var q = (1-p)/d;
+  return 1 - v*d*q*q/2;
+}
 function bounce(dir){
   return new Promise(function(res){
     var t0 = performance.now(), A = dir>0 ? 8 : -8, D = 170;
@@ -875,7 +878,8 @@ function rollToReal(k, dir){
     if(steps === 0) return Promise.resolve();
   }
   var abs = Math.abs(steps);
-  var dur = Math.min(2000, Math.max(780, abs*150));
+  /* 本物の機械速度：1コマ（上下2面）約860ms。逆さのコマも1枚ずつ読める */
+  var dur = Math.max(430, abs*430);
   var startPos = rolls.pos, endPos = rolls.pos + steps;
   var t0 = performance.now();
   rolls.busy = true;
@@ -883,7 +887,7 @@ function rollToReal(k, dir){
   return new Promise(function(res){
     function step(t){
       var p = Math.min(1,(t-t0)/dur);
-      var e = p<0.5 ? 8*Math.pow(p,4) : 1 - Math.pow(-2*p+2,4)/2;
+      var e = mechEase(p);
       rolls.pos = startPos + steps*e;
       apply();
       if(p<1){ requestAnimationFrame(step); }
@@ -1014,6 +1018,7 @@ function buildDestChips(){
   var wrap = document.getElementById('destChips');
   wrap.innerHTML = '';
   DESTS.forEach(function(d){
+    if(d.chip === false) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip destchip';

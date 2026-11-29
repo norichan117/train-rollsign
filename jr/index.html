@@ -158,26 +158,27 @@
   .sinner{position:absolute;inset:0;display:flex;flex-direction:column;font-family:var(--font-sign)}
   .stop{
     flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
-    gap:2.6cqh;padding:1.5cqh 3.2cqh 0;overflow:hidden;
+    gap:4.4cqh;padding:1.1cqh 3.6cqh 0;overflow:hidden;
   }
   .sym{
     flex:none;display:grid;place-items:center;
-    width:24cqh;height:24cqh;border-radius:18%;
-    font-weight:700;color:#fff;font-size:14.5cqh;line-height:1;
+    width:18.5cqh;height:18.5cqh;border-radius:15%;
+    font-weight:700;color:#fff;font-size:11.2cqh;line-height:1;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
   }
   .sjp{
-    display:inline-block;line-height:1;white-space:nowrap;text-align:center;
+    display:block;position:relative;flex:none;line-height:1;height:1rem;
     overflow:visible;
   }
   .sjpi{
+    position:absolute;left:50%;top:50%;
     display:inline-block;font-weight:900;line-height:1;letter-spacing:0;white-space:nowrap;
-    transform:skewX(-18deg) scaleX(var(--sx,1));transform-origin:center;
-    text-shadow:0.5cqh 0.5cqh 0 rgba(0,0,0,.6);
+    transform:translate(-50%,-50%) skewX(-9deg) scaleX(var(--sx,1));transform-origin:center;
+    text-shadow:0.32cqh 0.32cqh 0 rgba(0,0,0,.55);
   }
   .sband{
-    flex:0 0 21%;display:flex;align-items:center;justify-content:center;
-    padding:0 2.4cqh;overflow:hidden;
+    flex:0 0 19%;display:flex;align-items:center;justify-content:center;
+    padding:0 1.8cqh;overflow:hidden;
   }
   .sen{
     font-weight:600;line-height:1;letter-spacing:.015em;white-space:nowrap;
@@ -341,8 +342,8 @@
     .windows{grid-template-columns:34% 46%;height:92px}
     .signwin{border-radius:9px}
     .sframe{padding:0}
-    .stop{padding:1cqh 2.4cqh 0;gap:1.6cqh}
-    .sym{width:26cqh;height:26cqh;font-size:15cqh}
+    .stop{padding:1cqh 3.2cqh 0;gap:1.4cqh}
+    .sym{width:20cqh;height:20cqh;font-size:12cqh}
     .ledwin{padding:2.6%}
     body[data-mode="fv"] .windows{height:104px}
   }
@@ -743,25 +744,57 @@ function drawLED223(){
   /* 号車（上に数字・下に「号車」） */
   if(state.car > 0){
     var num = String(state.car);
-    var numSize = ROWS*(num.length>1 ? 0.32 : 0.40);
-    var nm = maskOf(function(x){ drawDots(x, num, carCx, ROWS*0.44, numSize, 700, '#fff', 'center', 0.92); });
+    var numSize = ROWS*(num.length>1 ? 0.33 : 0.44);
+    var nm = maskOf(function(x){ drawDots(x, num, carCx, ROWS*0.46, numSize, 700, '#fff', 'center', 0.92); });
     plotMask(c2, nm, JP);
-    var gmSize = Math.min(ROWS*0.31, carW*0.58);
-    var gm = maskOf(function(x){ drawDots(x, '号車', carCx, ROWS*0.77, gmSize, 600, '#fff', 'center', 0.86); }, 88);
+    var gmSize = Math.min(ROWS*0.30, carW*0.54);
+    var gm = maskOf(function(x){ drawDots(x, '号車', carCx, ROWS*0.86, gmSize, 600, '#fff', 'center', 0.86); }, 88);
     plotMask(c2, gm, '#d4dc00');
   }
 
-  var x0 = carW + Math.max(4, Math.round(COLS*0.03)), maxDots = COLS - x0 - 4;
+  var x0 = carW + Math.max(3, Math.round(COLS*0.022));
+  var x1 = COLS - Math.max(4, Math.round(COLS*0.03));
+  var areaW = x1 - x0, areaCx = (x0 + x1)/2;
+  var chars = String(state.destJP || '').replace(/\s+/g, '').split('');
 
-  /* 行先（日本語）— 細身で縦長のJR西日本LED文字 */
-  var js = dotTextSize(g, dest, maxDots, ROWS*0.58, 600, 0.94);
-  var jm = maskOf(function(x){ drawDots(x, dest, x0, ROWS*0.66, js, 600, '#fff', 'left', 0.94); }, 104);
-  plotMask(c2, jm, JP);
+  /* 行先（日本語）— 号車を除いたLED領域の中央に、実物どおり均等に配置 */
+  if(chars.length){
+    var js = ROWS*0.78;
+    var charW = function(s){
+      g.font = '600 ' + (s*SS) + 'px ' + FONT;
+      return g.measureText('漢').width/SS * 0.94;
+    };
+    var cw = charW(js);
+    /* 長い行先は文字が重ならない範囲で縮める */
+    while(chars.length > 1 && (chars.length*cw + (chars.length-1)*cw*0.06) > areaW*0.97 && js > 7){
+      js -= 0.5; cw = charW(js);
+    }
+    var n = chars.length;
+    /* 文字中心の間隔：2文字は「姫　路」と1文字分あけ、3文字以上は均等 */
+    var cd = 0;
+    if(n === 2) cd = Math.min(cw*2.0, areaW*0.62);
+    else if(n > 2) cd = cw*1.10;
+    var span = cd*(n-1);
+    if(span + cw > areaW*0.98){
+      span = areaW*0.98 - cw;
+      cd = n>1 ? span/(n-1) : 0;
+    }
+    for(var i=0;i<n;i++){
+      var xc = n === 1 ? areaCx : areaCx - span/2 + cd*i;
+      (function(ch, cx){
+        var m = maskOf(function(ctx){ drawDots(ctx, ch, cx, ROWS*0.70, js, 600, '#fff', 'center', 0.94); }, 104);
+        plotMask(c2, m, JP);
+      })(chars[i], xc);
+    }
+  }
 
-  /* 行先（英語） */
+  /* 行先（英語）— 日本語の真下に中央そろえ */
   if(en){
-    var es = dotTextSize(g, en, maxDots, ROWS*0.18, 600, 0.98);
-    var em = maskOf(function(x){ drawDots(x, en, x0, ROWS*0.95, es, 600, '#fff', 'left', 0.98); }, 92);
+    var es = ROWS*0.21;
+    g.font = '600 ' + (es*SS) + 'px ' + FONT;
+    var enNat = g.measureText(en).width/SS;
+    if(enNat > areaW*0.95) es *= (areaW*0.95)/enNat;
+    var em = maskOf(function(ctx){ drawDots(ctx, en, areaCx, ROWS*0.96, es, 600, '#fff', 'center', 0.98); }, 92);
     plotMask(c2, em, EN);
   }
 
@@ -1026,34 +1059,50 @@ function fitSigns(){
     var enEl = inner.querySelector('.sen');
     var jp = f.getAttribute('data-jp');
     var en = f.getAttribute('data-en');
-    var symW = symEl ? h*0.24 : 0;
-    var padX = h*0.064;
-    var avail = Math.max(w*0.4, w - padX - (symEl ? symW + h*0.026 : 0));
-    var jpSize = h*0.54;
-    var nat = measureW(jp, jpSize, 900, 0, false);
-    if(nat > avail*0.97){
-      /* 窓が狭い（スマホ）ときは文字を小さくして収める */
-      jpSize = jpSize * (avail*0.97)/nat;
-      nat = avail*0.97;
+    var symW = symEl ? h*0.185 : 0;
+    var padX = h*0.052;
+    var avail = Math.max(w*0.36, w - padX*2 - (symEl ? symW + h*0.065 : 0));
+    /* 実物の223系：縦長に凝縮（長体0.76）・控えめな斜体・角張った極太ゴシック */
+    var sx = 0.76;
+    var jpSize = h*0.70;
+    var nat = measureW(jp, jpSize, 900, 0, false) * sx;
+    if(nat > avail*0.95){
+      /* 窓が狭い（スマホ・4文字以上）ときは文字を小さくして収める */
+      jpSize = jpSize * (avail*0.95)/nat;
+      nat = avail*0.95;
     }
-    /* 本物の新快速は横に広がった平体＋強い斜体。幅に合わせて伸縮させる */
-    var sx = Math.min(1.46, Math.max(1.0, avail*0.97/nat));
     var track = 0;
-    if(nat*sx < avail*0.86 && jp.length > 1){
-      track = (avail*0.86 - nat*sx) / (jp.length-1) / jpSize;
+    if(jp.length >= 2 && jp.length <= 4){
+      /* 2〜4文字は本物どおり窓幅に均等に広げる（2文字は「姫　路」の間隔） */
+      var target = avail * (jp.length === 2 ? 0.80 : (jp.length === 3 ? 0.90 : 0.94));
+      if(nat < target){
+        track = Math.min(0.40, (target - nat) / ((jp.length-1) * jpSize * sx));
+      }
     }
-    var natT = nat + (jp.length-1)*track*jpSize;
+    var natT = nat + (jp.length > 1 ? (jp.length-1)*track*jpSize*sx : 0);
     jpEl.style.fontSize = jpSize+'px';
     jpEl.style.setProperty('--sx', sx.toFixed(3));
     jpEl.style.letterSpacing = track.toFixed(4)+'em';
-    jpBox.style.width = (natT*sx).toFixed(1)+'px';
+    jpBox.style.width = natT.toFixed(1)+'px';
+    jpBox.style.height = jpSize.toFixed(1)+'px';
 
-    var enSize = h*0.132;
-    var enNat = measureW(en, enSize, 600, 0.015, false);
-    if(enNat > w*0.93) enSize = enSize * (w*0.93)/enNat;
+    var enSize = h*0.112;
+    var enNat = measureW(en, enSize, 600, 0.02, false);
+    if(enNat > w*0.92) enSize = enSize * (w*0.92)/enNat;
     enEl.style.fontSize = enSize+'px';
+    enEl.style.letterSpacing = '0.02em';
     inner.__fit = true;
   }
+}
+/* 電動モーターの送り：始動でわずかに加速→一定速→目標手前で減速して止まる */
+function mechEase(p){
+  var a = 0.10, d = 0.30, v = 1/(1 - a/2 - d/2);
+  if(p <= 0) return 0;
+  if(p >= 1) return 1;
+  if(p < a) return v*p*p/(2*a);
+  if(p < 1-d) return v*(a/2 + (p-a));
+  var q = (1-p)/d;
+  return 1 - v*d*q*q/2;
 }
 function signBounce(dir){
   return new Promise(function(res){
@@ -1083,14 +1132,15 @@ function rollSignTo(k, dir){
     if(steps === 0) return Promise.resolve();
   }
   var abs = Math.abs(steps);
-  var dur = Math.min(2400, Math.max(420, abs*105));
+  /* 本物の機械速度：1コマ約480ms。何コマ連続でも1コマずつ視認できる */
+  var dur = Math.max(480, abs*480);
   var startPos = roll.pos, endPos = roll.pos + steps, t0 = performance.now();
   roll.busy = true;
   playMotor(dur);
   return new Promise(function(res){
     function step(t){
       var p = Math.min(1,(t-t0)/dur);
-      var e = p<0.5 ? 8*Math.pow(p,4) : 1 - Math.pow(-2*p+2,4)/2;
+      var e = mechEase(p);
       roll.pos = startPos + steps*e;
       applySign();
       if(p<1) requestAnimationFrame(step);
