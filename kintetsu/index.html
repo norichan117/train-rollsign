@@ -236,6 +236,8 @@
     padding:0;
     overflow:hidden;
   }
+  /* 回送・試運転・臨時などは実物どおり種別枠を描かない */
+  .tbox.nb{border-color:transparent}
   .tjp{
     font-family:var(--font-sign);
     font-weight:600;line-height:1;letter-spacing:0;white-space:nowrap;
@@ -298,8 +300,11 @@
   .chip.sel{border-color:#f0a63c;box-shadow:0 0 0 1px #f0a63c inset,0 0 12px rgba(240,166,60,.16)}
   .chip .sw{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
   .chip.destchip{font-weight:700;font-size:12.5px}
+  .chip.off{opacity:.32;pointer-events:none}
+  .chips .grp{flex:0 0 100%;font-size:10px;font-weight:800;letter-spacing:.12em;color:#8b8578;margin:5px 0 0}
+  .chips .grp:first-child{margin-top:0}
   .chip.plat{min-width:40px;justify-content:center;font-size:13.5px}
-  .destscroll{max-height:158px;overflow:auto;padding-right:2px}
+  .destscroll{max-height:208px;overflow:auto;padding-right:2px}
   .destscroll::-webkit-scrollbar{width:6px}
   .destscroll::-webkit-scrollbar-thumb{background:#414a4e;border-radius:3px}
 
@@ -381,7 +386,7 @@
     <div class="mark">近</div>
     <div>
       <h1>近鉄 字幕回転式発車標</h1>
-      <p>大阪地区 全種別・全行き先　河内長野駅（1976–2020）と同型</p>
+      <p>大阪・名古屋・阪神直通・けいはんな 全種別・全行き先</p>
     </div>
   </div>
   <div class="tools">
@@ -440,6 +445,7 @@
     <div class="card span2">
       <div class="glabel">種別のコマ <span class="n">TYPE</span></div>
       <div class="chips" id="typeChips"></div>
+      <p class="hintline" id="typeNote" style="display:none">けいはんな線の行先では、実物どおり種別幕を出しません（種別枠なし）。行先を他の路線に戻すと種別が表示されます。</p>
     </div>
 
     <div class="card span2">
@@ -510,24 +516,34 @@ var TYPES = [
   {jp:'準急',     en:'SEMI-EXP.',      c:'#00a05a'},
   {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#00a05a'},
   {jp:'普通',     en:'LOCAL',          c:'#00a2dc'},
-  {jp:'回送',     en:'OUT OF SERVICE', c:'#3c3c3c'},
-  {jp:'試運転',   en:'TEST RUN',       c:'#3c3c3c'},
-  {jp:'臨時',     en:'EXTRA',          c:'#e60012'}
+  {jp:'回送',     en:'OUT OF SERVICE', c:'#3c3c3c', plain:true},
+  {jp:'試運転',   en:'TEST RUN',       c:'#3c3c3c', plain:true},
+  {jp:'臨時',     en:'EXTRA',          c:'#3c3c3c', plain:true}
 ];
+/* 種別枠（border）を描かない種別 */
+var PLAIN_TYPES = {'回送':1,'試運転':1,'臨時':1,'貸切':1,'団体':1};
 
 /* ---- 路線ごとの駅順（大阪側の起点から）と、種別ごとの停車駅 ---- */
 var MINAMI = ['大阪阿部野橋','河内松原','藤井寺','古市','駒ヶ谷','上ノ太子','二上山','当麻寺','磐城','尺土','高田市','浮孔','坊城','橿原神宮西口','橿原神宮前','岡寺','飛鳥','壺阪山','市尾','葛','吉野口','薬水','福神','大阿太','下市口','越部','六田','大和上市','吉野神宮','吉野'];
 var NAGANO = ['古市','喜志','富田林','富田林西口','川西','滝谷不動','汐ノ宮','河内長野'];
 var NARA = ['大阪難波','近鉄日本橋','大阪上本町','谷町九丁目','鶴橋','今里','布施','河内永和','河内小阪','八戸ノ里','若江岩田','河内花園','東花園','瓢箪山','枚岡','額田','石切','生駒','東生駒','富雄','学園前','菖蒲池','大和西大寺','新大宮','近鉄奈良'];
 var OSAKA = ['大阪上本町','鶴橋','今里','布施','俊徳道','JR長瀬','弥刀','久宝寺口','近鉄八尾','河内山本','高安','恩智','法善寺','堅下','安堂','河内国分','大阪教育大前','関屋','二上','近鉄下田','五位堂','築山','大和高田','松塚','真菅','大和八木','耳成','大福','桜井','大和朝倉','長谷寺','榛原','室生口大野','三本松','赤目口','名張','桔梗が丘','美旗','伊賀神戸','青山町','伊賀上津','西青山','東青山','榊原温泉口','大三','伊勢中川'];
-var YAMADA = ['桃園','久居','宮町','伊勢市','宇治山田'];
-var TOBA = ['五十鈴川','朝熊','池の浦','鳥羽'];
 var SHIMA = ['中之郷','志摩赤崎','船津','加茂','松尾','白木','五知','沓掛','上之郷','志摩磯部','穴川','志摩横山','鵜方','志摩神明','賢島'];
-var NAGOYA = ['松阪','津','近鉄四日市','桑名','近鉄名古屋'];
 var KYOTO = ['京都','東寺','十条','上鳥羽口','竹田','伏見','近鉄丹波橋','桃山御陵前','向島','小倉','伊勢田','大久保','久津川','寺田','富野荘','新田辺','興戸','三山木','近鉄宮津','狛田','新祝園','木津川台','山田川','高の原','平城','大和西大寺'];
 var TENRI = ['大和西大寺','平端','二階堂','前栽','天理'];
 var IKOMA = ['生駒','菜畑','一分','南生駒','萩の台','東山','元山上口','平群','竜田川','勢野北口','信貴山下','三郷','王寺'];
 var KASHI = ['大和西大寺','尼ヶ辻','西ノ京','九条','近鉄郡山','筒井','平端','ファミリー公園前','結崎','石見','田原本','笠縫','新ノ口','大和八木','八木西口','畝傍御陵前','橿原神宮前'];
+/* 名古屋線（伊勢中川→近鉄名古屋） */
+var NAGOYA_LINE = ['伊勢中川','桃園','久居','南が丘','津新町','津','江戸橋','高田本山','白塚','豊津上野','千里','磯山','鼓ヶ浦','白子','千代崎','伊勢若松','箕田','長太ノ浦','楠','北楠','塩浜','海山道','新正','近鉄四日市','阿倉川','川原町','霞ヶ浦','近鉄富田','益生','富洲原','近鉄長島','木曽岬','近鉄弥富','佐古木','富吉','近鉄蟹江','戸田','伏屋','近鉄八田','烏森','黄金','米野','近鉄名古屋'];
+var YUNOYAMA = ['近鉄四日市','中川原','伊勢松本','伊勢川島','高角','桜','菰野','中菰野','大羽根園','湯の山温泉'];
+var SUZUKA = ['伊勢若松','柳','鈴鹿市','三日市','平田町'];
+/* 山田線（伊勢中川→宇治山田） */
+var YAMADA_LINE = ['伊勢中川','松阪','東松阪','櫛田','漕代','斎宮','明星','明野','小俣','宮町','伊勢市','宇治山田'];
+var TOBA_LINE = ['宇治山田','五十鈴川','朝熊','池の浦','鳥羽'];
+/* 阪神なんば線・阪神本線（大阪難波→神戸三宮） */
+var HANSHIN = ['大阪難波','桜川','九条','ドーム前','西九条','千鳥橋','伝法','福','出来島','大物','尼崎','出屋敷','尼崎センタープール前','武庫川','鳴尾・武庫川女子大前','甲子園','久寿川','今津','西宮','香櫨園','打出','芦屋','深江','青木','魚崎','住吉','御影','石屋川','新在家','大石','西灘','岩屋','春日野道','神戸三宮'];
+/* 近鉄けいはんな線（長田→学研奈良登美ヶ丘） */
+var KEIHANNA = ['長田','荒本','吉田','新石切','生駒','白庭台','学研北生駒','学研奈良登美ヶ丘'];
 
 var STOP_SETS = {
   minami: {
@@ -548,13 +564,20 @@ var STOP_SETS = {
     '普通':     NARA.slice()
   },
   osaka: {
-    '特急':     ['大阪上本町','鶴橋','大和八木','伊勢中川','伊勢市','宇治山田','五十鈴川','鳥羽','賢島','松阪','津','近鉄四日市','桑名','近鉄名古屋'],
+    '特急':     ['大阪上本町','鶴橋','大和八木','伊勢中川','松阪','伊勢市','宇治山田','五十鈴川','鳥羽','賢島','津','近鉄四日市','桑名','近鉄名古屋'],
     '快速急行': ['大阪上本町','鶴橋','五位堂','大和高田','大和八木','桜井','榛原','室生口大野','赤目口','名張','桔梗が丘','美旗','伊賀神戸','青山町','伊賀上津','西青山','東青山','榊原温泉口','伊勢中川','伊勢市','宇治山田'],
-    '急行':     ['大阪上本町','鶴橋','布施','河内国分','五位堂','大和高田','大和八木','桜井','榛原','名張','伊賀神戸','青山町','榊原温泉口','伊勢中川','久居','伊勢市','宇治山田','五十鈴川','鳥羽'],
+    '急行':     ['大阪上本町','鶴橋','布施','河内国分','五位堂','大和高田','大和八木','桜井','榛原','名張','伊賀神戸','青山町','榊原温泉口','伊勢中川','久居','伊勢市','宇治山田','五十鈴川','鳥羽','津新町','津','近鉄四日市','桑名','近鉄名古屋'],
     '区間急行': ['大阪上本町','鶴橋','布施','近鉄八尾','河内山本','高安','河内国分','五位堂','大和高田','大和八木','桜井','大和朝倉','長谷寺','榛原','室生口大野','三本松','赤目口','名張'],
-    '準急':     ['大阪上本町','鶴橋','今里','布施','近鉄八尾','河内山本','高安','河内国分','五位堂','大和高田','大和八木','桜井','榛原','名張'],
+    '準急':     ['大阪上本町','鶴橋','今里','布施','近鉄八尾','河内山本','高安','河内国分','五位堂','大和高田','大和八木','桜井','榛原','名張','津','塩浜','近鉄四日市','桑名'],
     '区間準急': ['大阪上本町','鶴橋','今里','布施','近鉄八尾','河内山本','高安','河内国分','五位堂','大和高田','大和八木','桜井','榛原','名張'],
     '普通':     OSAKA.slice()
+  },
+  hanshin: {
+    '快速急行': ['大阪難波','桜川','西九条','尼崎','甲子園','神戸三宮'],
+    '急行':     ['大阪難波','桜川','西九条','尼崎','甲子園','神戸三宮'],
+    '準急':     ['大阪難波','桜川','九条','ドーム前','西九条','千鳥橋','伝法','福','出来島','大物','尼崎'],
+    '区間準急': ['大阪難波','桜川','九条','ドーム前','西九条','千鳥橋','伝法','福','出来島','大物','尼崎'],
+    '普通':     HANSHIN.slice()
   },
   kyoto: {
     '特急':     ['京都','近鉄丹波橋','大和西大寺'],
@@ -579,42 +602,94 @@ var STOP_SETS = {
   }
 };
 
-/* 大阪地区の主要行き先（プレ＝大阪など小書き） */
+/* 行き先（pre=大阪など小書き）。grp はチップの見出し */
 var DESTS = [
-  {pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI', sys:'minami', to:'大阪阿部野橋'},
-  {pre:'大阪', main:'難波',     en:'ŌSAKA-NAMBA',      sys:'nara',   to:'大阪難波'},
-  {pre:'大阪', main:'上本町',   en:'ŌSAKA-UEMACHI',    sys:'osaka',  to:'大阪上本町'},
-  {main:'近鉄奈良',   en:'KINTETSU-NARA',        sys:'nara',  to:'近鉄奈良'},
-  {main:'近鉄名古屋', en:'KINTETSU-NAGOYA',      sys:'osaka', to:'近鉄名古屋'},
-  {main:'京都',       en:'KYŌTO',                sys:'kyoto', to:'京都'},
-  {main:'吉野',       en:'YOSHINO',              sys:'minami',to:'吉野'},
-  {main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',   sys:'minami',to:'橿原神宮前'},
-  {main:'河内長野',   en:'KAWACHI-NAGANO',       sys:'nagano',to:'河内長野'},
-  {main:'古市',       en:'FURUICHI',             sys:'minami',to:'古市'},
-  {main:'富田林',     en:'TONDABAYASHI',         sys:'nagano',to:'富田林'},
-  {main:'尺土',       en:'SHAKUDO',              sys:'minami',to:'尺土'},
-  {main:'高田市',     en:'TAKADASHI',            sys:'minami',to:'高田市'},
-  {main:'五位堂',     en:'GODŌ',                 sys:'osaka', to:'五位堂'},
-  {main:'大和八木',   en:'YAMATO-YAGI',          sys:'osaka', to:'大和八木'},
-  {main:'大和西大寺', en:'YAMATO-SAIDAIII',      sys:'nara',  to:'大和西大寺'},
-  {main:'生駒',       en:'IKOMA',                sys:'nara',  to:'生駒'},
-  {main:'東生駒',     en:'HIGASHI-IKOMA',        sys:'nara',  to:'東生駒'},
-  {main:'高安',       en:'TAKAYASU',             sys:'osaka', to:'高安'},
-  {main:'名張',       en:'NABARI',               sys:'osaka', to:'名張'},
-  {main:'榛原',       en:'HAIBARA',              sys:'osaka', to:'榛原'},
-  {main:'桜井',       en:'SAKURAI',              sys:'osaka', to:'桜井'},
-  {main:'伊勢中川',   en:'ISE-NAKAGAWA',         sys:'osaka', to:'伊勢中川'},
-  {main:'松阪',       en:'MATSUSAKA',            sys:'osaka', to:'松阪'},
-  {main:'宇治山田',   en:'UJIYAMADA',            sys:'osaka', to:'宇治山田'},
-  {main:'鳥羽',       en:'TOBA',                 sys:'osaka', to:'鳥羽'},
-  {main:'五十鈴川',   en:'ISUZUGAWA',            sys:'osaka', to:'五十鈴川'},
-  {main:'賢島',       en:'KASHIKOJIMA',          sys:'osaka', to:'賢島'},
-  {main:'天理',       en:'TENRI',                sys:'tenri', to:'天理'},
-  {main:'王寺',       en:'ŌJI',                  sys:'ikoma', to:'王寺'},
-  {main:'布施',       en:'FUSE',                 sys:'nara',  to:'布施'},
-  {main:'回送',       en:'OUT OF SERVICE',       sys:'',      to:'回送'},
-  {main:'試運転',     en:'TEST RUN',             sys:'',      to:'試運転'}
+  /* ---- 大阪地区 ---- */
+  {grp:'大阪地区', pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI', sys:'minami', to:'大阪阿部野橋'},
+  {grp:'大阪地区', pre:'大阪', main:'難波',     en:'ŌSAKA-NAMBA',      sys:'nara',   to:'大阪難波'},
+  {grp:'大阪地区', pre:'大阪', main:'上本町',   en:'ŌSAKA-UEMACHI',    sys:'osaka',  to:'大阪上本町'},
+  {grp:'大阪地区', main:'奈良',       en:'NARA',                 sys:'nara',  to:'近鉄奈良'},
+  {grp:'大阪地区', main:'京都',       en:'KYŌTO',                sys:'kyoto', to:'京都'},
+  {grp:'大阪地区', main:'吉野',       en:'YOSHINO',              sys:'minami',to:'吉野'},
+  {grp:'大阪地区', main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',   sys:'minami',to:'橿原神宮前'},
+  {grp:'大阪地区', main:'河内長野',   en:'KAWACHI-NAGANO',       sys:'nagano',to:'河内長野'},
+  {grp:'大阪地区', main:'長野',       en:'NAGANO',               sys:'nagano',to:'河内長野'},
+  {grp:'大阪地区', main:'古市',       en:'FURUICHI',             sys:'minami',to:'古市'},
+  {grp:'大阪地区', main:'富田林',     en:'TONDABAYASHI',         sys:'nagano',to:'富田林'},
+  {grp:'大阪地区', main:'尺土',       en:'SHAKUDO',              sys:'minami',to:'尺土'},
+  {grp:'大阪地区', main:'高田市',     en:'TAKADASHI',            sys:'minami',to:'高田市'},
+  {grp:'大阪地区', main:'五位堂',     en:'GODŌ',                 sys:'osaka', to:'五位堂'},
+  {grp:'大阪地区', main:'大和八木',   en:'YAMATO-YAGI',          sys:'osaka', to:'大和八木'},
+  {grp:'大阪地区', main:'大和西大寺', en:'YAMATO-SAIDAIII',      sys:'nara',  to:'大和西大寺'},
+  {grp:'大阪地区', main:'生駒',       en:'IKOMA',                sys:'nara',  to:'生駒'},
+  {grp:'大阪地区', main:'東生駒',     en:'HIGASHI-IKOMA',        sys:'nara',  to:'東生駒'},
+  {grp:'大阪地区', main:'高安',       en:'TAKAYASU',             sys:'osaka', to:'高安'},
+  {grp:'大阪地区', main:'名張',       en:'NABARI',               sys:'osaka', to:'名張'},
+  {grp:'大阪地区', main:'榛原',       en:'HAIBARA',              sys:'osaka', to:'榛原'},
+  {grp:'大阪地区', main:'桜井',       en:'SAKURAI',              sys:'osaka', to:'桜井'},
+  {grp:'大阪地区', main:'天理',       en:'TENRI',                sys:'tenri', to:'天理'},
+  {grp:'大阪地区', main:'王寺',       en:'ŌJI',                  sys:'ikoma', to:'王寺'},
+  {grp:'大阪地区', main:'布施',       en:'FUSE',                 sys:'nara',  to:'布施'},
+  /* ---- 名古屋方面 ---- */
+  {grp:'名古屋方面', main:'近鉄名古屋', en:'KINTETSU-NAGOYA',    sys:'osaka', to:'近鉄名古屋'},
+  {grp:'名古屋方面', main:'桑名',       en:'KUWANA',             sys:'osaka', to:'桑名'},
+  {grp:'名古屋方面', main:'近鉄四日市', en:'KINTETSU-YOKKAICHI', sys:'osaka', to:'近鉄四日市'},
+  {grp:'名古屋方面', main:'塩浜',       en:'SHIOHAMA',           sys:'osaka', to:'塩浜'},
+  {grp:'名古屋方面', main:'白塚',       en:'SHIRATSUKA',         sys:'osaka', to:'白塚'},
+  {grp:'名古屋方面', main:'津',         en:'TSU',                sys:'osaka', to:'津'},
+  {grp:'名古屋方面', main:'津新町',     en:'TSUSHINMACHI',       sys:'osaka', to:'津新町'},
+  {grp:'名古屋方面', main:'伊勢中川',   en:'ISE-NAKAGAWA',       sys:'osaka', to:'伊勢中川'},
+  {grp:'名古屋方面', main:'松阪',       en:'MATSUSAKA',          sys:'osaka', to:'松阪'},
+  {grp:'名古屋方面', main:'宇治山田',   en:'UJIYAMADA',          sys:'osaka', to:'宇治山田'},
+  {grp:'名古屋方面', main:'五十鈴川',   en:'ISUZUGAWA',          sys:'osaka', to:'五十鈴川'},
+  {grp:'名古屋方面', main:'鳥羽',       en:'TOBA',               sys:'osaka', to:'鳥羽'},
+  {grp:'名古屋方面', main:'賢島',       en:'KASHIKOJIMA',        sys:'osaka', to:'賢島'},
+  {grp:'名古屋方面', main:'湯の山温泉', en:'YUNOYAMA-ONSEN',     sys:'osaka', to:'湯の山温泉'},
+  {grp:'名古屋方面', main:'平田町',     en:'HIRATACHŌ',          sys:'osaka', to:'平田町'},
+  /* ---- 阪神直通 ---- */
+  {grp:'阪神直通', main:'神戸三宮', en:'KŌBE-SANNOMIYA', sys:'hanshin', to:'神戸三宮'},
+  {grp:'阪神直通', main:'三宮',     en:'SANNOMIYA',      sys:'hanshin', to:'神戸三宮'},
+  {grp:'阪神直通', main:'尼崎',     en:'AMAGASAKI',      sys:'hanshin', to:'尼崎'},
+  {grp:'阪神直通', main:'甲子園',   en:'KŌSHIEN',        sys:'hanshin', to:'甲子園'},
+  {grp:'阪神直通', main:'西九条',   en:'NISHIKUJŌ',      sys:'hanshin', to:'西九条'},
+  {grp:'阪神直通', main:'桜川',     en:'SAKURAGAWA',     sys:'hanshin', to:'桜川'},
+  /* ---- けいはんな線（種別幕なし） ---- */
+  {grp:'けいはんな線', main:'コスモスクエア',     en:'COSMO SQUARE',          sys:'keihanna', to:'コスモスクエア'},
+  {grp:'けいはんな線', main:'長田',               en:'NAGATA',                sys:'keihanna', to:'長田'},
+  {grp:'けいはんな線', main:'荒本',               en:'ARAMOTO',               sys:'keihanna', to:'荒本'},
+  {grp:'けいはんな線', main:'吉田',               en:'YOSHITA',               sys:'keihanna', to:'吉田'},
+  {grp:'けいはんな線', main:'新石切',             en:'SHIN-ISHIKIRI',         sys:'keihanna', to:'新石切'},
+  {grp:'けいはんな線', main:'生駒',               en:'IKOMA',                 sys:'keihanna', to:'生駒'},
+  {grp:'けいはんな線', main:'白庭台',             en:'SHIRANIWADAI',          sys:'keihanna', to:'白庭台'},
+  {grp:'けいはんな線', main:'学研北生駒',         en:'GAKKEN-KITA-IKOMA',     sys:'keihanna', to:'学研北生駒'},
+  {grp:'けいはんな線', main:'学研奈良登美ヶ丘',   en:'GAKKEN-NARA-TOMIGAOKA', sys:'keihanna', to:'学研奈良登美ヶ丘'},
+  /* ---- 特殊 ---- */
+  {grp:'特殊', label:'白幕', main:'', en:'', sys:'', to:'', blank:true},
+  {grp:'特殊', main:'回送',   en:'OUT OF SERVICE', sys:'', to:'回送'},
+  {grp:'特殊', main:'試運転', en:'TEST RUN',       sys:'', to:'試運転'}
 ];
+
+/* 大阪上本町からの実際の経路（分岐先まで） */
+function osakaPath(to){
+  var p = OSAKA.slice(), i;
+  function join(extra){
+    for(var k=0;k<extra.length;k++){
+      if(p[p.length-1] !== extra[k]) p.push(extra[k]);
+    }
+  }
+  function upto(list, term){
+    var j = list.indexOf(term);
+    join(list.slice(0, j<0?list.length:j+1));
+  }
+  if(NAGOYA_LINE.indexOf(to) >= 0){ upto(NAGOYA_LINE, to); return p; }
+  if(to === '湯の山温泉'){ upto(NAGOYA_LINE, '近鉄四日市'); upto(YUNOYAMA, to); return p; }
+  if(to === '平田町'){ upto(NAGOYA_LINE, '伊勢若松'); upto(SUZUKA, to); return p; }
+  if(YAMADA_LINE.indexOf(to) >= 0){ upto(YAMADA_LINE, to); return p; }
+  if(TOBA_LINE.indexOf(to) >= 0){ upto(YAMADA_LINE, '宇治山田'); upto(TOBA_LINE, to); return p; }
+  if(SHIMA.indexOf(to) >= 0){ upto(YAMADA_LINE, '宇治山田'); upto(TOBA_LINE, '鳥羽'); upto(SHIMA, to); return p; }
+  i = p.indexOf(to);
+  return p.slice(0, i<0?p.length:i+1);
+}
 
 /* 行き先ごとの駅順（起点→行き先）。途中の駅までを切り出す */
 function pathFor(d){
@@ -629,15 +704,8 @@ function pathFor(d){
   if(d.sys === 'tenri'){ i = TENRI.indexOf(d.to); return TENRI.slice(0, i<0?TENRI.length:i+1); }
   if(d.sys === 'ikoma'){ i = IKOMA.indexOf(d.to); return IKOMA.slice(0, i<0?IKOMA.length:i+1); }
   if(d.sys === 'kashi'){ i = KASHI.indexOf(d.to); return KASHI.slice(0, i<0?KASHI.length:i+1); }
-  if(d.sys === 'osaka'){
-    var p = OSAKA.slice();
-    if(d.to === '近鉄名古屋' || d.to === '松阪') p = p.concat(NAGOYA);
-    else if(d.to === '宇治山田') p = p.concat(YAMADA);
-    else if(d.to === '五十鈴川' || d.to === '鳥羽') p = p.concat(YAMADA, TOBA);
-    else if(d.to === '賢島') p = p.concat(YAMADA, TOBA, SHIMA);
-    i = p.indexOf(d.to);
-    return p.slice(0, i<0?p.length:i+1);
-  }
+  if(d.sys === 'osaka'){ return osakaPath(d.to); }
+  if(d.sys === 'hanshin'){ i = HANSHIN.indexOf(d.to); return HANSHIN.slice(0, i<0?HANSHIN.length:i+1); }
   return [];
 }
 
@@ -658,7 +726,26 @@ var MINAMI_TEXT = {
   '特急|吉野':         '古市・橿原神宮前・吉野',
   '快速急行|吉野':     '古市・橿原神宮前から各駅',
   '準急|古市':         '藤井寺までの各駅と河内松原',
-  '急行|古市':         '古市までの各駅'
+  '急行|古市':         '古市までの各駅',
+  '準急|長野':         '藤井寺までの各駅と河内松原・古市からの各駅',
+  '区間準急|長野':     '藤井寺までの各駅と河内松原・古市からの各駅',
+  '急行|長野':         '古市からの各駅',
+  '区間急行|長野':     '河内松原・藤井寺・古市からの各駅',
+  '準急|尼崎':         '桜川からの各駅',
+  '区間準急|尼崎':     '桜川からの各駅',
+  '準急|甲子園':       '桜川からの各駅',
+  '準急|神戸三宮':     '桜川からの各駅',
+  '準急|三宮':         '桜川からの各駅',
+  '快速急行|神戸三宮': '桜川・西九条・尼崎・甲子園',
+  '急行|神戸三宮':     '桜川・西九条・尼崎・甲子園',
+  '快速急行|三宮':     '桜川・西九条・尼崎・甲子園',
+  '急行|三宮':         '桜川・西九条・尼崎・甲子園',
+  '快速急行|尼崎':     '桜川・西九条',
+  '急行|尼崎':         '桜川・西九条',
+  '快速急行|甲子園':   '桜川・西九条・尼崎',
+  '急行|甲子園':       '桜川・西九条・尼崎',
+  '快速急行|西九条':   '桜川',
+  '急行|西九条':       '桜川'
 };
 
 /* ---------------- state ---------------- */
@@ -678,6 +765,11 @@ function dp(main){
   for(var i=0;i<DESTS.length;i++) if(DESTS[i].main === main) return DESTS[i];
   return DESTS[0];
 }
+function dpKeihanna(main){
+  for(var i=0;i<DESTS.length;i++) if(DESTS[i].sys === 'keihanna' && DESTS[i].main === main) return DESTS[i];
+  return DESTS[0];
+}
+function keihannaDest(main){ return dpKeihanna(main); }
 /* 種別×行き先で、現実の停車駅と矛盾しない案内文を返す */
 function stopsFor(type, dest){
   if(!dest || !dest.sys) return '';
@@ -706,17 +798,23 @@ function stopsFor(type, dest){
 function mkFrame(type, dest, stops){
   return {
     type:{jp:type.jp, en:type.en, c:type.c},
-    dest:{pre:dest.pre||'', main:dest.main, en:dest.en, to:dest.to, sys:dest.sys},
-    stops: (stops === undefined || stops === null) ? stopsFor(type, dest) : stops
+    dest:{pre:dest.pre||'', main:dest.main, en:dest.en, to:dest.to, sys:dest.sys, blank:!!dest.blank},
+    stops: dest.blank ? '' : ((stops === undefined || stops === null) ? stopsFor(type, dest) : stops)
   };
 }
 function sameFrame(a, b){
   return a.type.jp===b.type.jp && a.type.en===b.type.en && a.type.c===b.type.c &&
          a.dest.pre===b.dest.pre && a.dest.main===b.dest.main && a.dest.en===b.dest.en &&
+         (a.dest.sys||'')===(b.dest.sys||'') && !!a.dest.blank===!!b.dest.blank &&
          a.stops===b.stops;
 }
+/* けいはんな線など、種別幕を出さないコマ用の空種別 */
+var NO_TYPE = {jp:'', en:'', c:'#3c3c3c'};
+function destKey(d){
+  return (d.sys||'') + '|' + (d.pre||'') + '|' + d.main;
+}
 
-/* initial film：河内長野駅の発車標にあった並び＋大阪地区の主要コマ */
+/* initial film：河内長野駅の発車標にあった並び＋主要系統のコマ */
 (function initFrames(){
   var list = [
     mkFrame(tp('準急'),   dp('阿部野橋')),
@@ -724,17 +822,24 @@ function sameFrame(a, b){
     mkFrame(tp('区間急行'), dp('阿部野橋')),
     mkFrame(tp('普通'),   dp('阿部野橋')),
     mkFrame(tp('準急'),   dp('河内長野')),
+    mkFrame(tp('準急'),   dp('長野')),
     mkFrame(tp('準急'),   dp('古市')),
     mkFrame(tp('急行'),   dp('吉野')),
     mkFrame(tp('特急'),   dp('吉野')),
-    mkFrame(tp('快速急行'), dp('近鉄奈良')),
-    mkFrame(tp('急行'),   dp('近鉄奈良')),
-    mkFrame(tp('区間準急'), dp('近鉄奈良')),
+    mkFrame(tp('快速急行'), dp('奈良')),
+    mkFrame(tp('急行'),   dp('奈良')),
+    mkFrame(tp('区間準急'), dp('奈良')),
     mkFrame(tp('準急'),   dp('大阪難波')),
     mkFrame(tp('急行'),   dp('大阪上本町')),
     mkFrame(tp('区間急行'), dp('名張')),
+    mkFrame(tp('特急'),   dp('近鉄名古屋')),
+    mkFrame(tp('急行'),   dp('桑名')),
     mkFrame(tp('特急'),   dp('賢島')),
     mkFrame(tp('急行'),   dp('京都')),
+    mkFrame(tp('快速急行'), dp('神戸三宮')),
+    mkFrame(tp('普通'),   dp('尼崎')),
+    mkFrame(NO_TYPE,      keihannaDest('学研奈良登美ヶ丘')),
+    mkFrame(NO_TYPE,      {main:'', en:'', sys:'', to:'', blank:true}),
     mkFrame(tp('回送'),   dp('回送')),
     mkFrame(tp('試運転'), dp('試運転'))
   ];
@@ -839,15 +944,23 @@ var rolls = {
 function frameHTML(f, flip){
   var cls = 'frame' + (flip ? ' flip' : '');
   var noStops = !f.stops;
+  if(f.dest.blank){
+    /* 白幕：種別も行先も何も刷られていないコマ */
+    return '<div class="'+cls+'" data-blank="1" data-jp="" data-ten="" data-pre="" data-main="" data-den="">'+
+      '<div class="finner nostops blank"></div></div>';
+  }
+  var hasType = !!(f.type.jp && f.type.jp.length);
+  var plain = !!PLAIN_TYPES[f.type.jp];
   var tboxStyle = '--c:'+f.type.c+';';
   var pre = f.dest.pre ? '<span class="dpre">'+esc(f.dest.pre)+'</span>' : '';
   return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(f.dest.pre||'')+'" data-main="'+esc(f.dest.main)+'" data-den="'+esc(f.dest.en)+'">'+
     '<div class="finner'+(noStops?' nostops':'')+'">'+
       '<div class="fmain">'+
-        '<div class="tbox" style="'+tboxStyle+'">'+
+        (hasType ?
+        '<div class="tbox'+(plain?' nb':'')+'" style="'+tboxStyle+'">'+
           '<div class="tjp">'+esc(f.type.jp)+'</div>'+
           '<div class="tb-bot"><i class="trule"></i><div class="ten">'+esc(f.type.en)+'</div></div>'+
-        '</div>'+
+        '</div>' : '')+
         '<div class="fdest'+(pre?'':' solo')+'">'+
           '<div class="dline">'+pre+'<span class="dmain">'+esc(f.dest.main)+'</span></div>'+
           '<div class="den">'+esc(f.dest.en)+'</div>'+
@@ -923,7 +1036,7 @@ function realIndexNow(){
 
 /* fit every frame's text into the film window（本物の写真の実測値に合わせる） */
 function fitAll(W, H){
-  var padL = W*0.020, padR = W*0.016, padT = H*0.205, padB = H*0.015;
+  var padL = W*0.022, padR = W*0.018, padT = H*0.195, padB = H*0.018;
   var availW = W - padL - padR;
   var frames = stripEl.children;
 
@@ -931,73 +1044,91 @@ function fitAll(W, H){
     var fr = frames[i];
     var inner = fr.firstElementChild;
     if(!inner || inner.__fit) continue;
+    if(fr.getAttribute('data-blank')){ inner.__fit = true; continue; }
     var jp   = fr.getAttribute('data-jp')  || '';
     var ten  = fr.getAttribute('data-ten') || '';
     var pre  = fr.getAttribute('data-pre') || '';
     var main = fr.getAttribute('data-main')|| '';
     var den  = fr.getAttribute('data-den') || '';
+    var hasType = jp.length > 0;
     var hasStops = !!inner.querySelector('.fstops');
 
     var stopsH   = hasStops ? H*0.115 : 0;
-    var stopsGap = hasStops ? H*0.030 : 0;
+    var stopsGap = hasStops ? H*0.028 : 0;
     var boxH  = H*0.60;
-    var gap   = W*0.015;
+    var gap   = hasType ? W*0.016 : 0;
 
-    /* --- 種別枠：実物は2文字で幕幅の約35%。文字数に応じて広げる --- */
-    var nj = jp.length;
-    var boxFrac = nj <= 2 ? 0.355 : (nj === 3 ? 0.470 : 0.560);
-    var boxW = availW*boxFrac;
+    /* --- 種別枠：2文字も4文字も同じ固定幅（実物で幕幅の约35%）。
+           4文字は文字サイズを保ったまま長体（scaleX）で枠内に収める --- */
+    var boxW = hasType ? availW*0.355 : 0;
     var tbw  = Math.max(1.2, boxH*0.022);
     var padBoxX = boxW*0.055;
-    var jpSize = Math.min(boxH*0.650, (boxW - padBoxX*2 - tbw*2)/(nj*1.0));
-    if(jpSize < boxH*0.2) jpSize = boxH*0.2;
+    var innerW = Math.max(1, boxW - padBoxX*2 - tbw*2);
 
-    /* --- 行き先：残り幅いっぱいに、実物どおり縦長（長体）で組む --- */
-    var destW = availW - boxW - gap;
-    var preRatio = 0.50;
-    var wMain = main.length * SX_MAIN;
-    var wPre  = pre.length * preRatio * SX_PRE;
-    var mainCap = boxH*0.82;
-    var mainSize = Math.min(mainCap, destW*0.945/((wMain + wPre) || 1));
-
-    var denCap = boxH*0.225;
-    var denNat = measureW(den, 1, 400, 0.03, SX_DEN) || 1;
-    var denSize = Math.min(denCap, destW*0.995/denNat);
-    /* 行先＋英語が枠の高さに収まるよう、大書きを詰める */
-    var denGap = boxH*0.085;
-    var need = mainSize*1.02 + denGap + denSize;
-    if(need > boxH*0.96){
-      mainSize = Math.max(boxH*0.40, (boxH*0.96 - denGap - denSize)/1.02);
-      denSize = Math.min(denSize, boxH*0.96 - denGap - mainSize*1.02);
+    var jpSize = boxH*0.58;
+    var sxj = 0.94;
+    if(hasType){
+      var natJP = measureW(jp, 1, 600, 0, 1) || 1;   /* 1pxあたりの自然幅 */
+      var want = (innerW*0.975)/(natJP*jpSize);
+      if(want < 0.56){ jpSize = (innerW*0.975)/(natJP*0.56); want = 0.56; }
+      sxj = Math.max(0.50, Math.min(1.06, want));
+      fr.style.setProperty('--sx-jp', sxj.toFixed(3));
     }
-    var preSize  = mainSize*preRatio;
+
+    /* --- 行き先：大書きの高さは全行先で共通。小書きの「大阪」も全行先で同じ寸法 --- */
+    var destW = availW - boxW - gap;
+    var mainCap = boxH*0.64;
+    var preSize = mainCap*0.40;
+    var track = main.length <= 2 ? 0.10 : 0;          /* 1〜2文字は字間を少し開く */
+    var preW = pre ? pre.length*preSize*SX_PRE : 0;
+    var preGap = pre ? mainCap*0.14 : 0;
+    var unitW = Math.max(0.35, (main.length + Math.max(0,main.length-1)*track)*SX_MAIN);
+    var mainSize = Math.min(mainCap, (destW - preW - preGap)/unitW);
+    if(mainSize < boxH*0.26) mainSize = boxH*0.26;
+
+    var mainWvis = unitW*mainSize;
+    var blockW = preW + preGap + mainWvis;
+    if(blockW > destW*0.99){                          /* 幅が足りない端末向けの安全策 */
+      var sc = destW*0.99/blockW;
+      mainSize *= sc; preSize *= sc;
+      preW *= sc; preGap *= sc; mainWvis *= sc; blockW = destW*0.99;
+    }
+    var offX = Math.max(0, (destW - blockW)/2);
+
+    /* 英語は大書きと同じ幅に揃える（2文字の行先で英語だけ広くならないように） */
+    var denCap = boxH*0.155;
+    var denNat = measureW(den, 1, 400, 0.03, SX_DEN) || 1;
+    var denSize = Math.min(denCap, destW*0.99/denNat, (blockW*1.04)/denNat);
+    var denGap = boxH*0.10;
 
     var tenCap = boxH*0.135;
     var tenNat = (measureW(ten, 1, 500, 0.06, SX_EN)) || 1;
-    var tenSize = Math.min(tenCap, (boxW - padBoxX*2 - tbw*2)/tenNat);
+    var tenSize = Math.min(tenCap, innerW/tenNat);
 
     /* --- 適用 --- */
     inner.style.padding = padT.toFixed(1)+'px '+ padR.toFixed(1)+'px '+ padB.toFixed(1)+'px '+ padL.toFixed(1)+'px';
 
-    var tboxEl = inner.querySelector('.tbox');
-    tboxEl.style.width  = boxW.toFixed(1)+'px';
-    tboxEl.style.height = boxH.toFixed(1)+'px';
-    tboxEl.style.setProperty('--tbw', tbw.toFixed(1)+'px');
-    tboxEl.style.setProperty('--c', fr.getAttribute('data-c')||'#0aa');
+    if(hasType){
+      var tboxEl = inner.querySelector('.tbox');
+      tboxEl.style.width  = boxW.toFixed(1)+'px';
+      tboxEl.style.height = boxH.toFixed(1)+'px';
+      tboxEl.style.setProperty('--tbw', tbw.toFixed(1)+'px');
+      tboxEl.style.setProperty('--c', fr.getAttribute('data-c')||'#0aa');
 
-    var tjpEl = inner.querySelector('.tjp');
-    tjpEl.style.fontSize = jpSize.toFixed(1)+'px';
-    tjpEl.style.marginTop = (boxH*0.055).toFixed(1)+'px';
+      var tjpEl = inner.querySelector('.tjp');
+      tjpEl.style.fontSize = jpSize.toFixed(1)+'px';
+      tjpEl.style.marginTop = (boxH*0.05).toFixed(1)+'px';
 
-    var ruleEl = inner.querySelector('.trule');
-    if(ruleEl){
-      ruleEl.style.width  = Math.min(boxW*0.80, jpSize*nj*0.86).toFixed(1)+'px';
-      ruleEl.style.height = Math.max(1, boxH*0.016).toFixed(1)+'px';
-      ruleEl.style.marginBottom = (boxH*0.062).toFixed(1)+'px';
+      var ruleEl = inner.querySelector('.trule');
+      if(ruleEl){
+        ruleEl.style.width  = Math.min(boxW*0.78, jpSize*jp.length*sxj*0.88).toFixed(1)+'px';
+        ruleEl.style.height = Math.max(1, boxH*0.016).toFixed(1)+'px';
+        ruleEl.style.marginBottom = (boxH*0.058).toFixed(1)+'px';
+      }
+      var tenEl = inner.querySelector('.ten');
+      tenEl.style.fontSize = tenSize.toFixed(1)+'px';
+      tenEl.style.marginBottom = (boxH*0.048).toFixed(1)+'px';
     }
-    var tenEl = inner.querySelector('.ten');
-    tenEl.style.fontSize = tenSize.toFixed(1)+'px';
-    tenEl.style.marginBottom = (boxH*0.050).toFixed(1)+'px';
 
     var fdestEl = inner.querySelector('.fdest');
     fdestEl.style.height = boxH.toFixed(1)+'px';
@@ -1006,25 +1137,20 @@ function fitAll(W, H){
     var preEl = inner.querySelector('.dpre');
     var mainEl = inner.querySelector('.dmain');
     var denEl = inner.querySelector('.den');
-    /* 短い行先は残り幅の中央に置く（実物も「回送」「古市」などは中央） */
-    var preWvis  = pre.length ? (pre.length*preSize*SX_PRE) : 0;
-    var preGap   = pre.length ? mainSize*0.05 : 0;
-    var mainWvis = main.length*mainSize*SX_MAIN;
-    var totalW   = preWvis + preGap + mainWvis;
-    var offX = totalW < destW*0.86 ? (destW - totalW)/2 : 0;
 
-    if(preEl && preEl.parentNode){
+    if(preEl){
       preEl.style.fontSize = preSize.toFixed(1)+'px';
-      preEl.style.paddingTop = (mainSize*0.190).toFixed(1)+'px';
+      preEl.style.paddingTop = (mainSize*0.055).toFixed(1)+'px';
       preEl.style.left = offX.toFixed(1)+'px';
     }
     mainEl.style.fontSize = mainSize.toFixed(1)+'px';
-    mainEl.style.left = (offX + preWvis + preGap).toFixed(1)+'px';
+    mainEl.style.left = (offX + preW + preGap).toFixed(1)+'px';
+    mainEl.style.letterSpacing = track ? (track+'em') : '0';
     mainEl.style.whiteSpace = 'nowrap';
     denEl.style.fontSize = denSize.toFixed(1)+'px';
     denEl.style.marginTop = denGap.toFixed(1)+'px';
     var denWvis = measureW(den, denSize, 400, 0.03, SX_DEN);
-    denEl.style.marginLeft = (offX > 0 ? Math.max(0, (destW - denWvis)/2) : 0).toFixed(1)+'px';
+    denEl.style.marginLeft = Math.max(0, offX + (blockW - denWvis)/2).toFixed(1)+'px';
 
     if(hasStops){
       var box = inner.querySelector('.fstops');
@@ -1211,9 +1337,10 @@ function buildTypeChips(){
     b.appendChild(sw);
     b.appendChild(document.createTextNode(t.jp));
     b.addEventListener('click', function(){
+      var cur = state.frames[state.cur];
+      if(cur && (cur.dest.sys === 'keihanna' || cur.dest.blank)) return;   /* けいはんな線・白幕は種別なし */
       stopShow();
-      var dest = dp(state.frames[state.cur].dest.main);
-      useFrame(mkFrame(t, dest));
+      useFrame(mkFrame(t, cur.dest));
     });
     wrap.appendChild(b);
   });
@@ -1222,16 +1349,26 @@ function buildTypeChips(){
 function buildDestChips(){
   var wrap = document.getElementById('destChips');
   wrap.innerHTML = '';
+  var lastGrp = null;
   DESTS.forEach(function(d){
     if(d.chip === false) return;
+    if(d.grp && d.grp !== lastGrp){
+      var h = document.createElement('span');
+      h.className = 'grp';
+      h.textContent = d.grp;
+      wrap.appendChild(h);
+      lastGrp = d.grp;
+    }
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip destchip';
-    b.textContent = (d.pre ? d.pre : '') + d.main;
+    b.setAttribute('data-key', destKey(d));
+    b.textContent = d.label || ((d.pre ? d.pre : '') + d.main);
     b.addEventListener('click', function(){
       stopShow();
       var cur = state.frames[state.cur];
-      var type = {jp:cur.type.jp, en:cur.type.en, c:cur.type.c};
+      var type = cur.type.jp ? cur.type : {jp:'普通', en:'LOCAL', c:'#00a2dc'};
+      if(d.sys === 'keihanna' || d.blank) type = NO_TYPE;
       useFrame(mkFrame(type, d));
     });
     wrap.appendChild(b);
@@ -1241,6 +1378,7 @@ function buildDestChips(){
 function syncChips(){
   var cur = state.frames[state.cur];
   if(!cur) return;
+  var noType = !cur.type.jp || cur.dest.sys === 'keihanna' || !!cur.dest.blank;
   /* 表示中のコマを自由入力欄にも反映 */
   document.getElementById('cTypeJP').value = cur.type.jp;
   document.getElementById('cTypeEN').value = cur.type.en;
@@ -1252,12 +1390,15 @@ function syncChips(){
   var tchips = document.querySelectorAll('#typeChips .chip');
   for(var i=0;i<tchips.length;i++){
     var txt = tchips[i].textContent.replace(/^\s+|\s+$/g,'');
-    tchips[i].classList.toggle('sel', txt === cur.type.jp);
+    tchips[i].classList.toggle('sel', !noType && txt === cur.type.jp);
+    tchips[i].classList.toggle('off', noType);
   }
+  var note = document.getElementById('typeNote');
+  if(note) note.style.display = noType ? '' : 'none';
+  var key = destKey(cur.dest);
   var dchips = document.querySelectorAll('#destChips .chip');
   for(var j=0;j<dchips.length;j++){
-    var t2 = dchips[j].textContent;
-    dchips[j].classList.toggle('sel', t2 === (cur.dest.pre||'') + cur.dest.main);
+    dchips[j].classList.toggle('sel', dchips[j].getAttribute('data-key') === key);
   }
 }
 
@@ -1383,6 +1524,14 @@ window.addEventListener('fullscreenchange', function(){
     relayout(true);
   }, 120);
 });
+
+/* 動作確認用フック（コンソールや自動テストからコマを直接選べる） */
+window.__rs = {
+  state: state, frames: function(){ return state.frames; },
+  goToFrame: goToFrame, useFrame: useFrame, mkFrame: mkFrame,
+  tp: tp, dp: dp, dpKeihanna: dpKeihanna, TYPES: TYPES, DESTS: DESTS,
+  NO_TYPE: NO_TYPE, relayout: relayout, syncChips: syncChips
+};
 
 })();
 </script>
