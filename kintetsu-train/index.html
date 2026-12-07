@@ -826,12 +826,12 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   if(rap < h*0.2) rap = h*0.2;
   var boxW = 1.15*rap*boxFrac;
   var boxTopGap = h*0.02;
-  var boxH = 2*rap*boxFrac*1.1 + h*0.05;
+  var vSize = rap*boxFrac*0.86;      /* 白枠の中で字が切れないよう少し小さく */
+  var boxH = 2*vSize*1.14 + h*0.045;
   var bigW = 2*rap*0.86;
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = h*0.075;
-  var vSize = rap*boxFrac;
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
   var bigLeft = invFirst ? left + boxW + gap : left;
