@@ -871,7 +871,8 @@ function destHTML(f,x,y,w,h,H,cut){
   if(!d) return '';
   var pre = d.pre || '', main = d.main || '', en = d.en || '';
   var cap = cut ? H*0.50 : H*0.64;
-  var preR = 0.58, gapEm = 0.05, baseLsEm = -0.06;
+  var preR = (pre === '大阪') ? 0.78 : 0.56;
+  var gapEm = 0.05, baseLsEm = -0.06;
 
   function widthAt(s, extra){
     var ww = 0;
