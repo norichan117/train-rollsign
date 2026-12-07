@@ -928,7 +928,7 @@ function destHTML(f,x,y,w,h,H,cut){
     var line2 = esc(f.cut) + 'まで';
     var nat2 = measureText(line2, 1, 800, 0) || 1;
     var cutSize = Math.min(H*0.135, (cutCol*0.92)/nat2);
-    cutHTML = '<div class="dcut" style="top:50%;transform:translateY(-46%);width:'+cutCol.toFixed(2)+'px;font-size:'+cutSize.toFixed(2)+'px">この車両<br>'+line2+'</div>';
+    cutHTML = '<div class="dcut" style="top:50%;transform:translateY(-46%);width:'+cutCol.toFixed(2)+'px;padding-right:'+(H*0.02).toFixed(2)+'px;font-size:'+cutSize.toFixed(2)+'px">この車両<br>'+line2+'</div>';
   }
 
   var preHTML = pre ? '<span class="dpre" style="font-size:'+preSize.toFixed(2)+'px;margin-right:'+preGap.toFixed(2)+'px">'+esc(pre)+'</span>' : '';
