@@ -268,8 +268,9 @@
     padding:.34em .42em;letter-spacing:.06em;border-radius:.2em;
     box-shadow:0 0 0 .12em #fff inset;
   }
-  .stxt{flex:1 1 auto;min-width:0;color:#1d211c;font-family:var(--font-sign);font-weight:400;white-space:nowrap;overflow:hidden;letter-spacing:.01em;
-    transform:scaleX(.92);transform-origin:left 50%}
+  .stxt{flex:1 1 auto;min-width:0;color:#1d211c;font-family:var(--font-sign);font-weight:400;letter-spacing:.01em;
+    display:flex;flex-direction:column;justify-content:center;gap:.5em}
+  .sline{display:block;white-space:nowrap;transform:scaleX(.92);transform-origin:left 50%}
 
   /* tiny indicator lamp on the cabinet (as in the photo) */
   .indicator{position:absolute;right:1.6%;bottom:1.2%;width:.75cqw;height:.75cqw;border-radius:50%;
@@ -773,7 +774,7 @@ function keihannaDest(main){ return dpKeihanna(main); }
 /* 種別×行き先で、現実の停車駅と矛盾しない案内文を返す */
 function stopsFor(type, dest){
   if(!dest || !dest.sys) return '';
-  if(type.jp === '普通' || type.jp === '回送' || type.jp === '試運転' || type.jp === '臨時') return '';
+  if(type.jp === '回送' || type.jp === '試運転' || type.jp === '臨時') return '';
   var k = type.jp + '|' + dest.main;
   if(Object.prototype.hasOwnProperty.call(MINAMI_TEXT, k)) return MINAMI_TEXT[k];
 
@@ -790,9 +791,7 @@ function stopsFor(type, dest){
     if(set.indexOf(path[i]) >= 0) out.push(path[i]);
   }
   if(!out.length || out.length === 1 && out[0] === dest.to) return '';
-  if(out.length > 6){
-    return out.slice(0,6).join('・') + '…';
-  }
+  /* 停車駅は省略せず全部返す（表示側で2段・3段に折り返す） */
   return out.join('・');
 }
 function mkFrame(type, dest, stops){
@@ -929,6 +928,46 @@ function fitSize(text, maxW, maxSize, minSize, weight, track, sx){
   return Math.max(minSize, Math.round(s*10)/10);
 }
 
+/* 停車駅を「・」で区切って幅に合わせて折り返す（最大3段） */
+function wrapStopItems(items, size, availW){
+  var sepW = measureW('・', size, 400, 0.01, SX_STXT);
+  var lines = [], cur = '', curW = 0;
+  for(var i=0;i<items.length;i++){
+    var it = items[i];
+    var wIt = measureW(it, size, 400, 0.01, SX_STXT);
+    if(!cur){ cur = it; curW = wIt; }
+    else if(curW + sepW + wIt > availW){ lines.push(cur); cur = it; curW = wIt; }
+    else { cur += '・' + it; curW += sepW + wIt; }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+var STOPS_CACHE = {};
+function layoutStops(text, availW, H){
+  var key = String(text||'') + '|' + Math.round(availW) + '|' + Math.round(H);
+  if(Object.prototype.hasOwnProperty.call(STOPS_CACHE, key)) return STOPS_CACHE[key];
+  var raw = String(text||'').split('・'), items = [];
+  for(var k=0;k<raw.length;k++) if(raw[k]) items.push(raw[k]);
+  if(!items.length){ STOPS_CACHE[key] = null; return null; }
+  var maxSize = H*0.074, minSize = H*0.026;
+  var best = null;
+  for(var sz = maxSize; sz >= minSize - 0.0001; sz *= 0.94){
+    var lines = wrapStopItems(items, sz, availW);
+    if(lines.length > 3) continue;
+    var gap = sz*0.5;
+    var h = lines.length*sz + (lines.length-1)*gap + sz*0.5;
+    if(h > H*0.34) continue;
+    best = {size:sz, lines:lines, gap:gap, h:h};
+    break;
+  }
+  if(!best){
+    var sz2 = minSize, l2 = wrapStopItems(items, sz2, availW), g2 = sz2*0.5;
+    best = {size:sz2, lines:l2, gap:g2, h:l2.length*sz2 + (l2.length-1)*g2 + sz2*0.5};
+  }
+  STOPS_CACHE[key] = best;
+  return best;
+}
+
 /* ---------------- roll ---------------- */
 var winEl = document.getElementById('win');
 var stripEl = document.getElementById('strip');
@@ -953,7 +992,7 @@ function frameHTML(f, flip){
   var plain = !!PLAIN_TYPES[f.type.jp];
   var tboxStyle = '--c:'+f.type.c+';';
   var pre = f.dest.pre ? '<span class="dpre">'+esc(f.dest.pre)+'</span>' : '';
-  return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(f.dest.pre||'')+'" data-main="'+esc(f.dest.main)+'" data-den="'+esc(f.dest.en)+'">'+
+  return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(f.dest.pre||'')+'" data-main="'+esc(f.dest.main)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'">'+
     '<div class="finner'+(noStops?' nostops':'')+'">'+
       '<div class="fmain">'+
         (hasType ?
@@ -1053,9 +1092,14 @@ function fitAll(W, H){
     var hasType = jp.length > 0;
     var hasStops = !!inner.querySelector('.fstops');
 
-    var stopsH   = hasStops ? H*0.115 : 0;
-    var stopsGap = hasStops ? H*0.028 : 0;
-    var boxH  = H*0.60;
+    /* --- 停車駅：省略せず全部を2段・3段に折り返して枠内に収める --- */
+    var labSize = Math.min(H*0.062, W*0.030);
+    var labW = measureW('停車駅', labSize, 500, 0.06) + labSize*1.0;
+    var stopsLayout = hasStops ? layoutStops(fr.getAttribute('data-stops')||'', Math.max(1, availW - labW - W*0.02), H) : null;
+    var stopsH   = stopsLayout ? stopsLayout.h : (hasStops ? H*0.115 : 0);
+    var stopsGap = hasStops ? H*0.026 : 0;
+    var boxH  = H*0.955 - padT - padB - stopsGap - stopsH;
+    if(boxH < H*0.34) boxH = H*0.34;
     var gap   = hasType ? W*0.016 : 0;
 
     /* --- 種別枠：2文字も4文字も同じ固定幅（実物で幕幅の约35%）。
@@ -1165,11 +1209,14 @@ function fitAll(W, H){
       box.style.marginTop = stopsGap.toFixed(1)+'px';
       var stopEl = inner.querySelector('.sstop');
       var stxtEl = inner.querySelector('.stxt');
-      var labSize = Math.min(stopsH*0.52, H*0.075);
       stopEl.style.fontSize = labSize.toFixed(1)+'px';
-      var labW = measureW('停車駅', labSize, 500, 0.06) + labSize*1.0;
-      var stxtSize = fitSize(stxtEl.textContent, availW - labW - W*0.02, stopsH*0.58, H*0.030, 400, 0.01, 0.92);
-      stxtEl.style.fontSize = stxtSize.toFixed(1)+'px';
+      if(stopsLayout){
+        stxtEl.style.fontSize = stopsLayout.size.toFixed(1)+'px';
+        stxtEl.style.gap = (stopsLayout.gap/stopsLayout.size).toFixed(3)+'em';
+        stxtEl.innerHTML = stopsLayout.lines.map(function(ln){
+          return '<span class="sline">'+esc(ln)+'</span>';
+        }).join('');
+      }
     }
     inner.__fit = true;
   }
