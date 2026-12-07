@@ -19,8 +19,8 @@
     --font-sign:"RSG","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif;
     --film:#f7faf0;
     --sx-jp:.94;      /* 長体率：種別 */
-    --sx-main:.60;    /* 行先の大書き（実物どおり縦長） */
-    --sx-pre:.62;     /* 行先の小書き */
+    --sx-main:1;      /* 行先の大書き（実物どおり正体。長い行先だけJSで詰める） */
+    --sx-pre:.92;     /* 行先の小書き */
     --sx-en:.90;      /* 種別の英語 */
     --sx-den:.92;     /* 行先の英語 */
   }
@@ -257,7 +257,7 @@
   .dpre{position:absolute;left:0;top:0;font-family:var(--font-sign);font-weight:500;line-height:1;color:#41463f;
     transform:scaleX(var(--sx-pre,.98));transform-origin:left top}
   .dmain{position:absolute;top:0;font-family:var(--font-sign);font-weight:600;line-height:1;color:#22261e;letter-spacing:0;
-    transform:scaleX(var(--sx-main,.64));transform-origin:left top}
+    transform:scaleX(var(--sx-main,1));transform-origin:left top}
   .den{font-family:var(--font-sign);font-weight:400;line-height:1;color:#4f544d;white-space:nowrap;overflow:visible;letter-spacing:.03em;
     transform:scaleX(var(--sx-den,.92));transform-origin:left top}
 
@@ -503,7 +503,7 @@ window.addEventListener('unhandledrejection', function(e){ window.__errors.push(
 var FONT = '"RSG","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,sans-serif';
 
 /* 長体（縦長）率。CSS の transform:scaleX() と同じ値をフィット計算にも使う */
-var SX_JP = 0.94, SX_EN = 0.90, SX_PRE = 0.62, SX_MAIN = 0.60, SX_DEN = 0.92, SX_STXT = 0.92;
+var SX_JP = 0.94, SX_EN = 0.90, SX_PRE = 0.92, SX_DEN = 0.92, SX_STXT = 0.92;
 
 /* ---------------- data ---------------- */
 /* 近鉄 大阪地区の全種別。
@@ -1079,14 +1079,20 @@ function fitAll(W, H){
     var destW = availW - boxW - gap;
     var mainCap = boxH*0.64;
     var preSize = mainCap*0.40;
-    var track = (!pre && main.length === 2) ? 1.08 : 0;   /* 冠称なしの2文字だけ実物どおり大きく開ける（scaleX .60で見た目0.65em） */
-    var preW = pre ? pre.length*preSize*SX_PRE : 0;
+    var track = (!pre && main.length === 2) ? 0.62 : 0;   /* 冠称なしの2文字だけ実物どおり字間を開ける */
+    var preW = pre ? measureW(pre, preSize, 500, 0, SX_PRE) : 0;
     var preGap = pre ? mainCap*0.14 : 0;
-    var unitW = Math.max(0.35, (main.length + Math.max(0,main.length-1)*track)*SX_MAIN);
-    var mainSize = Math.min(mainCap, (destW - preW - preGap)/unitW);
-    if(mainSize < boxH*0.26) mainSize = boxH*0.26;
+    /* 大書きは基本1:1（正体）。枠に収まらない文字数の多い行先だけ長体（scaleX）で詰める */
+    var roomW = Math.max(1, destW - preW - preGap);
+    var mainSize = mainCap;
+    var natCap = measureW(main, mainCap, 600, track, 1) || 1;
+    var sxm = Math.min(1, roomW/natCap);
+    if(sxm < 0.50){                       /* 0.50でも入らない極端な行先は文字サイズも詰める */
+      mainSize = Math.max(boxH*0.26, mainCap*(roomW/(natCap*0.50)));
+      sxm = 0.50;
+    }
 
-    var mainWvis = unitW*mainSize;
+    var mainWvis = measureW(main, mainSize, 600, track, 1)*sxm;
     var blockW = preW + preGap + mainWvis;
     if(blockW > destW*0.99){                          /* 幅が足りない端末向けの安全策 */
       var sc = destW*0.99/blockW;
@@ -1143,6 +1149,7 @@ function fitAll(W, H){
       preEl.style.paddingTop = (mainSize*0.055).toFixed(1)+'px';
       preEl.style.left = offX.toFixed(1)+'px';
     }
+    fr.style.setProperty('--sx-main', sxm.toFixed(3));
     mainEl.style.fontSize = mainSize.toFixed(1)+'px';
     mainEl.style.left = (offX + preW + preGap).toFixed(1)+'px';
     mainEl.style.letterSpacing = track ? (track+'em') : '0';
