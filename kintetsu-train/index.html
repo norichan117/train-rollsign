@@ -122,6 +122,7 @@
   .carbody.front{
     background:
       linear-gradient(180deg,#f8f5ef 0%,#f2efe9 13%,#8c1d2e 13.2%,#7f1927 62%,#6d1420 100%);
+    padding-bottom:clamp(60px,7.4vw,100px);
   }
   .frontband{
     display:none;
@@ -373,6 +374,7 @@
     .modewrap{align-items:stretch}
     .modehint{text-align:left}
     .carbody{padding-top:16px;padding-bottom:40px}
+    .carbody.front{padding-bottom:64px}
   }
 </style>
 </head>
@@ -651,7 +653,7 @@ function sameFrame(a,b){
   if(a.blank || b.blank) return !!a.blank === !!b.blank;
   var at=a.type||{}, bt=b.type||{};
   var ad=a.dest||{}, bd=b.dest||{};
-  return at.jp===bt.jp && at.en===bt.en && at.c===-bt.c*-1 && ad.label===bd.label && ad.en===bd.en && (a.cut||'')===(b.cut||'');
+  return at.jp===bt.jp && at.en===bt.en && at.c===bt.c && ad.label===bd.label && ad.en===bd.en && (a.cut||'')===(b.cut||'');
 }
 function esc(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -818,7 +820,7 @@ function rapidBlockHTML(t,x,y,w,h){
   if(rap < h*0.2) rap = h*0.2;
   var boxW = 1.15*rap*boxFrac;
   var boxTopGap = h*0.02;
-  var boxH = 2*rap*boxFrac*1.05 + h*0.03;
+  var boxH = 2*rap*boxFrac*1.1 + h*0.05;
   var rowW = 2*rap*0.86 + gap + boxW;
   var left = (w - rowW)/2;
   var top = h*0.075;
@@ -927,8 +929,8 @@ function frameHTML(f, W, H, flip){
     var blockW = frac*W;
     var parts = [];
     if(blockW > 0){
-      if(hsType(t) && (t.hanshin || t.rapid)) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
-      else if(t.rapid && state.hanshin) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
+      if(hsType(t) && (t.hanshin || t.rapid)) parts.push(hanshinBlockHTML(t,blockX,blockY+blockH*0.07,blockW,blockH*0.86));
+      else if(t.rapid && state.hanshin) parts.push(hanshinBlockHTML(t,blockX,blockY+blockH*0.07,blockW,blockH*0.86));
       else if(t.rapid) parts.push(rapidBlockHTML(t,blockX,blockY,blockW,blockH));
       else parts.push(normalBlockHTML(t,blockX,blockY,blockW,blockH));
     }
@@ -1089,13 +1091,22 @@ function rollToReal(k, dir){
   });
 }
 function useFrame(f){
+  if(rolls.busy) return Promise.resolve();
   var idx = -1;
   for(var i=0;i<state.frames.length;i++) if(sameFrame(state.frames[i], f)){ idx = i; break; }
-  if(idx < 0){
-    state.frames.push(f);
-    idx = state.frames.length - 1;
+  if(idx >= 0){
+    var me = realIndexNow(); if(me < 0) me = state.cur;
+    var n = state.frames.length;
+    var fwd = ((idx - me) % n + n) % n;
+    /* 遠いコマへは長く回し続けず、いまのコマの隣に同じコマを入れて1コマで止める */
+    if(fwd > 6){ idx = state.cur + 1; state.frames.splice(idx, 0, f); buildStrip(true); }
+  }else{
+    idx = state.cur + 1;
+    state.frames.splice(idx, 0, f);
     buildStrip(true);
   }
+  var me2 = realIndexNow();
+  if(me2 === idx){ state.cur = idx; syncUI(); return Promise.resolve(); }
   return rollToReal(idx, 'next').then(function(){ state.cur = idx; syncUI(); });
 }
 function step(delta){
@@ -1126,11 +1137,11 @@ function buildTypeChips(){
     b.appendChild(document.createTextNode(t.jp));
     b.addEventListener('click', function(){
       stopShow();
-      state.lastType = t.jp;
+      if(!t.plain && !t.none) state.lastType = t.jp;
       if(t.plain){ useFrame({type:t, dest:null, cut:''}); return; }
       var cur = state.frames[state.cur];
       var d = cur && cur.dest ? cur.dest.label : '大阪難波';
-      useFrame(mkFrame(t.jp, t.none ? d : d));
+      useFrame(mkFrame(t.jp, d));
     });
     wrap.appendChild(b);
   });
@@ -1156,6 +1167,8 @@ function buildDestChips(){
     b.addEventListener('click', function(){
       stopShow();
       var typeName = (d.grp === 'keihanna') ? 'なし' : (state.lastType || '普通');
+      var tt = typeFor(typeName);
+      if(!tt || tt.plain) typeName = '普通';
       useFrame(mkFrame(typeName, d.label));
     });
     wrap.appendChild(b);
@@ -1240,7 +1253,7 @@ function showTick(){
   if(!showPlaying) return;
   var n = state.frames.length;
   var me = realIndexNow(); if(me < 0) me = state.cur;
-  var next = (me + 1 + Math.floor(Math.random()*(n-1))) % n;
+  var next = (me + 1 + Math.floor(Math.random()*Math.min(5, n-1))) % n;
   rollToReal(next, 'next').then(function(){
     state.cur = next; syncUI();
     if(showPlaying) showTimer = setTimeout(showTick, 1400);
@@ -1303,6 +1316,13 @@ document.getElementById('hanshinChk').addEventListener('change', function(){
 document.getElementById('cutChk').addEventListener('change', function(){
   state.cutOn = this.checked;
   var cur = state.frames[state.cur];
+  if(this.checked && cur && cur.dest && !document.getElementById('cutTxt').value.trim()){
+    var lbl = cur.dest.label;
+    if(CUT_OPTIONS.indexOf(lbl) >= 0){
+      document.getElementById('cutSel').value = lbl;
+      state.cutTo = lbl;
+    }
+  }
   if(cur && !cur.blank && cur.dest){
     cur.cut = (this.checked && state.mode === 'side') ? currentCut() : '';
     buildStrip(true);
@@ -1346,7 +1366,7 @@ document.getElementById('setBtn').addEventListener('click', function(){
   var known = typeFor(jp);
   var type;
   if(jp === 'なし' || !jp) type = NONE_TYPE;
-  else if(known) type = known;
+  else if(known) type = {jp:known.jp, en:en || known.en, c:color || known.c, plain:known.plain, rapid:known.rapid, hanshin:known.hanshin, none:known.none};
   else type = {jp:jp, en:en || 'EXTRA', c:color || '#c8102e'};
 
   var dest = {
