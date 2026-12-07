@@ -277,7 +277,7 @@
   .dpre{font-family:var(--font-sign);font-weight:800;color:#191b15;line-height:1;white-space:nowrap}
   .dmain{font-family:var(--font-sign);font-weight:900;color:#15170f;line-height:1;white-space:nowrap}
   .den{font-family:var(--font-sign);font-weight:500;color:#23261c;line-height:1;white-space:nowrap}
-  .dcut{position:absolute;right:0;font-family:var(--font-sign);font-weight:700;color:#c0261f;line-height:1;white-space:nowrap}
+  .dcut{position:absolute;right:0;font-family:var(--font-sign);font-weight:800;color:#c0261f;line-height:1.22;text-align:right;white-space:nowrap;letter-spacing:.01em}
 
   .stage-hint{margin-top:12px;font-size:11px;color:#7d7a72;text-align:center;line-height:1.55;padding:0 12px;max-width:820px}
 
@@ -518,12 +518,13 @@ var FONT_UI   = '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu 
    準急・区間準急=緑 / 普通・ワンマン=青。回送・試運転は枠なしの白地に赤文字。 */
 var TYPES = [
   {jp:'特急',     en:'LTD. EXP.',      c:'#e60012'},
-  {jp:'快速急行', en:'RAPID EXP.',     c:'#c8102e', rapid:true},
+  {jp:'快速急行', en:'RAPID EXP.',     c:'#c8102e', rapid:true, invbox:'tail'},
+  {jp:'区間快速', en:'SUB. RAPID',     c:'#d8232a', invbox:'head'},
   {jp:'快急',     en:'RAPID EXP.',     c:'#00a3e0', hanshin:true},
   {jp:'急行',     en:'EXP.',           c:'#f07d00'},
-  {jp:'区間急行', en:'SUB. EXP.',      c:'#f07d00'},
+  {jp:'区間急行', en:'SUB. EXP.',      c:'#f07d00', invbox:'head'},
   {jp:'準急',     en:'SEMI-EXP.',      c:'#009944'},
-  {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#009944'},
+  {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#009944', invbox:'head'},
   {jp:'普通',     en:'LOCAL',          c:'#0075c2'},
   {jp:'ワンマン', en:'ONE-MAN',        c:'#0075c2'},
   {jp:'回送',     en:'OUT OF SERVICE', c:'#c0261f', plain:true},
@@ -679,6 +680,7 @@ function esc(s){
     mkFrame('急行','青山町','青山町'),
     mkFrame('区間急行','名張',''),
     mkFrame('快速急行','近鉄名古屋',''),
+    mkFrame('区間快速','近鉄名古屋',''),
     mkFrame('急行','近鉄名古屋',''),
     mkFrame('準急','近鉄四日市',''),
     mkFrame('普通','津新町',''),
@@ -786,6 +788,7 @@ function measureText(text, size, weight, lsEm){
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
   if(t.rapid) return 0.415;
+  if(t.invbox) return 0.415;
   if(t.hanshin) return 0.315;
   var n = (t.jp||'').length;
   if(n <= 2) return 0.345;
@@ -812,30 +815,39 @@ function normalBlockHTML(t,x,y,w,h){
   '</div>';
 }
 
-function rapidBlockHTML(t,x,y,w,h){
+/* 4文字種別の左右反転レイアウト。
+   invFirst=false（快速急行）: 左に白の大書き「快速」＋右に白抜き縦書き「急行」
+   invFirst=true（区間急行・区間準急・区間快速）: 左に白抜き縦書き「区間」＋右に白の大書き「急行」など */
+function splitBlockHTML(t,x,y,w,h,invFirst){
   var padX = w*0.045;
   var gap = w*0.045;
-  var boxFrac = 0.50; /* 縦書き「急行」の大きさ（快速に対する比） */
+  var boxFrac = 0.50; /* 白抜き縦書き2文字の大きさ（大書きに対する比） */
   var rap = Math.min(h*0.56, (w - padX*2 - gap)/(2*0.86 + 1.15*boxFrac));
   if(rap < h*0.2) rap = h*0.2;
   var boxW = 1.15*rap*boxFrac;
   var boxTopGap = h*0.02;
   var boxH = 2*rap*boxFrac*1.1 + h*0.05;
-  var rowW = 2*rap*0.86 + gap + boxW;
+  var bigW = 2*rap*0.86;
+  var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = h*0.075;
   var vSize = rap*boxFrac;
+  var head = t.jp.slice(0,2), tail = t.jp.slice(2);
+  var boxLeft = invFirst ? left : left + bigW + gap;
+  var bigLeft = invFirst ? left + boxW + gap : left;
   var en = t.en || 'RAPID EXP.';
   var enSize = Math.min(h*0.12, (w*0.90)/(en.length*0.60));
   var enNat = en.length*enSize*0.60;
   var enLs = 0;
   if(enNat < w*0.86) enLs = Math.min(enSize*0.34, (w*0.86-enNat)/Math.max(1,en.length-1));
 
+  var boxHTML = '<div class="rvbox" style="left:'+boxLeft.toFixed(2)+'px;top:'+(top+boxTopGap).toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px">'+
+      '<i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">'+esc((invFirst?head:tail).charAt(0))+'</i><i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">'+esc((invFirst?head:tail).charAt(1))+'</i>'+
+    '</div>';
+  var bigHTML = '<div class="rjp" style="left:'+bigLeft.toFixed(2)+'px;top:'+top.toFixed(2)+'px;font-size:'+rap.toFixed(2)+'px;transform:scaleX(.86);transform-origin:0 0">'+esc(invFirst?tail:head)+'</div>';
+
   return '<div class="tblock rapid" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+t.c+';">'+
-    '<div class="rjp" style="left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;font-size:'+rap.toFixed(2)+'px;transform:scaleX(.86);transform-origin:0 0">快速</div>'+
-    '<div class="rvbox" style="left:'+(left+2*rap*0.86+gap).toFixed(2)+'px;top:'+(top+boxTopGap).toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px">'+
-      '<i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">急</i><i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">行</i>'+
-    '</div>'+
+    boxHTML + bigHTML +
     '<div class="ten" style="bottom:'+(h*0.045).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
   '</div>';
 }
@@ -872,7 +884,10 @@ function destHTML(f,x,y,w,h,H,cut){
   var d = f.dest;
   if(!d) return '';
   var pre = d.pre || '', main = d.main || '', en = d.en || '';
-  var cap = cut ? H*0.50 : H*0.64;
+  /* 切り離し注記があるコマは右側に注記の列をとり、行き先を左へ寄せる */
+  var cutCol = cut ? w*0.30 : 0;
+  var dw = w - cutCol;
+  var cap = cut ? H*0.60 : H*0.64;
   var preR = (pre === '大阪') ? 0.78 : 0.56;
   var gapEm = 0.05, baseLsEm = -0.06;
   /* 2文字の行き先は実物どおり1文字分近い空白をあける（见た目0.65em） */
@@ -885,21 +900,21 @@ function destHTML(f,x,y,w,h,H,cut){
     return ww;
   }
   var s = cap, guard = 0;
-  while(widthAt(s, twoChar ? 0.71*s : 0) > w*0.985 && s > H*0.14 && guard < 200){ s *= 0.985; guard++; }
+  while(widthAt(s, twoChar ? 0.71*s : 0) > dw*0.985 && s > H*0.14 && guard < 200){ s *= 0.985; guard++; }
 
   var extra = 0;
   if(twoChar){
     extra = 0.71*s; /* base -0.06em と合わせて字間 0.65em */
   }else if(!pre && main.length > 1){
     var natW = widthAt(s,0);
-    if(natW < w*0.90) extra = Math.min((w*0.94 - natW)/(main.length-1), s*0.80);
+    if(natW < dw*0.90) extra = Math.min((dw*0.94 - natW)/(main.length-1), s*0.80);
   }
   var lsMain = baseLsEm*s + extra;
   var preSize = s*preR;
   var preGap = s*gapEm;
 
   var enNat1 = measureText(en,1,500,0) || 1;
-  var enSize = Math.min(s*0.25, (twoChar ? widthAt(s,extra)*0.92 : w)/enNat1);
+  var enSize = Math.min(s*0.25, (twoChar ? widthAt(s,extra)*0.92 : dw)/enNat1);
   if(enSize < H*0.05) enSize = H*0.05;
   var enLs = enSize*0.035;
   if(twoChar && en.length > 1){
@@ -907,14 +922,17 @@ function destHTML(f,x,y,w,h,H,cut){
     enLs = Math.min(enSize*0.45, Math.max(enSize*0.035, (widthAt(s,extra)*0.90 - enNat)/(en.length-1)));
   }
 
-  var cutSize = H*0.076;
   var cutHTML = '';
   if(cut){
-    cutHTML = '<div class="dcut" style="bottom:'+(H*0.010).toFixed(2)+'px;font-size:'+cutSize.toFixed(2)+'px;letter-spacing:'+(cutSize*0.05).toFixed(2)+'px">この車両 '+esc(f.cut)+'まで</div>';
+    /* 実物どおり太めの赤ゴシックで読める大きさに。行き先の右隣に「この車両／○○まで」の2段組 */
+    var line2 = esc(f.cut) + 'まで';
+    var nat2 = measureText(line2, 1, 800, 0) || 1;
+    var cutSize = Math.min(H*0.135, (cutCol*0.92)/nat2);
+    cutHTML = '<div class="dcut" style="top:50%;transform:translateY(-46%);width:'+cutCol.toFixed(2)+'px;font-size:'+cutSize.toFixed(2)+'px">この車両<br>'+line2+'</div>';
   }
 
   var preHTML = pre ? '<span class="dpre" style="font-size:'+preSize.toFixed(2)+'px;margin-right:'+preGap.toFixed(2)+'px">'+esc(pre)+'</span>' : '';
-  return '<div class="dwrap" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px">'+
+  return '<div class="dwrap" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;padding-right:'+cutCol.toFixed(2)+'px">'+
     '<div class="dline">'+preHTML+
       '<span class="dmain" style="font-size:'+s.toFixed(2)+'px;letter-spacing:'+lsMain.toFixed(2)+'px;margin-right:'+(-lsMain).toFixed(2)+'px">'+esc(main)+'</span>'+
     '</div>'+
@@ -940,7 +958,7 @@ function frameHTML(f, W, H, flip){
     var parts = [];
     if(blockW > 0){
       if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY+blockH*0.07,blockW,blockH*0.86));
-      else if(t.rapid) parts.push(rapidBlockHTML(t,blockX,blockY,blockW,blockH));
+      else if(t.invbox) parts.push(splitBlockHTML(t,blockX,blockY,blockW,blockH,t.invbox==='head'));
       else parts.push(normalBlockHTML(t,blockX,blockY,blockW,blockH));
     }
     var destX = isNone ? W*0.035 : blockX + blockW + W*0.014;
@@ -1379,7 +1397,7 @@ document.getElementById('setBtn').addEventListener('click', function(){
   var known = typeFor(jp);
   var type;
   if(jp === 'なし' || !jp) type = NONE_TYPE;
-  else if(known) type = {jp:known.jp, en:en || known.en, c:color || known.c, plain:known.plain, rapid:known.rapid, hanshin:known.hanshin, none:known.none};
+  else if(known) type = {jp:known.jp, en:en || known.en, c:color || known.c, plain:known.plain, rapid:known.rapid, invbox:known.invbox, hanshin:known.hanshin, none:known.none};
   else type = {jp:jp, en:en || 'EXTRA', c:color || '#c8102e'};
 
   var dest = {
