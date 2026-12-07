@@ -255,10 +255,10 @@
   }
   .rvbox{
     position:absolute;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
-    border:1.5px solid #fffdf6;background:transparent;overflow:hidden;
+    background:#ffffff;overflow:hidden;
   }
   .rvbox i{
-    font-style:normal;font-family:var(--font-sign);font-weight:900;line-height:1;color:#fffdf6;display:block;
+    font-style:normal;font-family:var(--font-sign);font-weight:900;line-height:1;display:block;
   }
   .tblock.hanshin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
   .tblock.hanshin .tjp{font-weight:900}
@@ -833,8 +833,8 @@ function rapidBlockHTML(t,x,y,w,h){
 
   return '<div class="tblock rapid" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+t.c+';">'+
     '<div class="rjp" style="left:'+left.toFixed(2)+'px;top:'+top.toFixed(2)+'px;font-size:'+rap.toFixed(2)+'px;transform:scaleX(.86);transform-origin:0 0">快速</div>'+
-    '<div class="rvbox" style="left:'+(left+2*rap*0.86+gap).toFixed(2)+'px;top:'+(top+boxTopGap).toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px;border-width:'+Math.max(1,h*0.006).toFixed(2)+'px">'+
-      '<i style="font-size:'+vSize.toFixed(2)+'px">急</i><i style="font-size:'+vSize.toFixed(2)+'px">行</i>'+
+    '<div class="rvbox" style="left:'+(left+2*rap*0.86+gap).toFixed(2)+'px;top:'+(top+boxTopGap).toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px">'+
+      '<i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">急</i><i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+'">行</i>'+
     '</div>'+
     '<div class="ten" style="bottom:'+(h*0.045).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
   '</div>';
