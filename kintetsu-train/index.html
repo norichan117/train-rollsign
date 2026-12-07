@@ -924,7 +924,9 @@ function destHTML(f,x,y,w,h,H,cut){
     extra = 0.71*s; /* base -0.06em と合わせて字間 0.65em */
   }else if(!pre && main.length > 1){
     var natW = widthAt(s,0);
-    if(natW < dw*0.90) extra = Math.min((dw*0.94 - natW)/(main.length-1), s*0.80);
+    /* 切り離し注記があるコマは行き先を小さくするので、字間を広げすぎない */
+    var maxExtra = cut ? s*0.16 : s*0.80;
+    if(natW < dw*0.90) extra = Math.min((dw*0.94 - natW)/(main.length-1), maxExtra);
   }
   var lsMain = baseLsEm*s + extra;
   var preSize = s*preR;
