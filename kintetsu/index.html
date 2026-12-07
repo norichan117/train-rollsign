@@ -1079,7 +1079,7 @@ function fitAll(W, H){
     var destW = availW - boxW - gap;
     var mainCap = boxH*0.64;
     var preSize = mainCap*0.40;
-    var track = main.length <= 2 ? 0.10 : 0;          /* 1〜2文字は字間を少し開く */
+    var track = main.length === 2 ? 1.08 : 0;          /* 2文字は実物どおり大きく開ける（scaleX .60で見た目0.65em） */
     var preW = pre ? pre.length*preSize*SX_PRE : 0;
     var preGap = pre ? mainCap*0.14 : 0;
     var unitW = Math.max(0.35, (main.length + Math.max(0,main.length-1)*track)*SX_MAIN);

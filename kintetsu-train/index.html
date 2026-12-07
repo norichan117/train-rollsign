@@ -875,6 +875,8 @@ function destHTML(f,x,y,w,h,H,cut){
   var cap = cut ? H*0.50 : H*0.64;
   var preR = (pre === '大阪') ? 0.78 : 0.56;
   var gapEm = 0.05, baseLsEm = -0.06;
+  /* 2文字の行き先は実物どおり1文字分近い空白をあける（见た目0.65em） */
+  var twoChar = !pre && main.length === 2;
 
   function widthAt(s, extra){
     var ww = 0;
@@ -883,10 +885,12 @@ function destHTML(f,x,y,w,h,H,cut){
     return ww;
   }
   var s = cap, guard = 0;
-  while(widthAt(s,0) > w*0.985 && s > H*0.14 && guard < 200){ s *= 0.985; guard++; }
+  while(widthAt(s, twoChar ? 0.71*s : 0) > w*0.985 && s > H*0.14 && guard < 200){ s *= 0.985; guard++; }
 
   var extra = 0;
-  if(!pre && main.length > 1){
+  if(twoChar){
+    extra = 0.71*s; /* base -0.06em と合わせて字間 0.65em */
+  }else if(!pre && main.length > 1){
     var natW = widthAt(s,0);
     if(natW < w*0.90) extra = Math.min((w*0.94 - natW)/(main.length-1), s*0.80);
   }
@@ -894,9 +898,14 @@ function destHTML(f,x,y,w,h,H,cut){
   var preSize = s*preR;
   var preGap = s*gapEm;
 
-  var enSize = Math.min(s*0.25, w/(measureText(en,1,500,0.035)||1));
+  var enNat1 = measureText(en,1,500,0) || 1;
+  var enSize = Math.min(s*0.25, (twoChar ? widthAt(s,extra)*0.92 : w)/enNat1);
   if(enSize < H*0.05) enSize = H*0.05;
   var enLs = enSize*0.035;
+  if(twoChar && en.length > 1){
+    var enNat = measureText(en, enSize, 500, 0);
+    enLs = Math.min(enSize*0.45, Math.max(enSize*0.035, (widthAt(s,extra)*0.90 - enNat)/(en.length-1)));
+  }
 
   var cutSize = H*0.076;
   var cutHTML = '';
