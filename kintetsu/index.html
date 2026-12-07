@@ -804,8 +804,8 @@ function stopsFor(type, dest){
   var k = type.jp + '|' + dest.main;
   if(Object.prototype.hasOwnProperty.call(MINAMI_TEXT, k)) return MINAMI_TEXT[k];
 
-  /* 普通は停車駅を並べず「各駅に停車」 */
-  if(type.jp === '普通') return '各駅に停車';
+  /* 普通は停車駅を並べず「各駅にとまります」 */
+  if(type.jp === '普通') return '各駅にとまります';
 
   var sets = STOP_SETS[dest.sys] || {};
   var set = sets[type.jp];
@@ -821,7 +821,7 @@ function stopsFor(type, dest){
   if(af && af.from){
     var fi = path.indexOf(af.from);
     if(fi > 0 && (path.length - 1 - fi) >= 2){
-      if(!af.head || !af.head.length) return '各駅に停車';
+      if(!af.head || !af.head.length) return '各駅にとまります';
       var head = [];
       for(var h=0; h<af.head.length; h++){
         var hi = path.indexOf(af.head[h]);
@@ -994,7 +994,7 @@ function layoutStops(text, availW, H){
   var raw = String(text||'').split('・'), items = [];
   for(var k=0;k<raw.length;k++) if(raw[k]) items.push(raw[k]);
   if(!items.length){ STOPS_CACHE[key] = null; return null; }
-  var maxSize = H*0.074, minSize = H*0.026;
+  var maxSize = H*0.060, minSize = H*0.026;
   var best = null;
   for(var sz = maxSize; sz >= minSize - 0.0001; sz *= 0.94){
     var lines = wrapStopItems(items, sz, availW);
