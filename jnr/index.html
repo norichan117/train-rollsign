@@ -843,9 +843,9 @@ function useFrame(f){
   var me = realIndexNow(); if(me < 0) me = state.cur;
   return rollToReal(idx, 'next');
 }
-function step(delta){
+function step(delta, keepShow){
   if(rolls.busy) return;
-  stopShow();
+  if(!keepShow) stopShow();
   var n = fullFrames().length;
   var me = realIndexNow();
   if(me < 0) me = state.cur;
@@ -1022,7 +1022,7 @@ function toggleShow(){
   showTimer = 1;
   (function tick(){
     if(!showTimer) return;
-    step(1);
+    step(1, true);
     showTimer = setTimeout(tick, 1750);
   })();
 }
