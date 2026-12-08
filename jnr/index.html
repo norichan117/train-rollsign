@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12140f">
 <title>国鉄（JNR）方向幕 ／ 車体幕シミュレーター</title>
-<link rel="stylesheet" href="font/extra.css">
+<link rel="stylesheet" href="font/extra.css?v=20261208">
 <style id="webfont">
 @font-face{
   font-family:'JNRMaku';
@@ -910,7 +910,7 @@ function buildTypeChips(){
     d0.type = 'button';
     d0.className = 'chip destonlychip';
     d0.setAttribute('data-type', '普通');
-    d0.innerHTML = '<span class="sw" style="background:#f4efdc;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)"></span>行先のみ（普通）';
+    d0.innerHTML = '行先のみ（普通）';
     d0.addEventListener('click', function(){
       stopShow();
       var cur = state.frames[state.cur];
@@ -951,10 +951,11 @@ function buildDestChips(){
     b.textContent = f.dest;
     b.addEventListener('click', function(){
       stopShow();
+      var wantDest = f.dest;
       var curType = state.frames[state.cur] ? state.frames[state.cur].type : null;
-      var f = findFirstBy(function(x){ return x.dest === f.dest && x.type === curType; }) ||
-              findFirstBy(function(x){ return x.dest === f.dest; });
-      if(f) useFrame(f);
+      var hit = findFirstBy(function(x){ return x.dest === wantDest && x.type === curType; }) ||
+                findFirstBy(function(x){ return x.dest === wantDest; });
+      if(hit) useFrame(hit);
     });
     wrap.appendChild(b);
   });
