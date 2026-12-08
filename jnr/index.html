@@ -1019,12 +1019,12 @@ function toggleShow(){
   var btn = document.getElementById('showBtn');
   btn.classList.add('playing');
   btn.textContent = '■ 停止';
+  showTimer = 1;
   (function tick(){
     if(!showTimer) return;
     step(1);
     showTimer = setTimeout(tick, 1750);
   })();
-  showTimer = setTimeout(function(){}, 1);
 }
 
 function init(){
