@@ -936,9 +936,6 @@ function buildDestChips(){
     });
     wrap.appendChild(b);
   });
-  [['回送'],['試運転']].forEach(function(pair){
-    if(seen[pair[0]]) return;
-  });
 }
 function buildLivChips(){
   var wrap = document.getElementById('livChips');
