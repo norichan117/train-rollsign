@@ -269,7 +269,7 @@
   /* 橿原神宮前：「橿原」を大書きし、後ろの「神宮前」をひとまわり小さく組む */
   .dtail{font-size:76%;line-height:1;letter-spacing:0}
   /* ワンマン：種別ブロックの上側の白い余白に、種別と同色の太文字で入れる */
-  .wband{position:absolute;left:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .wband{position:absolute;left:0;display:flex;align-items:center;justify-content:center}
   .wjp{font-family:var(--font-sign);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:.02em}
   .rvbox{
     position:absolute;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
@@ -912,7 +912,7 @@ function wanmanBlockHTML(t,x,y,w,h){
 
   /* 上段：平体気味の「ワンマン」を下の枠と同じ横幅いっぱいに等間隔で */
   var WM_COLOR = '#006352';
-  var wmSize = Math.min(bandH*0.84, (w*0.98)/4);
+  var wmSize = Math.min(bandH*1.20, (w*0.99)/4);
   var wmNat = measureText('ワンマン', wmSize, 900, 0, FONT_SIGN);
   var wmLS = wmNat < w*0.98 ? (w*0.98 - wmNat)/3 : 0;
 
