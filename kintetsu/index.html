@@ -1256,33 +1256,37 @@ function fitAll(W, H){
     var destW = availW - boxW - gap;
     var mainCap = boxH*0.64;
     var preSize = mainCap*0.40;
-    var preW0 = pre ? measureW(pre, preSize, 500, 0, SX_PRE) : 0;
-    var preGap0 = pre ? mainCap*0.14 : 0;
-    /* 行き先の表示幅は「4文字分」。4文字＋冠称が収まる高さに抑えて、全行先で文字の大きさを揃える */
-    var fit4 = destW*0.99 / (4 + (pre ? (preW0 + preGap0)/mainCap : 0));
-    if(mainCap > fit4) mainCap = fit4;
-    var preSize2 = mainCap*0.40;
-    var preW = pre ? measureW(pre, preSize2, 500, 0, SX_PRE) : 0;
+    var preW = pre ? measureW(pre, preSize, 500, 0, SX_PRE) : 0;
     var preGap = pre ? mainCap*0.14 : 0;
-    preSize = preSize2;
     var tail = fr.getAttribute('data-tail') || '';
     var TAILR = 0.76;
     var nchar = main.length + (tail ? tail.length : 0);
-    var W4 = mainCap*4;                                  /* 行き先の基準幅（4文字分） */
-    var roomW = Math.max(1, W4 - preW - preGap);
     var natMain = measureW(main, mainCap, 600, 0, 1) + (tail ? measureW(tail, mainCap*TAILR, 600, 0, 1) : 0);
+    var W4 = Math.min(mainCap*4, destW*0.99);   /* 行き先の基準幅（4文字分） */
     var mainSize = mainCap;
-    var sxm = 1, lsMain = 0;
-    if(natMain > roomW*0.995){
-      /* 5文字以上（大阪阿部野橋・橿原神宮前など）は4文字分の幅に長体で収める */
-      sxm = Math.max(0.40, roomW/natMain);
-    }else if(nchar >= 2){
-      /* 2〜3文字は4文字分の幅に均等に広げて両端揃え */
-      lsMain = (roomW - natMain)/(nchar - 1);
+    var sxm = 1, lsMain = 0, spread = false;
+    if(preW + preGap + natMain <= W4*0.995){
+      /* 4文字以内：4文字分の横幅に揃える（2〜3文字は字間を均等に広げて両端揃え） */
+      var roomW = Math.max(1, W4 - preW - preGap);
+      if(natMain > roomW*0.995){
+        sxm = roomW/natMain;
+      }else if(nchar >= 2){
+        lsMain = (roomW - natMain)/(nchar - 1);
+        spread = true;
+      }
+    }else{
+      /* 5文字以上（大阪阿部野橋・学研奈良登美ヶ丘など）：従来どおり枠いっぱいに長体で収める */
+      var roomW2 = Math.max(1, destW - preW - preGap);
+      sxm = Math.min(1, roomW2/natMain);
+      if(sxm < 0.50){                       /* 0.50でも入らない極端な行先は文字サイズも詰める */
+        mainSize = Math.max(boxH*0.26, mainCap*(roomW2/(natMain*0.50)));
+        sxm = 0.50;
+      }
     }
 
-    var mainWvis = natMain*sxm + lsMain*Math.max(0, nchar-1);
-    var blockW = preW + preGap + mainWvis;
+    var fsz = mainSize/mainCap;
+    var mainWvis = natMain*fsz*sxm + lsMain*fsz*Math.max(0, nchar-1);
+    var blockW = preW*fsz + preGap*fsz + mainWvis;
     if(blockW > destW*0.99){                          /* 幅が足りない端末向けの安全策 */
       var sc = destW*0.99/blockW;
       mainSize *= sc; preSize *= sc;
@@ -1290,10 +1294,11 @@ function fitAll(W, H){
     }
     var offX = Math.max(0, (destW - blockW)/2);
 
-    /* 英語は4文字分の横幅に揃える */
+    /* 英語は行き先の横幅に揃える（4文字の行先は4文字分） */
     var denCap = boxH*0.155;
     var denNat = measureW(den, 1, 400, 0.03, SX_DEN) || 1;
-    var denSize = Math.min(denCap, (W4*1.04)/denNat, (blockW*1.04)/denNat);
+    var denAreaW = Math.max(W4, blockW);
+    var denSize = Math.min(denCap, (denAreaW*1.04)/denNat, destW*0.99/denNat);
     var denGap = boxH*0.10;
 
     var tenCap = boxH*0.135;

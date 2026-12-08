@@ -836,10 +836,10 @@ function normalBlockHTML(t,x,y,w,h){
   var n = t.jp.length;
   /* 実物と同じく、種別の字は種別枠の縦いっぱいに近い高さで組み、
      文字数が多い種別（ワンマン等）は縦を保ったまま横だけ詰める */
-  var inkH = (n >= 4 ? h*0.60 : h*0.66);
+  var inkH = (n >= 4 ? h*0.62 : h*0.66);
   var inkTop = h*0.075;
-  var jpSize = inkH/0.86;
-  var jpTop = inkTop - jpSize*0.14;
+  var jpSize = inkH/0.95;
+  var jpTop = inkTop - jpSize*0.02;
   var jpFit = (w - padX*2)/(n*jpSize);
   var jpSX = Math.min(0.86, jpFit);
   var en = t.en || '';
@@ -876,8 +876,8 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var gap = w*0.038;
   /* 実物どおり、白抜き枠は細めに抑え、大書きの字は種別枠の縦いっぱいまで高く・太く取る。
      白抜き枠の上下は大書きの字の上端〜下端に合わせる */
-  var inkH = h*0.735, inkTop = h*0.045;
-  var rap = inkH/0.86;
+  var inkH = h*0.735, inkTop = h*0.055;
+  var rap = inkH/0.95;
   var boxW = h*0.225;
   var boxH = h*0.660;
   var boxTop = h*0.052;
@@ -887,7 +887,7 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var bigW = 2*rap*sx;
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
-  var top = inkTop - rap*0.14;
+  var top = inkTop - rap*0.02;
   var vSize = boxH*0.37;   /* 上下に余白を残して枠の中央に収める */
   var vScaleX = Math.min(0.92, (boxW*0.82)/vSize); /* 枠の幅に合わせて横だけ詰める */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
