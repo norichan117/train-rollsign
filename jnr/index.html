@@ -620,14 +620,14 @@ function frameHTML(f, W, H, flip){
     var tdef = f.type ? TYPES[f.type] : null;
     var showType = !!f.type && !state.noType;
     var typeItem = showType ? {text:f.type, kind:'type', color:(tdef?tdef.c:'#191a16'),
-                               size:H*(f.type.length<=2?0.44:(f.type.length===3?0.34:0.29))} : null;
-    var trainItem = f.train ? {text:f.train, kind:'train', color:'#171814', size:H*0.50} : null;
-    var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.44:0.66)} : null;
+                               size:H*(f.type.length<=2?(f.train?0.38:0.44):(f.type.length===3?0.32:0.27))} : null;
+    var trainItem = f.train ? {text:f.train, kind:'train', color:'#171814', size:H*(f.dest?0.52:0.60)} : null;
+    var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.38:0.66)} : null;
     var rest = [];
     if(trainItem) rest.push(trainItem);
     if(destItem) rest.push(destItem);
 
-    var gType = W*0.028, gDest = W*0.028, gTrain = W*0.030;
+    var gType = W*0.028, gDest = W*0.028, gTrain = W*0.050;
     var divW = (typeItem && rest.length) ? Math.max(2, W*0.0032) : 0;
     var sidePad = W*0.055;
 
@@ -647,12 +647,11 @@ function frameHTML(f, W, H, flip){
 
     if(typeItem && rest.length){
       /* 種別は左端、行先は残りの領域の中央（実物の103系幕と同じ組み） */
-      var typeW = rowWidth(typeItem.text, typeItem.size, true);
-      var avail = W - sidePad*2 - typeW - gType - divW - gDest;
-      var k = 1, need = restWidth(1);
+      var avail = W - sidePad*2 - gType - divW - gDest;
+      var k = 1, need = restWidth(1) + rowWidth(typeItem.text, typeItem.size, true);
       if(need > avail && need > 0) k = avail/need;
       var x = sidePad;
-      x += drawItem(typeItem, x, 1) + gType;
+      x += drawItem(typeItem, x, k) + gType;
       parts += '<div class="tdiv" style="left:'+x.toFixed(2)+'px;top:'+(H*0.13).toFixed(2)+'px;width:'+
                divW.toFixed(2)+'px;height:'+(H*0.74).toFixed(2)+'px"></div>';
       x += divW + gDest;
