@@ -908,11 +908,11 @@ function wanmanBlockHTML(t,x,y,w,h){
   var boxY = bandH + h*0.012;
   var boxH = h - boxY;
 
-  /* 上段：平体気味の「ワンマン」を枠の横幅いっぱいに字間を広げて配置 */
-  var WM_COLOR = '#006854';
-  var wmSize = Math.min(bandH*0.80, (w*0.96)/4.2);
+  /* 上段：平体気味の「ワンマン」を下の枠と同じ横幅いっぱいに等間隔で */
+  var WM_COLOR = '#006352';
+  var wmSize = Math.min(bandH*0.84, (w*0.98)/4);
   var wmNat = measureText('ワンマン', wmSize, 900, 0, FONT_SIGN);
-  var wmLS = wmNat < w*0.94 ? (w*0.94 - wmNat)/3 : 0;
+  var wmLS = wmNat < w*0.98 ? (w*0.98 - wmNat)/3 : 0;
 
   /* 下段：種別色の四角に白文字。「普　通」は少し間をあけ、「L O C A L」は広く字間を取る */
   var jpSize = boxH*0.44;
@@ -921,9 +921,9 @@ function wanmanBlockHTML(t,x,y,w,h){
   var jpSX = Math.min(1, (w*0.86)/Math.max(1, jpNat));
   var jpTop = boxH*0.06 - jpSize*0.02;
   var en = t.en || 'LOCAL';
-  var enSize = Math.min(boxH*0.30, (w*0.90)/(Math.max(1,en.length)*0.62));
+  var enSize = Math.min(boxH*0.42, (w*0.92)/(Math.max(1,en.length)*0.62));
   var enNat = measureText(en, enSize, 600, 0, FONT_SIGN);
-  var enLS = enNat < w*0.88 ? (w*0.88 - enNat)/Math.max(1, en.length-1) : 0;
+  var enLS = enNat < w*0.91 ? (w*0.91 - enNat)/Math.max(1, en.length-1) : 0;
 
   return '<div class="wband" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+bandH.toFixed(2)+'px;color:'+WM_COLOR+';">'+
       '<span class="wjp" style="font-size:'+wmSize.toFixed(2)+'px;letter-spacing:'+wmLS.toFixed(2)+'px;text-indent:'+wmLS.toFixed(2)+'px;transform:scaleY(.92)">ワンマン</span>'+
