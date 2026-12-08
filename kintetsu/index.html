@@ -666,8 +666,9 @@ var DESTS = [
   {grp:'けいはんな線', main:'学研奈良登美ヶ丘',   en:'GAKKEN-NARA-TOMIGAOKA', sys:'keihanna', to:'学研奈良登美ヶ丘'},
   /* ---- 特殊 ---- */
   {grp:'特殊', label:'白幕', main:'', en:'', sys:'', to:'', blank:true},
-  {grp:'特殊', main:'回送',   en:'OUT OF SERVICE', sys:'', to:'回送'},
-  {grp:'特殊', main:'試運転', en:'TEST RUN',       sys:'', to:'試運転'}
+  /* 回送・試運転は種別チップで選ぶ（行き先は表示しない）ので、行き先チップには出さない */
+  {grp:'特殊', main:'回送',   en:'OUT OF SERVICE', sys:'', to:'回送', chip:false},
+  {grp:'特殊', main:'試運転', en:'TEST RUN',       sys:'', to:'試運転', chip:false}
 ];
 
 /* 大阪上本町からの実際の経路（分岐先まで） */
@@ -799,7 +800,9 @@ var state = {
   lamp:'first',
   plat:2,
   frames:[],
-  cur:0
+  cur:0,
+  lastDest:null,   /* 回送などで行き先を消す前に表示していた行き先 */
+  lastType:null    /* 回送などから戻すときに使う通常種別 */
 };
 
 function tp(name){
@@ -872,6 +875,8 @@ function sameFrame(a, b){
 }
 /* けいはんな線など、種別幕を出さないコマ用の空種別 */
 var NO_TYPE = {jp:'', en:'', c:'#3c3c3c'};
+/* 回送・試運転など、行き先を出さないコマ用の空行先（白幕とは違い種別は表示する） */
+function blankDest(){ return {pre:'', main:'', en:'', to:'', sys:'', blank:false}; }
 function destKey(d){
   return (d.sys||'') + '|' + (d.pre||'') + '|' + d.main;
 }
@@ -902,8 +907,8 @@ function destKey(d){
     mkFrame(tp('普通'),   dp('尼崎')),
     mkFrame(NO_TYPE,      keihannaDest('学研奈良登美ヶ丘')),
     mkFrame(NO_TYPE,      {main:'', en:'', sys:'', to:'', blank:true}),
-    mkFrame(tp('回送'),   dp('回送')),
-    mkFrame(tp('試運転'), dp('試運転'))
+    mkFrame(tp('回送'),   blankDest()),
+    mkFrame(tp('試運転'), blankDest())
   ];
   state.frames = list;
   state.cur = 0;
@@ -1369,6 +1374,9 @@ function goToFrame(idx, animate, dir){
 
 /* add or reuse a frame, then roll to it */
 function useFrame(f){
+  /* 通常種別・行き先を覚えておき、回送などから戻したときに復元する */
+  if(f.type && f.type.jp && !PLAIN_TYPES[f.type.jp]) state.lastType = {jp:f.type.jp, en:f.type.en, c:f.type.c};
+  if(f.dest && !f.dest.blank && f.dest.main) state.lastDest = {pre:f.dest.pre||'', main:f.dest.main, en:f.dest.en||'', to:f.dest.to||'', sys:f.dest.sys||''};
   var idx = -1;
   for(var i=0;i<state.frames.length;i++) if(sameFrame(state.frames[i], f)){ idx = i; break; }
   if(idx < 0){
@@ -1457,7 +1465,13 @@ function buildTypeChips(){
       var cur = state.frames[state.cur];
       if(cur && (cur.dest.sys === 'keihanna' || cur.dest.blank)) return;   /* けいはんな線・白幕は種別なし */
       stopShow();
-      useFrame(mkFrame(t, cur.dest));
+      if(PLAIN_TYPES[t.jp]){
+        /* 回送・試運転・臨時などは行き先を出さない（行き先窓は空白） */
+        useFrame(mkFrame(t, blankDest()));
+        return;
+      }
+      var d = (cur && cur.dest && cur.dest.main) ? cur.dest : (state.lastDest || dp('阿部野橋'));
+      useFrame(mkFrame(t, d));
     });
     wrap.appendChild(b);
   });
@@ -1485,6 +1499,7 @@ function buildDestChips(){
       stopShow();
       var cur = state.frames[state.cur];
       var type = cur.type.jp ? cur.type : {jp:'普通', en:'LOCAL', c:'#00a2dc'};
+      if(PLAIN_TYPES[type.jp]) type = state.lastType || {jp:'普通', en:'LOCAL', c:'#00a2dc'};
       if(d.sys === 'keihanna' || d.blank) type = NO_TYPE;
       useFrame(mkFrame(type, d));
     });
