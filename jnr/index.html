@@ -621,8 +621,11 @@ function frameHTML(f, W, H, flip){
     var tdef = f.type ? TYPES[f.type] : null;
     /* 国鉄の幕は普通列車に種別を入れない（行先だけ）。回送・試運転・団体・臨時は種別単体 */
     var showType = !!f.type && !state.noType && f.type !== '普通';
-    var typeItem = showType ? {text:f.type, kind:'type', color:(tdef?tdef.c:'#191a16'),
-                               size:H*(f.type.length<=2?(f.train?0.38:0.44):(f.type.length===3?0.32:0.27))} : null;
+    var typeOnly = showType && !f.dest && !f.train;
+    var typeSize = typeOnly
+      ? (f.type.length <= 2 ? 0.66 : (f.type.length === 3 ? 0.52 : 0.42))
+      : (f.type.length <= 2 ? (f.train ? 0.38 : 0.44) : (f.type.length === 3 ? 0.32 : 0.27));
+    var typeItem = showType ? {text:f.type, kind:'type', color:(tdef?tdef.c:'#191a16'), size:H*typeSize} : null;
     var trainItem = f.train ? {text:f.train, kind:'train', color:'#171814', size:H*(f.dest?0.52:0.60)} : null;
     var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.38:(showType?0.66:0.80))} : null;
     var rest = [];
