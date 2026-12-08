@@ -48,7 +48,7 @@
     flex:none;width:42px;height:42px;border-radius:9px;
     background:linear-gradient(160deg,#3a3d33,#20221b 55%,#14150f);
     border:1px solid #4a4d40;
-    display:grid;place-items:center;font-weight:800;font-size:19px;color:#f2ecd9;
+    display:grid;place-items:center;font-weight:600;font-size:23px;color:#f2ecd9;
     box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
     font-family:var(--font-sign);
   }
@@ -103,8 +103,19 @@
     background:linear-gradient(180deg, color-mix(in srgb,var(--belt) 88%,#fff) 0%, var(--belt) 40%, color-mix(in srgb,var(--belt) 84%,#000) 100%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 6px rgba(0,0,0,.28);}
   .carbody.hasbelt .belt{display:block}
-  .carbody.side .belt{top:64%;height:clamp(9px,1.5vw,20px)}
-  .carbody.front .belt{top:66%;height:clamp(10px,1.7vw,22px)}
+  .carbody.side .belt{top:80%;height:clamp(10px,1.6vw,22px)}
+  .carbody.front .belt{top:76%;height:clamp(11px,1.8vw,24px)}
+  /* 前面の屋根とライト */
+  .roof{display:none;position:absolute;left:0;right:0;top:0;height:7.5%;z-index:0;
+    background:linear-gradient(180deg,#3b3f42 0%,#2b2f31 60%,#1d2022 100%);
+    box-shadow:inset 0 -3px 8px rgba(0,0,0,.45)}
+  .carbody.front .roof{display:block}
+  .lights{display:none;position:absolute;left:0;right:0;bottom:clamp(14px,2.4vw,30px);z-index:1;
+    justify-content:center;gap:clamp(90px,26%,300px)}
+  .carbody.front .lights{display:flex}
+  .lights i{display:block;width:clamp(14px,2vw,26px);height:clamp(9px,1.3vw,17px);border-radius:45%;
+    background:radial-gradient(circle at 40% 35%,#fffbe8,#f5e6b8 45%,#bda86a 100%);
+    box-shadow:0 0 12px rgba(255,244,200,.45), inset 0 0 0 1px rgba(0,0,0,.35)}
 
   .carbody::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:inherit;
@@ -124,6 +135,9 @@
   /* 前面の運転台ガラス */
   .frontglass{display:none;position:relative;z-index:1;gap:clamp(4px,.9vw,12px);
     width:min(74%,760px);margin:0 auto clamp(8px,1.4vw,18px)}
+  .carbody.front{
+    border-radius:clamp(12px,2.6vw,30px) clamp(12px,2.6vw,30px) clamp(4px,.8vw,10px) clamp(4px,.8vw,10px);
+  }
   .carbody.front .frontglass{display:flex}
   .frontglass .pane{flex:1;aspect-ratio:2.6;border-radius:clamp(3px,.7vw,9px);
     background:linear-gradient(155deg,#2b3238 0%,#1b2126 40%,#0d1114 100%);
@@ -133,7 +147,7 @@
     background:linear-gradient(100deg,rgba(255,255,255,.20),rgba(255,255,255,0));transform:rotate(12deg)}
 
   .signwrap{position:relative;z-index:2;width:100%}
-  .carbody.front .signwrap{width:min(88%,960px);margin:0 auto}
+  .carbody.front .signwrap{width:min(84%,920px);margin:0 auto}
   /* Hゴム（黒いゴム支持） */
   .hgum{
     position:relative;
@@ -314,6 +328,7 @@
     </div>
 
     <div class="carbody side liv-uguisu" id="carbody">
+      <div class="roof"></div>
       <div class="sheen"></div>
       <div class="gutter"></div>
       <span class="seam a"></span><span class="seam b"></span>
@@ -327,12 +342,13 @@
         <div class="hgum">
           <span class="screw s1"></span><span class="screw s2"></span>
           <div class="win" id="win" role="button" tabindex="0" aria-label="方向幕（タップで1コマ送り）">
-            <div class="strip" id="strip"></div>
+            <div class="strip" id="strip" aria-hidden="true"></div>
             <div class="flare"></div>
           </div>
         </div>
       </div>
       <div class="skirt"></div>
+      <div class="lights"><i></i><i></i></div>
     </div>
     <div class="stage-hint">幕をタップすると次のコマへ。回転中は裏返しの文字が流れ、止まると正しい向きでピタッと止まります。</div>
   </section>
