@@ -48,7 +48,7 @@
     flex:none;width:42px;height:42px;border-radius:9px;
     background:linear-gradient(160deg,#3a3d33,#20221b 55%,#14150f);
     border:1px solid #4a4d40;
-    display:grid;place-items:center;font-weight:400;font-size:26px;color:#f4eedb;
+    display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:.02em;color:#f4eedb;
     box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
     font-family:var(--font-sign);
   }
@@ -63,7 +63,7 @@
   .tool:hover{background:#23271d;border-color:#4a5140}
   .tool.on{color:#241a05;background:linear-gradient(180deg,#f0cf85,#d8a13f);border-color:#d8a13f;box-shadow:0 0 14px rgba(216,161,63,.25)}
   @media(max-width:480px){
-    .brand .mark{width:34px;height:34px;font-size:20px;border-radius:8px}
+    .brand .mark{width:34px;height:34px;font-size:11.5px;border-radius:8px}
     .brand p{display:none}
     .tool{padding:8px 10px;font-size:11.5px}
   }
@@ -154,7 +154,7 @@
   .hgum{
     position:relative;
     padding:clamp(4px,.62vw,10px);
-    border-radius:4%/17%;
+    border-radius:3.4%/13%;
     background:linear-gradient(180deg,#191919 0%,#0a0a0a 45%,#101010 72%,#1e1e1e 100%);
     box-shadow:
       0 10px 22px rgba(0,0,0,.35),
@@ -171,7 +171,7 @@
 
   .win{
     position:relative;width:100%;aspect-ratio:var(--ar,3.55);overflow:hidden;
-    border-radius:3.6%/16%;
+    border-radius:3%/12%;
     background:#0a0a08;
     box-shadow:inset 0 0 22px rgba(0,0,0,.9), inset 0 1px 0 rgba(0,0,0,.9);
     cursor:pointer;
@@ -307,7 +307,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <div class="mark">国</div>
+    <div class="mark">JNR</div>
     <div>
       <h1>国鉄（JNR）方向幕</h1>
       <p>車体幕／103系・113系・485系・キハ58　国鉄書体・白地幕</p>
@@ -639,7 +639,7 @@ function frameHTML(f, W, H, flip){
     }
     function drawItem(it, x, k){
       var size = it.size * k;
-      var stroke = size * (it.kind==='type' ? 0.026 : 0.020);
+      var stroke = size * (it.kind==='type' ? 0.012 : 0.008);
       var yTop = (it.kind === 'type') ? H*0.018 : (it.kind === 'dest' ? -H*0.010 : 0);
       parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type');
       return rowWidth(it.text, size, it.kind==='type');
