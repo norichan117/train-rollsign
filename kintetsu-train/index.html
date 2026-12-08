@@ -928,7 +928,7 @@ function wanmanBlockHTML(t,x,y,w,h){
   var enLS = enNat < w*0.91 ? (w*0.91 - enNat)/Math.max(1, en.length-1) : 0;
 
   return '<div class="wband" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+bandH.toFixed(2)+'px;color:'+WM_COLOR+';">'+
-      '<span class="wjp" style="font-size:'+wmSize.toFixed(2)+'px;letter-spacing:'+wmLS.toFixed(2)+'px;text-indent:'+wmLS.toFixed(2)+'px;transform:scaleY(.92)">ワンマン</span>'+
+      '<span class="wjp" style="font-size:'+wmSize.toFixed(2)+'px;letter-spacing:'+wmLS.toFixed(2)+'px;text-indent:'+wmLS.toFixed(2)+'px;transform:translateY(-0.07em) scaleY(.92)">ワンマン</span>'+
     '</div>'+
     '<div class="tblock norm" style="left:'+x.toFixed(2)+'px;top:'+(y+boxY).toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px;background:'+t.c+';">'+
       '<div class="tjp" style="font-size:'+jpSize.toFixed(2)+'px;transform:scaleX('+jpSX.toFixed(3)+');margin-top:'+jpTop.toFixed(2)+'px;letter-spacing:'+jpLS.toFixed(2)+'px;text-indent:'+jpLS.toFixed(2)+'px">'+esc(t.jp)+'</div>'+
