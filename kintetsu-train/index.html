@@ -829,7 +829,7 @@ function measureText(text, size, weight, lsEm, family){
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
   /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ） */
-  return 0.372;
+  return 0.395;
 }
 
 function normalBlockHTML(t,x,y,w,h){
@@ -901,8 +901,8 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var rap = inkH/0.94;
   /* 字面の上端は行ボックスの上から 0.075em 下（RSG の ascent 116/ink 86 から） */
   var inkOffEm = 0.075;
-  var boxW = h*0.225;
   var boxH = inkH;                 /* 白抜き枠の上下を大書きの字の上端・下端にぴったり合わせる */
+  var boxW = boxH*0.50;            /* 1:1 の二文字が上下に並ぶ縦長の枠 */
   var boxTop = inkTop;
   var avail = w - padX*2 - gap - boxW;
   var sx = Math.min(0.95, avail/(2*rap));
@@ -911,8 +911,8 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = inkTop - rap*inkOffEm;
-  var vSize = boxH*0.43;   /* 枠の上下に少し余白を残して二文字を縦に並べる */
-  var vScaleX = Math.min(0.92, (boxW*0.82)/vSize); /* 枠の幅に合わせて横だけ詰める */
+  var vSize = boxH*0.42;   /* 枠の中の二文字は縦横1:1の正方形で組む */
+  var vScaleX = 1;
   var vPadTop = boxH*0.004, vPadBot = boxH*0.055;   /* 上の字は枠の上端に合わせ、下は少し余白 */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
