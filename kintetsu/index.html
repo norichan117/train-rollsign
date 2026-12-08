@@ -1057,7 +1057,8 @@ var rolls = {
   pos: 0,
   h: 0,
   off: 0,
-  busy: false
+  busy: false,
+  queue: []      /* 回転中に押されたコマ（停止後に順に処理する） */
 };
 
 function frameHTML(f, flip){
@@ -1169,6 +1170,27 @@ function realIndexNow(){
   var cur = augIndex();
   for(var i=0;i<rolls.realPos.length;i++) if(rolls.realPos[i] === cur) return i;
   return -1;
+}
+/* 停止位置は必ず正立のコマ（realPos）に合わせる。
+   裏透け用の逆向きコマ（奇数位置）で止まることはない */
+function snapTo(k){
+  var p = rolls.realPos[k];
+  if(p === undefined){ normalize(); return; }
+  var n = rolls.aug.length || 1;
+  var d = ((p - rolls.pos) % n + n) % n;   /* 前方向に何コマか */
+  if(d > n/2) d -= n;                       /* 後ろのほうが近ければそちら */
+  rolls.pos += d;
+  normalize();
+}
+/* 回転中に押されたコマを、いまの回転が止まってから処理する */
+function drainQueue(){
+  if(rolls.busy || !rolls.queue.length) return;
+  var q = rolls.queue;
+  rolls.queue = [];
+  var last = q[q.length-1];                 /* 最後に押されたコマまで回す */
+  rollToReal(last.k, last.dir).then(function(){
+    for(var i=0;i<q.length;i++) q[i].res();
+  });
 }
 
 /* fit every frame's text into the film window（本物の写真の実測値に合わせる） */
@@ -1401,7 +1423,11 @@ function bounce(dir){
 
 function rollToReal(k, dir){
   var n = rolls.aug.length;
-  if(rolls.busy || !n || !rolls.realPos.length) return Promise.resolve();
+  if(!n || !rolls.realPos.length) return Promise.resolve();
+  if(rolls.busy){
+    /* 回転中に別のコマを押されたら、押したコマを待たせて止まってから回す */
+    return new Promise(function(res){ rolls.queue.push({k:k, dir:dir||'auto', res:res}); });
+  }
   k = Math.max(0, Math.min(rolls.realPos.length-1, k));
   var target = rolls.realPos[k];
   var cur = augIndex();
@@ -1414,11 +1440,12 @@ function rollToReal(k, dir){
     if(steps === 0) steps = n;
   } else {
     steps = ((target - cur) % n + n) % n;
-    if(steps === 0) return Promise.resolve();
+    if(steps === 0){ state.cur = k; syncChips(); return Promise.resolve(); }
   }
   var abs = Math.abs(steps);
-  /* 本物の機械速度：1コマ（上下2面）約860ms。逆さのコマも1枚ずつ読める */
-  var dur = Math.max(430, abs*430);
+  /* 本物の機械速度：1コマ（上下2面）約860ms。逆さのコマも1枚ずつ読める。
+     遠くのコマへは機械が一気に巻き取るように短く回し、20秒も待たせない */
+  var dur = Math.min(5600, Math.max(430, abs*430));
   var startPos = rolls.pos, endPos = rolls.pos + steps;
   var t0 = performance.now();
   rolls.busy = true;
@@ -1432,7 +1459,7 @@ function rollToReal(k, dir){
       if(p<1){ requestAnimationFrame(step); }
       else {
         rolls.pos = endPos;
-        normalize();
+        snapTo(k);          /* 必ず正立のコマで停止（逆向きの隣コマでは止めない） */
         apply();
         state.cur = k;
         bounce(steps>0?1:-1).then(function(){
@@ -1440,6 +1467,7 @@ function rollToReal(k, dir){
           rolls.busy = false;
           syncChips();
           res();
+          drainQueue();
         });
       }
     }
@@ -1470,7 +1498,7 @@ function useFrame(f){
     setItems(state.cur);
     idx = state.frames.length - 1;
   }
-  return rollToReal(idx, 'next').then(function(){ state.cur = idx; syncChips(); });
+  return rollToReal(idx, 'next');   /* 停止時に rollToReal が state.cur とチップを更新する */
 }
 
 function step(delta){
