@@ -84,7 +84,7 @@
   /* ---------- 車体 ---------- */
   .carbody{
     position:relative;width:min(100%,1120px);
-    padding:clamp(20px,3.4vw,42px) clamp(14px,3.6vw,46px) clamp(40px,6vw,74px);
+    padding:clamp(18px,2.6vw,34px) clamp(14px,3.6vw,46px) clamp(56px,11vw,132px);
     border-radius:clamp(6px,1.1vw,14px);
     overflow:hidden;isolation:isolate;container-type:inline-size;
     background:
@@ -138,7 +138,7 @@
   .hgum{
     position:relative;
     padding:clamp(4px,.62vw,10px);
-    border-radius:clamp(4px,.9vw,11px);
+    border-radius:4%/17%;
     background:linear-gradient(180deg,#191919 0%,#0a0a0a 45%,#101010 72%,#1e1e1e 100%);
     box-shadow:
       0 10px 22px rgba(0,0,0,.35),
@@ -155,7 +155,7 @@
 
   .win{
     position:relative;width:100%;aspect-ratio:var(--ar,3.55);overflow:hidden;
-    border-radius:clamp(1px,.35vw,4px);
+    border-radius:3.6%/16%;
     background:#0a0a08;
     box-shadow:inset 0 0 22px rgba(0,0,0,.9), inset 0 1px 0 rgba(0,0,0,.9);
     cursor:pointer;
@@ -193,6 +193,7 @@
   .mrow{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap}
   .mrow span.ch{display:inline-block;text-align:center;line-height:1;font-family:var(--font-sign);font-weight:400;
     transform:scaleX(.97);transform-origin:50% 50%}
+  .tdiv{position:absolute;background:rgba(22,22,18,.86);border-radius:1px;box-shadow:0 0 0 .3px rgba(255,255,255,.25)}
   .frame .cell-only{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 
   .stage-hint{margin-top:12px;font-size:11px;color:#7f7b70;text-align:center;line-height:1.55;padding:0 12px;max-width:840px}
@@ -572,18 +573,18 @@ function esc(s){
 }
 
 /* 幕の字は等間隔（フィルムのコマ送り）で組む */
-function pitchRatio(n){
+function pitchRatio(n, forType){
   if(n <= 1) return 1.0;
-  if(n === 2) return 1.18;
-  if(n === 3) return 1.12;
-  return 1.06;
+  if(forType) return 1.14;
+  if(n === 2) return 1.10;
+  if(n === 3) return 1.04;
+  return 1.00;
 }
-function rowWidth(text, size){
-  return text.length * size * pitchRatio(text.length);
+function rowWidth(text, size, forType){
+  return text.length * size * pitchRatio(text.length, forType);
 }
-function rowHTML(text, size, color, stroke, left, top, h){
-  var pitch = size * pitchRatio(text.length);
-  var weight = 400;
+function rowHTML(text, size, color, stroke, left, top, h, forType){
+  var pitch = size * pitchRatio(text.length, forType);
   var html = '';
   for(var i=0;i<text.length;i++){
     html += '<span class="ch" style="width:'+pitch.toFixed(2)+'px;font-size:'+size.toFixed(2)+'px;color:'+color+
@@ -604,44 +605,44 @@ function frameHTML(f, W, H, flip){
 
     if(showType){
       var tn = f.type.length;
-      var ts = H * (tn <= 2 ? 0.44 : (tn === 3 ? 0.38 : 0.33));
-      items.push({text:f.type, size:ts, color:(tdef?tdef.c:'#191a16'), kind:'type'});
+      items.push({text:f.type, kind:'type', size:H*(tn<=2?0.44:(tn===3?0.34:0.29)), color:(tdef?tdef.c:'#191a16')});
     }
-    if(f.train){
-      var trs = H * 0.60;
-      items.push({text:f.train, size:trs, color:'#171814', kind:'train'});
-    }
-    if(f.dest){
-      var ds = H * (f.train ? 0.40 : 0.585);
-      items.push({text:f.dest, size:ds, color:'#171814', kind:'dest'});
-    }
+    if(f.train) items.push({text:f.train, kind:'train', size:H*0.50, color:'#171814'});
+    if(f.dest) items.push({text:f.dest, kind:'dest', size:H*(f.train?0.44:0.66), color:'#171814'});
 
-    var gap = W * (items.length >= 3 ? 0.030 : 0.045);
-    var total = 0;
-    for(var i=0;i<items.length;i++) total += rowWidth(items[i].text, items[i].size);
-    total += gap * Math.max(0, items.length-1);
+    var divW = (showType && (f.train || f.dest)) ? Math.max(2, W*0.0032) : 0;
+    var gType = W*0.028, gDest = W*0.028, gTrain = W*0.030;
 
-    var maxW = W * 0.94;
-    if(total > maxW && total > 0){
-      var k = maxW / total;
-      for(var j=0;j<items.length;j++) items[j].size *= k;
-      gap *= k;
-      total = maxW;
+    function totalW(k){
+      var w = 0;
+      for(var i=0;i<items.length;i++) w += rowWidth(items[i].text, items[i].size*k, items[i].kind==='type');
+      if(showType && (f.train || f.dest)) w += (gType + divW + gDest) * k;
+      if(f.train && f.dest) w += gTrain * k;
+      return w;
     }
-    var x = (W - total) / 2;
-    var top = H * 0.05;
-    var hAll = H * 0.90;
+    var k = 1, maxW = W*0.93, tw = totalW(1);
+    if(tw > maxW) k = maxW / tw;
 
-    /* 行先は少し下げる（国鉄幕の見え方に寄せる） */
+    var x = (W - totalW(k)) / 2;
     for(var m=0;m<items.length;m++){
       var it = items[m];
-      var stroke = it.size * (it.kind === 'type' ? 0.022 : 0.020);
-      var iw = rowWidth(it.text, it.size);
-      var yTop = top;
-      if(it.kind === 'type') yTop = top + H * 0.055;
-      if(it.kind === 'dest') yTop = top + H * 0.045;
-      parts += rowHTML(it.text, it.size, it.color, stroke, x, yTop, hAll);
-      x += iw + gap;
+      var size = it.size * k;
+      var stroke = size * (it.kind==='type' ? 0.026 : 0.020);
+      var iw = rowWidth(it.text, size, it.kind==='type');
+      var yTop = 0;
+      if(it.kind === 'type') yTop = H*0.018;
+      if(it.kind === 'dest') yTop = -H*0.010;
+      parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type');
+      x += iw;
+
+      if(it.kind === 'type' && (f.train || f.dest)){
+        x += gType * k;
+        parts += '<div class="tdiv" style="left:'+x.toFixed(2)+'px;top:'+(H*0.13).toFixed(2)+'px;width:'+
+                 divW.toFixed(2)+'px;height:'+(H*0.74).toFixed(2)+'px"></div>';
+        x += divW + gDest * k;
+      } else if(it.kind === 'train' && f.dest){
+        x += gTrain * k;
+      }
     }
   }
   return '<div class="'+cls+'" style="height:'+H.toFixed(2)+'px">'+
