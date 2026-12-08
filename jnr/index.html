@@ -601,47 +601,64 @@ function frameHTML(f, W, H, flip){
   if(!f.blank){
     var tdef = f.type ? TYPES[f.type] : null;
     var showType = !!f.type && !state.noType;
-    var items = [];
+    var typeItem = showType ? {text:f.type, kind:'type', color:(tdef?tdef.c:'#191a16'),
+                               size:H*(f.type.length<=2?0.44:(f.type.length===3?0.34:0.29))} : null;
+    var trainItem = f.train ? {text:f.train, kind:'train', color:'#171814', size:H*0.50} : null;
+    var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.44:0.66)} : null;
+    var rest = [];
+    if(trainItem) rest.push(trainItem);
+    if(destItem) rest.push(destItem);
 
-    if(showType){
-      var tn = f.type.length;
-      items.push({text:f.type, kind:'type', size:H*(tn<=2?0.44:(tn===3?0.34:0.29)), color:(tdef?tdef.c:'#191a16')});
-    }
-    if(f.train) items.push({text:f.train, kind:'train', size:H*0.50, color:'#171814'});
-    if(f.dest) items.push({text:f.dest, kind:'dest', size:H*(f.train?0.44:0.66), color:'#171814'});
-
-    var divW = (showType && (f.train || f.dest)) ? Math.max(2, W*0.0032) : 0;
     var gType = W*0.028, gDest = W*0.028, gTrain = W*0.030;
+    var divW = (typeItem && rest.length) ? Math.max(2, W*0.0032) : 0;
+    var sidePad = W*0.055;
 
-    function totalW(k){
+    function restWidth(k){
       var w = 0;
-      for(var i=0;i<items.length;i++) w += rowWidth(items[i].text, items[i].size*k, items[i].kind==='type');
-      if(showType && (f.train || f.dest)) w += (gType + divW + gDest) * k;
-      if(f.train && f.dest) w += gTrain * k;
+      for(var i=0;i<rest.length;i++) w += rowWidth(rest[i].text, rest[i].size*k, false);
+      if(rest.length === 2) w += gTrain*k;
       return w;
     }
-    var k = 1, maxW = W*0.93, tw = totalW(1);
-    if(tw > maxW) k = maxW / tw;
-
-    var x = (W - totalW(k)) / 2;
-    for(var m=0;m<items.length;m++){
-      var it = items[m];
+    function drawItem(it, x, k){
       var size = it.size * k;
       var stroke = size * (it.kind==='type' ? 0.026 : 0.020);
-      var iw = rowWidth(it.text, size, it.kind==='type');
-      var yTop = 0;
-      if(it.kind === 'type') yTop = H*0.018;
-      if(it.kind === 'dest') yTop = -H*0.010;
+      var yTop = (it.kind === 'type') ? H*0.018 : (it.kind === 'dest' ? -H*0.010 : 0);
       parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type');
-      x += iw;
+      return rowWidth(it.text, size, it.kind==='type');
+    }
 
-      if(it.kind === 'type' && (f.train || f.dest)){
-        x += gType * k;
-        parts += '<div class="tdiv" style="left:'+x.toFixed(2)+'px;top:'+(H*0.13).toFixed(2)+'px;width:'+
-                 divW.toFixed(2)+'px;height:'+(H*0.74).toFixed(2)+'px"></div>';
-        x += divW + gDest * k;
-      } else if(it.kind === 'train' && f.dest){
-        x += gTrain * k;
+    if(typeItem && rest.length){
+      /* 種別は左端、行先は残りの領域の中央（実物の103系幕と同じ組み） */
+      var typeW = rowWidth(typeItem.text, typeItem.size, true);
+      var avail = W - sidePad*2 - typeW - gType - divW - gDest;
+      var k = 1, need = restWidth(1);
+      if(need > avail && need > 0) k = avail/need;
+      var x = sidePad;
+      x += drawItem(typeItem, x, 1) + gType;
+      parts += '<div class="tdiv" style="left:'+x.toFixed(2)+'px;top:'+(H*0.13).toFixed(2)+'px;width:'+
+               divW.toFixed(2)+'px;height:'+(H*0.74).toFixed(2)+'px"></div>';
+      x += divW + gDest;
+      x += Math.max(0, (W - sidePad - x - restWidth(k))/2);
+      for(var i=0;i<rest.length;i++){
+        x += drawItem(rest[i], x, k);
+        if(i === 0 && rest.length === 2) x += gTrain*k;
+      }
+    }else{
+      /* 種別だけ、または種別なし：全体を中央寄せ */
+      var all = typeItem ? [typeItem].concat(rest) : rest;
+      var two = (all.length === 2 && all[1].kind === 'dest');
+      var need2 = 0;
+      for(var a=0;a<all.length;a++) need2 += rowWidth(all[a].text, all[a].size, all[a].kind==='type');
+      if(two) need2 += gTrain;
+      var k2 = 1, maxW = W*0.90;
+      if(need2 > maxW && need2 > 0) k2 = maxW/need2;
+      var tot = 0;
+      for(var b=0;b<all.length;b++) tot += rowWidth(all[b].text, all[b].size*k2, all[b].kind==='type');
+      if(two) tot += gTrain*k2;
+      var x2 = (W - tot)/2;
+      for(var c=0;c<all.length;c++){
+        x2 += drawItem(all[c], x2, k2);
+        if(c === 0 && two) x2 += gTrain*k2;
       }
     }
   }
