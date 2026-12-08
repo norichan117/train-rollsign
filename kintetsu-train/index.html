@@ -221,8 +221,6 @@
     border-bottom:1px solid rgba(90,90,60,.16);
   }
   .frame .inner{position:absolute;inset:0;z-index:1}
-  .frame.flip .inner{transform:rotate(180deg)}
-  .frame.flip{filter:brightness(.94) saturate(.92)}
   /* けいはんな線：種別なしの黒抜き（黒地に白文字）／回送・試運転・団体などは赤抜き */
   .frame.kblack{
     background:
@@ -291,7 +289,13 @@
   .dpre{font-family:var(--font-sign);font-weight:800;color:#191b15;line-height:1;white-space:nowrap}
   .dmain{font-family:var(--font-sign);font-weight:900;color:#15170f;line-height:1;white-space:nowrap}
   .den{font-family:var(--font-sign);font-weight:500;color:#23261c;line-height:1;white-space:nowrap}
-  .dcut{position:static;flex:none;font-family:var(--font-sign);font-weight:800;color:#15170f;line-height:1.16;text-align:center;white-space:nowrap;letter-spacing:.01em}
+  .dcut{position:static;flex:none;display:flex;align-items:baseline;justify-content:center;font-family:var(--font-sign);font-weight:800;color:#15170f;line-height:1.16;text-align:center;white-space:nowrap;letter-spacing:.01em}
+  /* 切り離し注記の駅名：4文字分の枠に両端を揃えて置く（2〜3文字は字間を均等に広げ、5文字以上は長体で圧縮） */
+  .dcut .cutst{display:inline-flex;flex:none;justify-content:space-between;align-items:baseline;font-weight:900;line-height:1;letter-spacing:0}
+  .dcut .cutst.center{justify-content:center}
+  .dcut .cutst .cutch{flex:none}
+  .dcut .cutst .cutbox{display:inline-block;text-align:left}
+  .dcut .cutst .cutsq{display:inline-block;transform-origin:0 50%;white-space:nowrap}
 
   .stage-hint{margin-top:12px;font-size:11px;color:#7d7a72;text-align:center;line-height:1.55;padding:0 12px;max-width:820px}
 
@@ -435,7 +439,7 @@
       <div class="sideband"></div>
       <div class="frontband"></div>
     </div>
-    <div class="stage-hint">幕をタップすると次のコマへ。回転中は上下逆さまの裏面が通過し、止まると正しい向きでピタッと止まります。</div>
+    <div class="stage-hint">幕をタップすると次のコマへ。回転中もコマは正しい向きのまま流れ、止まるとピタッと止まります。</div>
   </section>
 
   <section class="controls">
@@ -538,7 +542,7 @@ var TYPES = [
   {jp:'特急',     en:'LTD. EXP.',      c:'#e60012'},
   {jp:'快速急行', en:'RAPID EXP.',     c:'#c8102e', rapid:true, invbox:'tail'},
   {jp:'区間快速', en:'SUB. RAPID',     c:'#d8232a', invbox:'head'},
-  {jp:'快急',     en:'RAPID EXP.',     c:'#16222e', hanshin:true},
+  {jp:'快急',     en:'RAPID EXP.',     c:'#00a3e0', hanshin:true},
   {jp:'急行',     en:'EXP.',           c:'#f07d00'},
   {jp:'区間急行', en:'SUB. EXP.',      c:'#f07d00', invbox:'head'},
   {jp:'準急',     en:'SEMI-EXP.',      c:'#009944'},
@@ -879,22 +883,16 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
 }
 
 function hanshinBlockHTML(t,x,y,w,h){
-  /* 実物どおり、濃紺の四角枠に縦長の白文字「快急」＋下に「RAPID EXP.」 */
-  var bg = '#16222e';
-  var padX = w*0.05;
-  var inkH = h*0.66, inkTop = h*0.075;
-  var jpSize = inkH/0.86;
-  var jpTop = inkTop - jpSize*0.14;
-  var jpFit = (w - padX*2)/(2*jpSize);
-  var jpSX = Math.min(0.86, jpFit);
+  var bg = t.hanshin ? t.c : '#00a3e0';
+  var jpSize = Math.min(h*0.40, w*0.78/(2*0.86));
   var en = t.en || 'RAPID EXP.';
-  var enSize = Math.min(h*0.17, (w*0.92)/(en.length*0.60));
+  var enSize = Math.min(h*0.10, (w*0.88)/(en.length*0.60));
   var enNat = en.length*enSize*0.60;
   var enLs = 0;
-  if(enNat < w*0.90 && en.length>1) enLs = Math.min(enSize*0.30, (w*0.90-enNat)/(en.length-1));
-  return '<div class="tblock norm" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';border-radius:2px">'+
-    '<div class="tjp" style="font-size:'+jpSize.toFixed(2)+'px;transform:scaleX('+jpSX.toFixed(3)+');margin-top:'+jpTop.toFixed(2)+'px;letter-spacing:'+(jpSize*-0.01).toFixed(2)+'px">快急</div>'+
-    '<div class="ten" style="bottom:'+(h*0.015).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
+  if(enNat < w*0.84 && en.length>1) enLs = Math.min(enSize*0.30, (w*0.84-enNat)/(en.length-1));
+  return '<div class="tblock hanshin" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';border-radius:'+(h*0.5).toFixed(1)+'px">'+
+    '<div class="tjp" style="font-size:'+jpSize.toFixed(2)+'px;transform:scaleX(.88)">快急</div>'+
+    '<div class="ten" style="font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;margin-top:'+(h*0.02).toFixed(2)+'px">'+esc(en)+'</div>'+
   '</div>';
 }
 
@@ -964,11 +962,35 @@ function destHTML(f,x,y,w,h,H,cut){
 
   var cutHTML = '';
   if(cut){
-    /* 実物どおり、行き先（黒字）と英語の下・行き先エリアの中心に「この車両 ○○まで」 */
-    var cutTxt = 'この車両 ' + f.cut + 'まで';
-    var nat2 = measureText(cutTxt, 1, 800, 0) || 1;
-    var cutSize = Math.min(H*0.105, (dw*0.96)/nat2);
-    cutHTML = '<div class="dcut" style="font-size:'+cutSize.toFixed(2)+'px;margin-top:'+(H*0.018).toFixed(2)+'px">'+esc(cutTxt)+'</div>';
+    /* 実物どおり、行き先（黒字）と英語の下・行き先エリアの中心に「この車両 ○○まで」。
+       駅名は「この車両」「まで」より少し大きく、4文字分の幅に揃えて置く */
+    var cutName = String(f.cut || '');
+    var smallR = 0.85;   /* 「この車両」「まで」は駅名の0.85倍 */
+    var gapR = 0.30;     /* 駅名の左右のあき */
+    var boxR = 4.4;      /* 駅名枠＝駅名の4.4文字分 */
+    var unitW = measureText('この車両', smallR, 800, 0.01) + gapR + boxR + gapR + measureText('まで', smallR, 800, 0.01);
+    var cutSize = Math.min(H*0.125, (dw*0.96)/unitW);
+    var smallSize = cutSize*smallR;
+    var boxW = cutSize*boxR;
+    var gapPx = cutSize*gapR;
+    var chars = Array.from(cutName);
+    var stInner, stCls = 'cutst';
+    if(chars.length > 4){
+      /* 5文字以上は4文字分の枠に収まるよう長体（scaleX）で圧縮 */
+      var natW = measureText(cutName, cutSize, 900, 0) || 1;
+      var kx2 = Math.min(1, (boxW*0.985)/natW);
+      stInner = '<span class="cutbox" style="width:'+boxW.toFixed(2)+'px"><span class="cutsq" style="transform:scaleX('+kx2.toFixed(3)+')">'+esc(cutName)+'</span></span>';
+    }else if(chars.length === 1){
+      stCls += ' center';
+      stInner = '<span class="cutch">'+esc(cutName)+'</span>';
+    }else{
+      /* 2〜4文字は枠いっぱいに両端揃え（実物の方向幕と同じ均等配置） */
+      stInner = chars.map(function(ch){ return '<span class="cutch">'+esc(ch)+'</span>'; }).join('');
+    }
+    cutHTML = '<div class="dcut" style="font-size:'+smallSize.toFixed(2)+'px;margin-top:'+(H*0.018).toFixed(2)+'px">'+
+      '<span style="margin-right:'+gapPx.toFixed(2)+'px">この車両</span>'+
+      '<span class="'+stCls+'" style="width:'+boxW.toFixed(2)+'px;font-size:'+cutSize.toFixed(2)+'px">'+stInner+'</span>'+
+      '<span style="margin-left:'+gapPx.toFixed(2)+'px">まで</span></div>';
   }
 
   var preHTML = pre ? '<span class="dpre" style="font-size:'+preSize.toFixed(2)+'px;margin-right:'+preGap.toFixed(2)+'px">'+esc(pre)+'</span>' : '';
@@ -982,8 +1004,8 @@ function destHTML(f,x,y,w,h,H,cut){
   '</div>';
 }
 
-function frameHTML(f, W, H, flip){
-  var cls = 'frame' + (flip ? ' flip' : '');
+function frameHTML(f, W, H){
+  var cls = 'frame';
   var t = f.type || NONE_TYPE;
   var special = !!(t && t.plain);
   var keihanna = !!f.k;
@@ -1050,12 +1072,11 @@ function buildStrip(keepCur){
   var aug = [], real = [];
   var htmls = [];
   for(var i=0;i<n;i++){
-    real[i] = i*2;
-    htmls.push(frameHTML(state.frames[i], W, H, false));
-    htmls.push(frameHTML(state.frames[(i+1)%n], W, H, true));
+    real[i] = i;
+    htmls.push(frameHTML(state.frames[i], W, H));
   }
   for(var k=0;k<3;k++){ for(var j=0;j<htmls.length;j++) aug.push(htmls[j]); }
-  rolls.augLen = n*2;
+  rolls.augLen = n;
   rolls.realPos = real;
 
   stripEl.style.setProperty('--fh', H+'px');
@@ -1064,7 +1085,7 @@ function buildStrip(keepCur){
 
   var idx = keepCur ? state.cur : 0;
   idx = Math.max(0, Math.min(n-1, idx));
-  rolls.pos = n*2 + real[idx];
+  rolls.pos = n + real[idx];
   rolls.off = 0;
   apply();
   return true;

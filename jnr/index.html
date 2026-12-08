@@ -197,8 +197,6 @@
     border-bottom:1px solid rgba(120,112,80,.14);
   }
   .frame .inner{position:absolute;inset:0;z-index:1}
-  .frame.flip .inner{transform:rotate(180deg)}
-  .frame.flip{filter:brightness(.955) saturate(.9)}
   .filmtex{position:absolute;inset:0;z-index:0;pointer-events:none;
     background:
       repeating-linear-gradient(90deg, rgba(120,110,70,.026) 0 1px, transparent 1px 4px),
@@ -352,7 +350,7 @@
       <div class="skirt"></div>
       <div class="lights"><i></i><i></i></div>
     </div>
-    <div class="stage-hint">幕をタップすると次のコマへ。回転中は裏返しの文字が流れ、止まると正しい向きでピタッと止まります。</div>
+    <div class="stage-hint">幕をタップすると次のコマへ。回転中もコマは正しい向きのまま流れ、止まるとピタッと止まります。</div>
   </section>
 
   <section class="controls">
@@ -614,8 +612,8 @@ function rowHTML(text, size, color, stroke, left, top, h, forType, solo){
 }
 
 /* ---------------- 1コマの組み ---------------- */
-function frameHTML(f, W, H, flip){
-  var cls = 'frame' + (flip ? ' flip' : '');
+function frameHTML(f, W, H){
+  var cls = 'frame';
   var parts = '';
   if(!f.blank){
     var tdef = f.type ? TYPES[f.type] : null;
@@ -718,14 +716,13 @@ function buildStrip(keepCur){
   var n = frames.length;
   var htmls = [], real = [];
   for(var i=0;i<n;i++){
-    real[i] = i*2;
-    htmls.push(frameHTML(frames[i], W, H, false));
-    htmls.push(frameHTML(frames[(i+1)%n], W, H, true));
+    real[i] = i;
+    htmls.push(frameHTML(frames[i], W, H));
   }
   var aug = [];
   for(var k=0;k<3;k++){ for(var j=0;j<htmls.length;j++) aug.push(htmls[j]); }
 
-  rolls.augLen = n*2;
+  rolls.augLen = n;
   rolls.realPos = real;
 
   stripEl.style.setProperty('--fh', H+'px');
@@ -734,7 +731,7 @@ function buildStrip(keepCur){
 
   var idx = keepCur ? state.cur : 0;
   idx = Math.max(0, Math.min(n-1, idx));
-  rolls.pos = n*2 + real[idx];
+  rolls.pos = n + real[idx];
   rolls.off = 0;
   apply();
   return true;
