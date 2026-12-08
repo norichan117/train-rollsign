@@ -696,7 +696,7 @@ function sameFrame(a,b){
   if(a.blank || b.blank) return !!a.blank === !!b.blank;
   var at=a.type||{}, bt=b.type||{};
   var ad=a.dest||{}, bd=b.dest||{};
-  return at.jp===bt.jp && at.en===bt.en && at.c===bt.c && ad.label===bd.label && ad.en===bd.en && (a.cut||'')===(b.cut||'') && (!!a.k)===(!!b.k);
+  return at.jp===bt.jp && at.en===bt.en && at.c===bt.c && ad.label===bd.label && ad.en===bd.en && (a.cut||'')===(b.cut||'') && (!!a.k)===(!!b.k) && (!!a.wanman)===(!!b.wanman);
 }
 function esc(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
