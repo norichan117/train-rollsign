@@ -639,7 +639,7 @@ function frameHTML(f, W, H, flip){
     }
     function drawItem(it, x, k){
       var size = it.size * k;
-      var stroke = size * (it.kind==='type' ? 0.012 : 0.008);
+      var stroke = size * (it.kind==='type' ? 0.018 : 0.014);
       var yTop = (it.kind === 'type') ? H*0.018 : (it.kind === 'dest' ? -H*0.010 : 0);
       parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type');
       return rowWidth(it.text, size, it.kind==='type');
