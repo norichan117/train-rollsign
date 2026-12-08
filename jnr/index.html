@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="font/extra.css">
 <style id="webfont">
 @font-face{
-  font-family:'Shimbashi';
+  font-family:'JNRMaku';
   font-style:normal;
   font-weight:400;
   font-display:swap;
@@ -23,7 +23,7 @@
     --line:#2c2f28;
     --accent:#d8a13f;
     --font:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,system-ui,sans-serif;
-    --font-sign:"Shimbashi","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    --font-sign:"JNRMaku","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
     --maku:#f7f2e0;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -208,7 +208,7 @@
     background:linear-gradient(180deg, rgba(0,0,0,.045), transparent 9%, transparent 91%, rgba(0,0,0,.05))}
   .mrow{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap}
   .mrow span.ch{display:inline-block;text-align:center;line-height:1;font-family:var(--font-sign);font-weight:400;
-    transform:scaleX(.97);transform-origin:50% 50%}
+    transform:scaleX(.92);transform-origin:50% 50%}
   .tdiv{position:absolute;background:rgba(22,22,18,.86);border-radius:1px;box-shadow:0 0 0 .3px rgba(255,255,255,.25)}
   .frame .cell-only{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 
@@ -326,7 +326,7 @@
         <button type="button" data-mode="side" class="on">側面幕</button>
         <button type="button" data-mode="front">前面幕</button>
       </div>
-      <div class="modehint" id="modeHint">側面幕：Hゴムで支持された横長の幕窓。白地に黒文字、種別だけ色文字。</div>
+      <div class="modehint" id="modeHint">側面幕：Hゴムで支持された横長の幕窓。白地に黒文字、普通は行先だけ。</div>
     </div>
 
     <div class="carbody side liv-uguisu" id="carbody">
@@ -364,7 +364,7 @@
       <div class="switchrow">
         <label class="switch"><input type="checkbox" id="noTypeChk"> 種別を出さない（行先だけの幕）</label>
       </div>
-      <p class="hintline">国鉄の幕は白地（クリームがかった幕白）に黒文字が基本。種別だけが色文字で、特急・急行＝赤、準急＝緑、快速・新快速・特別快速＝青、普通＝黒。反転幕（黒地に白文字）は入れていません。</p>
+      <p class="hintline">国鉄の幕は白地（クリームがかった幕白）に黒文字が基本。普通列車は種別を出さず、行先だけを中央に大きく表示します。種別を併記するのは優等・速達種別（特急・急行・臨時＝赤、準急・団体＝緑、快速・新快速・特別快速＝青）で、回送・試運転・団体・臨時は種別だけを中央に。反転幕（黒地に白文字）は入れていません。</p>
     </div>
 
     <div class="card">
@@ -411,14 +411,14 @@
           <div class="minilabel">入力を変えて幕を回します</div>
         </div>
       </div>
-      <p class="hintline">漢字は JIS 第1水準まで収録の国鉄風書体で表示します。収録外の文字は端末のゴシック体で補います。</p>
+      <p class="hintline">漢字は JIS 第1水準まで収録の国鉄幕風書体で表示します。収録外の文字は端末のゴシック体で補います。</p>
     </div>
   </section>
 
   <details class="about">
     <summary>この幕について（書体・色・時代）</summary>
-    <p><b>書体</b>：国鉄の駅名標・案内サインで使われた「すみ丸角ゴシック体」をオマージュしたフリーフォント<b>しんばしごちっく</b>（Typingart &amp; Co.／SIL Open Font License 1.1）を、幕の文字だけにサブセットして同梱しています。関西地区の国鉄幕に多かった太めの丸ゴシックの表情に寄せ、字送りは幕フィルムらしく等間隔に組んでいます。</p>
-    <p><b>色</b>：幕地はクリームがかった幕白。文字は黒、種別だけ色文字（特急・急行＝赤、準急＝緑、快速・新快速・特別快速＝青、普通・回送・試運転＝黒、臨時＝赤、団体＝緑）。黒地・紺地の反転幕は入れていません。</p>
+    <p><b>書体</b>：国鉄の車両方向幕の文字（鉄道掲示基準規程のすみ丸角ゴシック体を版下にした、角を丸めない硬い太ゴシック）に寄せるため、<b>Noto Sans JP Black</b>（SIL Open Font License 1.1）を幕の文字だけにサブセット化して同梱しています。直線的で重厚な字面を選び、字送りは幕フィルムらしく等間隔、全体に横0.92倍のやや縦長で、行先だけの幕は字間を広めに取っています。駅名標向けの丸ゴシック体（しんばしごちっく等）は字形が違うため使っていません。</p>
+    <p><b>色</b>：幕地はクリームがかった幕白。文字は黒で、優等・速達種別だけ色文字（特急・急行・臨時＝赤、準急・団体＝緑、快速・新快速・特別快速＝青、回送・試運転＝黒）。普通列車は種別を出さず行先のみ、回送・試運転・団体・臨時は種別のみを中央に表示します。黒地・紺地の反転幕は入れていません。</p>
     <p><b>時代</b>：103系・113系・115系・201系・485系・583系・キハ58 が現役だった 1970〜80年代の国鉄を想定しています。大阪環状線の「大阪」「桜島」、関西本線の「湊町」（現在のJR難波）、阪和線の「鳳」「日根野」など、当時の行先名のままにしてあります。国鉄の幕はローマ字を併記しないのが基本なので、英語表記は入れていません。</p>
   </details>
 </main>
@@ -431,7 +431,7 @@ window.__errors = window.__errors || [];
 window.addEventListener('error', function(e){ window.__errors.push(String(e.message)); });
 window.addEventListener('unhandledrejection', function(e){ window.__errors.push('rejection: '+String(e.reason)); });
 
-var FONT_SIGN = '"Shimbashi","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
+var FONT_SIGN = '"JNRMaku","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif';
 
 /* ---------------- 種別 ---------------- */
 /* 国鉄幕の種別色：特急・急行・臨時＝赤／準急・団体＝緑／快速・新快速・特別快速＝青／普通・回送・試運転＝黒 */
@@ -487,7 +487,7 @@ var LINES = [
 
   {key:'chuo', grp:'首都圏', name:'中央線', car:'103系 オレンジ', liv:'orange',
    frames:[['普通','東京'],['普通','新宿'],['普通','立川'],['普通','高尾'],['普通','大月'],
-           ['快速','東京'],['快速','高尾'],['快速','大月'],['特別快速','高尾'],['臨時','高尾'],['回送','']]},
+           ['快速','東京'],['快速','高尾'],['快速','大月'],['特別快速','高尾'],['臨時',''],['回送','']]},
 
   {key:'keihin', grp:'首都圏', name:'京浜東北線', car:'103系 スカイブルー', liv:'skyblue',
    frames:[['普通','大宮'],['普通','蒲田'],['普通','横浜'],['普通','桜木町'],['普通','大船'],['回送','']]},
@@ -497,7 +497,7 @@ var LINES = [
            ['特急','青森','ひたち'],['特急','青森','白鳥'],['特急','新宮','くろしお'],['特急','出雲市','やくも'],
            ['特急','金沢','しらさぎ'],['寝台特急','青森','はくつる'],['寝台特急','青森','ゆうづる'],
            ['寝台急行','新潟','きたぐに'],['急行','紀伊勝浦','那智'],['急行','福知山','丹波'],['急行','奈良','大和'],
-           ['急行','長野','ちくま'],['団体','金沢'],['回送','']]}
+           ['急行','長野','ちくま'],['団体',''],['回送','']]}
 ];
 
 /* 白幕（無地）はどの路線にも最後のコマとして入る */
@@ -590,19 +590,20 @@ function esc(s){
   });
 }
 
-/* 幕の字は等間隔（フィルムのコマ送り）で組む */
-function pitchRatio(n, forType){
+/* 幕の字は等間隔（フィルムのコマ送り）で組む。行先だけの幕は字間を広めに取る */
+function pitchRatio(n, forType, solo){
   if(n <= 1) return 1.0;
+  if(solo) return n === 2 ? 1.18 : (n === 3 ? 1.08 : 1.02);
   if(forType) return 1.10;
   if(n === 2) return 1.10;
   if(n === 3) return 1.04;
   return 1.00;
 }
-function rowWidth(text, size, forType){
-  return text.length * size * pitchRatio(text.length, forType);
+function rowWidth(text, size, forType, solo){
+  return text.length * size * pitchRatio(text.length, forType, solo);
 }
-function rowHTML(text, size, color, stroke, left, top, h, forType){
-  var pitch = size * pitchRatio(text.length, forType);
+function rowHTML(text, size, color, stroke, left, top, h, forType, solo){
+  var pitch = size * pitchRatio(text.length, forType, solo);
   var html = '';
   for(var i=0;i<text.length;i++){
     html += '<span class="ch" style="width:'+pitch.toFixed(2)+'px;font-size:'+size.toFixed(2)+'px;color:'+color+
@@ -618,14 +619,17 @@ function frameHTML(f, W, H, flip){
   var parts = '';
   if(!f.blank){
     var tdef = f.type ? TYPES[f.type] : null;
-    var showType = !!f.type && !state.noType;
+    /* 国鉄の幕は普通列車に種別を入れない（行先だけ）。回送・試運転・団体・臨時は種別単体 */
+    var showType = !!f.type && !state.noType && f.type !== '普通';
     var typeItem = showType ? {text:f.type, kind:'type', color:(tdef?tdef.c:'#191a16'),
                                size:H*(f.type.length<=2?(f.train?0.38:0.44):(f.type.length===3?0.32:0.27))} : null;
     var trainItem = f.train ? {text:f.train, kind:'train', color:'#171814', size:H*(f.dest?0.52:0.60)} : null;
-    var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.38:0.66)} : null;
+    var destItem  = f.dest  ? {text:f.dest,  kind:'dest',  color:'#171814', size:H*(f.train?0.38:(showType?0.66:0.80))} : null;
     var rest = [];
     if(trainItem) rest.push(trainItem);
     if(destItem) rest.push(destItem);
+    var soloDest = !typeItem && !!destItem && !trainItem;
+    if(soloDest) destItem.solo = true;
 
     var gType = W*0.028, gDest = W*0.028, gTrain = W*0.050;
     var divW = (typeItem && rest.length) ? Math.max(2, W*0.0032) : 0;
@@ -633,16 +637,16 @@ function frameHTML(f, W, H, flip){
 
     function restWidth(k){
       var w = 0;
-      for(var i=0;i<rest.length;i++) w += rowWidth(rest[i].text, rest[i].size*k, false);
+      for(var i=0;i<rest.length;i++) w += rowWidth(rest[i].text, rest[i].size*k, false, rest[i].solo);
       if(rest.length === 2) w += gTrain*k;
       return w;
     }
     function drawItem(it, x, k){
       var size = it.size * k;
-      var stroke = size * (it.kind==='type' ? 0.018 : 0.014);
+      var stroke = size * (it.kind==='type' ? 0.008 : 0.003);
       var yTop = (it.kind === 'type') ? H*0.018 : (it.kind === 'dest' ? -H*0.010 : 0);
-      parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type');
-      return rowWidth(it.text, size, it.kind==='type');
+      parts += rowHTML(it.text, size, it.color, stroke, x, yTop, H, it.kind==='type', it.solo);
+      return rowWidth(it.text, size, it.kind==='type', it.solo);
     }
 
     if(typeItem && rest.length){
@@ -665,12 +669,12 @@ function frameHTML(f, W, H, flip){
       var all = typeItem ? [typeItem].concat(rest) : rest;
       var two = (all.length === 2 && all[1].kind === 'dest');
       var need2 = 0;
-      for(var a=0;a<all.length;a++) need2 += rowWidth(all[a].text, all[a].size, all[a].kind==='type');
+      for(var a=0;a<all.length;a++) need2 += rowWidth(all[a].text, all[a].size, all[a].kind==='type', all[a].solo);
       if(two) need2 += gTrain;
       var k2 = 1, maxW = W*0.90;
       if(need2 > maxW && need2 > 0) k2 = maxW/need2;
       var tot = 0;
-      for(var b=0;b<all.length;b++) tot += rowWidth(all[b].text, all[b].size*k2, all[b].kind==='type');
+      for(var b=0;b<all.length;b++) tot += rowWidth(all[b].text, all[b].size*k2, all[b].kind==='type', all[b].solo);
       if(two) tot += gTrain*k2;
       var x2 = (W - tot)/2;
       for(var c=0;c<all.length;c++){
@@ -899,8 +903,26 @@ function buildTypeChips(){
   wrap.innerHTML = '';
   var present = {};
   state.frames.forEach(function(f){ if(f.type) present[f.type] = true; });
+
+  /* 国鉄の幕は普通列車に種別を入れない。行先だけの幕を先頭の選択肢に置く */
+  if(present['普通']){
+    var d0 = document.createElement('button');
+    d0.type = 'button';
+    d0.className = 'chip destonlychip';
+    d0.setAttribute('data-type', '普通');
+    d0.innerHTML = '<span class="sw" style="background:#f4efdc;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)"></span>行先のみ（普通）';
+    d0.addEventListener('click', function(){
+      stopShow();
+      var cur = state.frames[state.cur];
+      var f = (cur && cur.dest ? findFirstBy(function(x){ return x.type === '普通' && x.dest === cur.dest; }) : null) ||
+              findFirstBy(function(x){ return x.type === '普通'; });
+      if(f) useFrame(f);
+    });
+    wrap.appendChild(d0);
+  }
+
   TYPE_ORDER.forEach(function(name){
-    if(!present[name]) return;
+    if(!present[name] || name === '普通') return;
     var t = TYPES[name];
     var b = document.createElement('button');
     b.type = 'button';
@@ -999,7 +1021,7 @@ function setMode(mode){
   for(var i=0;i<segs.length;i++) segs[i].classList.toggle('on', segs[i].getAttribute('data-mode') === mode);
   document.getElementById('modeHint').textContent = mode === 'front'
     ? '前面幕：貫通路上の幕窓。運転台ガラスの下、Hゴム支持の1枚幕です。'
-    : '側面幕：Hゴムで支持された横長の幕窓。白地に黒文字、種別だけ色文字。';
+    : '側面幕：Hゴムで支持された横長の幕窓。白地に黒文字、普通は行先だけ。';
   var sz = winSize();
   if(sz) buildStrip(true);
 }
