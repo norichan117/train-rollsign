@@ -956,8 +956,8 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = inkTop - rap*inkOffEm;
-  var vSize = boxH*0.42;   /* 枠の中の二文字は縦横1:1の正方形で組む */
-  var vScaleX = 1;
+  var vSize = boxH*0.42;   /* 枠の中の二文字は若干縦長（scaleX 0.83）で組む */
+  var vScaleX = 0.83;
   var vPadTop = boxH*0.004, vPadBot = boxH*0.055;   /* 上の字は枠の上端に合わせ、下は少し余白 */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
