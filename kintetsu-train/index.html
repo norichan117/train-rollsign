@@ -461,6 +461,7 @@
       <div class="switchrow">
         <label class="switch"><input type="checkbox" id="hanshinChk"> 阪神仕様（水色「快急」）</label>
         <label class="switch"><input type="checkbox" id="wanmanChk"> ワンマン（種別の上の白地に表示）</label>
+        <label class="switch" id="frontOnlyWrap" style="display:none"><input type="checkbox" id="frontOnlyChk"> 前面幕：種別のみ（幕いっぱいに表示）</label>
       </div>
       <p class="hintline" id="typeNote" style="display:none">けいはんな線の行先では、実物どおり種別を表示しません（種別なし）。</p>
     </div>
@@ -650,6 +651,7 @@ var state = {
   hanshin:false,
   keihanna:false,
   wanman:false,
+  frontOnly:false,
   frames:[],
   cur:0,
   lastType:'快速急行',
@@ -852,6 +854,50 @@ function normalBlockHTML(t,x,y,w,h){
   return '<div class="tblock norm" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+t.c+';">'+
     '<div class="tjp" style="font-size:'+jpSize.toFixed(2)+'px;transform:scaleX('+jpSX.toFixed(3)+');margin-top:'+jpTop.toFixed(2)+'px;letter-spacing:'+(jpSize*-0.01).toFixed(2)+'px">'+esc(t.jp)+'</div>'+
     '<div class="ten" style="bottom:'+enBottom.toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
+  '</div>';
+}
+
+/* 前面幕の阪神快速急行：左に水色の四角枠で丸文字の「快速急行」（縦長4文字）＋ RAPID EXP.、
+   右に行き先（同じ太めの丸文字） */
+function hanshinFrontBlockHTML(t,x,y,w,h){
+  var MARU = "'MaruSign','M PLUS Rounded 1c',sans-serif";
+  var bg = t.c || '#00a3e0';
+  var chars = Array.from(t.jp || '快速急行');
+  var en = t.en || 'RAPID EXP.';
+  var enSize = Math.min(h*0.115, (w*0.88)/(Math.max(1,en.length)*0.62));
+  var enH = enSize*1.15;
+  var gridH = h - enH - h*0.03;
+  var cellH = gridH/2;
+  var cellW = w*0.46;
+  var size = Math.min(cellH/0.90, cellW/0.94);
+  function ch(c){
+    return '<span style="display:block;font-family:'+MARU+';font-weight:900;line-height:1;color:#fff;font-size:'+size.toFixed(2)+'px;white-space:nowrap">'+esc(c)+'</span>';
+  }
+  var rowA = '', rowB = '';
+  for(var i=0;i<chars.length;i++){
+    if(i < 2) rowA += ch(chars[i]); else rowB += ch(chars[i]);
+  }
+  var enLs = 0;
+  var enNat = en.length*enSize*0.62;
+  if(enNat < w*0.88 && en.length > 1) enLs = Math.min(enSize*0.18, (w*0.88-enNat)/(en.length-1));
+  return '<div class="tblock" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+(h*0.006).toFixed(2)+'px">'+
+    '<div style="display:flex;align-items:center;justify-content:center">'+rowA+'</div>'+
+    '<div style="display:flex;align-items:center;justify-content:center">'+rowB+'</div>'+
+    '<div style="margin-top:'+(h*0.012).toFixed(2)+'px;font-family:'+MARU+';font-weight:800;line-height:1;color:#fff;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>'+
+  '</div>';
+}
+
+/* 前面幕「種別のみ」：幕全体を種別色にして、種別と英語を幕いっぱいに中央表示 */
+function fullTypeHTML(t,W,H){
+  var MARU = t.hanshin ? "'MaruSign','M PLUS Rounded 1c',sans-serif" : FONT_SIGN;
+  var jp = t.jp || '', en = t.en || '';
+  var n = Math.max(1, jp.length);
+  var size = Math.min(H*0.56, (W*0.92)/n);
+  var enSize = Math.min(H*0.135, (W*0.84)/(Math.max(1,en.length)*0.62));
+  var enLs = enSize*0.10;
+  return '<div style="position:absolute;inset:0;background:'+t.c+';display:flex;flex-direction:column;align-items:center;justify-content:center">'+
+    '<div style="font-family:'+MARU+';font-weight:900;line-height:1;color:#fff;font-size:'+size.toFixed(2)+'px;letter-spacing:'+(size*0.015).toFixed(2)+'px;white-space:nowrap;transform:scaleX('+(n >= 4 ? 0.94 : 1)+')">'+esc(jp)+'</div>'+
+    '<div style="font-family:'+MARU+';font-weight:800;line-height:1;color:#fff;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;margin-top:'+(H*0.035).toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>'+
   '</div>';
 }
 
@@ -1106,15 +1152,21 @@ function frameHTML(f, W, H){
     innerHTML = plainHTML(f,W,H);
   }else{
     var isNone = !!(t.none || keihanna || (f.dest && f.dest.grp === 'keihanna'));
-    /* 前面幕では「快急」を出さず、実物どおり「快速急行」のフル表示で組む */
-    var bt = (state.mode === 'front' && t.hanshin) ? (typeFor('快速急行') || t) : t;
-    var isHs = (state.mode === 'front') ? false : !!(t.hanshin || (t.rapid && state.hanshin));
+    /* 前面幕：阪神の快急は「快速急行」のフル表示（水色枠＋丸文字）で組む */
+    var frontHs = (state.mode === 'front' && t.hanshin);
+    var bt = frontHs ? (typeFor('快速急行') || t) : t;
+    var isHs = frontHs ? true : ((state.mode === 'front') ? false : !!(t.hanshin || (t.rapid && state.hanshin)));
+    if(state.mode === 'front' && state.frontOnly && !isNone){
+      /* 種別のみ：幕全体を種別色にして種別を真ん中に表示 */
+      innerHTML = fullTypeHTML(bt, W, H);
+    }else{
     var blockH = H*0.94, blockY = (H-blockH)/2, blockX = W*0.018;
     var frac = isNone ? 0 : (isHs ? 0.315 : blockFrac(bt));
     var blockW = frac*W;
     var parts = [];
     if(blockW > 0){
-      if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
+      if(frontHs) parts.push(hanshinFrontBlockHTML(bt,blockX,blockY,blockW,blockH));
+      else if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
       else if(bt.invbox) parts.push(splitBlockHTML(bt,blockX,blockY,blockW,blockH,bt.invbox==='head'));
       else if(f.wanman) parts.push(wanmanBlockHTML(t,blockX,blockY,blockW,blockH));
       else parts.push(normalBlockHTML(bt,blockX,blockY,blockW,blockH));
@@ -1124,6 +1176,7 @@ function frameHTML(f, W, H){
     var cut = state.mode === 'side' && !!f.cut;
     if(f.dest) parts.push(destHTML(f,destX,blockY,destW,blockH,H,cut,isHs));
     innerHTML = parts.join('');
+    }
   }
   return '<div class="'+cls+'" style="height:'+H.toFixed(2)+'px">'+
     '<div class="inner"><div class="filmtex"></div>'+innerHTML+'<div class="shade"></div></div>'+
@@ -1477,6 +1530,8 @@ function setMode(mode){
     ? '側面幕：横長の1枚幕。「この車両 ○○まで」の切り離し注記を出せます。'
     : '前面幕：やや縦横比が詰まった1枚幕。切り離し注記はありません。';
   document.getElementById('cutCard').classList.toggle('is-off', mode === 'front');
+  var fow = document.getElementById('frontOnlyWrap');
+  if(fow) fow.style.display = (mode === 'front') ? '' : 'none';
   stopShow();
   setTimeout(function(){ buildStrip(true); }, 40);
 }
@@ -1566,6 +1621,12 @@ document.getElementById('wanmanChk').addEventListener('change', function(){
     buildStrip(true);
     syncUI();
   }
+});
+
+document.getElementById('frontOnlyChk').addEventListener('change', function(){
+  state.frontOnly = this.checked;
+  stopShow();
+  buildStrip(true);
 });
 
 document.getElementById('cutChk').addEventListener('change', function(){
