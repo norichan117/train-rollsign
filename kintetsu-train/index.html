@@ -861,17 +861,19 @@ function normalBlockHTML(t,x,y,w,h){
    右に行き先（同じ太めの丸文字） */
 function hanshinFrontBlockHTML(t,x,y,w,h){
   var MARU = "'MaruSign','M PLUS Rounded 1c',sans-serif";
-  var bg = t.c || '#00a3e0';
+  var bg = '#00a3e0';
   var chars = Array.from(t.jp || '快速急行');
   var en = t.en || 'RAPID EXP.';
-  var enSize = Math.min(h*0.115, (w*0.88)/(Math.max(1,en.length)*0.62));
-  var enH = enSize*1.15;
-  var gridH = h - enH - h*0.03;
+  /* 上下に余白を取り、4文字（2段）＋英語が枠内に確実に収まる大きさにする */
+  var padT = h*0.05, padB = h*0.055, gapY = h*0.012;
+  var enSize = Math.min(h*0.10, (w*0.86)/(Math.max(1,en.length)*0.62));
+  var enH = enSize*1.35;                 /* ベースライン下の飛び出し分も含めて確保 */
+  var gridH = h - padT - padB - enH - gapY;
   var cellH = gridH/2;
-  var cellW = w*0.46;
+  var cellW = (w*0.94)/2;
   var size = Math.min(cellH/0.90, cellW/0.94);
   function ch(c){
-    return '<span style="display:block;font-family:'+MARU+';font-weight:900;line-height:1;color:#fff;font-size:'+size.toFixed(2)+'px;white-space:nowrap">'+esc(c)+'</span>';
+    return '<span style="display:block;font-family:'+MARU+';font-weight:900;line-height:1;color:#fff;font-size:'+size.toFixed(2)+'px;white-space:nowrap;letter-spacing:0">'+esc(c)+'</span>';
   }
   var rowA = '', rowB = '';
   for(var i=0;i<chars.length;i++){
@@ -879,11 +881,11 @@ function hanshinFrontBlockHTML(t,x,y,w,h){
   }
   var enLs = 0;
   var enNat = en.length*enSize*0.62;
-  if(enNat < w*0.88 && en.length > 1) enLs = Math.min(enSize*0.18, (w*0.88-enNat)/(en.length-1));
-  return '<div class="tblock" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+(h*0.006).toFixed(2)+'px">'+
-    '<div style="display:flex;align-items:center;justify-content:center">'+rowA+'</div>'+
-    '<div style="display:flex;align-items:center;justify-content:center">'+rowB+'</div>'+
-    '<div style="margin-top:'+(h*0.012).toFixed(2)+'px;font-family:'+MARU+';font-weight:800;line-height:1;color:#fff;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>'+
+  if(enNat < w*0.86 && en.length > 1) enLs = Math.min(enSize*0.18, (w*0.86-enNat)/(en.length-1));
+  return '<div class="tblock" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:'+padT.toFixed(2)+'px 0 '+padB.toFixed(2)+'px;">'+
+    '<div style="display:flex;align-items:center;justify-content:center;line-height:1">'+rowA+'</div>'+
+    '<div style="display:flex;align-items:center;justify-content:center;line-height:1">'+rowB+'</div>'+
+    '<div style="margin-top:'+gapY.toFixed(2)+'px;font-family:'+MARU+';font-weight:800;line-height:1;color:#fff;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>'+
   '</div>';
 }
 
@@ -1091,6 +1093,16 @@ function destHTML(f,x,y,w,h,H,cut,maru){
   if(main.length <= 2 && en.length > 1){
     var enNat = measureText(en, enSize, 500, 0, FAM);
     enLs = Math.min(enSize*0.45, Math.max(enSize*0.035, (dw*0.80 - enNat)/(en.length-1)));
+  }
+  /* 英語の J や g の下の飛び出しが幕の下端で切れないよう、全体の高さに収める */
+  var gapJpEn = H*0.018;
+  var needH = s*1.02 + gapJpEn + enSize*1.34;
+  var availH = h*0.965;
+  if(needH > availH){
+    var kf = availH/needH;
+    s *= kf; preSize *= kf; preGap *= kf; lsMain *= kf;
+    enSize *= kf; enLs *= kf;
+    mainWvis *= kf; blockW *= kf; offX = Math.max(0, (destW - blockW)/2);
   }
 
   var cutHTML = '';
