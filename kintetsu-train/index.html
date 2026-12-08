@@ -888,8 +888,9 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = inkTop - rap*0.02;
-  var vSize = boxH*0.37;   /* 上下に余白を残して枠の中央に収める */
+  var vSize = boxH*0.43;   /* 枠の上下に少し余白を残して二文字を縦に並べる */
   var vScaleX = Math.min(0.92, (boxW*0.82)/vSize); /* 枠の幅に合わせて横だけ詰める */
+  var vPadTop = boxH*0.004, vPadBot = boxH*0.055;   /* 上の字は枠の上端に合わせ、下は少し余白 */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
   var bigLeft = invFirst ? left + boxW + gap : left;
@@ -900,7 +901,7 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
   var enLs = 0;
   if(enNat < w*0.86 && en.length>1) enLs = Math.min(enSize*0.22, (w*0.86-enNat)/(en.length-1));
 
-  var boxHTML = '<div class="rvbox" style="left:'+boxLeft.toFixed(2)+'px;top:'+boxTop.toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px">'+
+  var boxHTML = '<div class="rvbox" style="left:'+boxLeft.toFixed(2)+'px;top:'+boxTop.toFixed(2)+'px;width:'+boxW.toFixed(2)+'px;height:'+boxH.toFixed(2)+'px;padding:'+vPadTop.toFixed(2)+'px 0 '+vPadBot.toFixed(2)+'px">'+
       '<i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+';transform:scaleX('+vScaleX.toFixed(3)+')">'+esc((invFirst?head:tail).charAt(0))+'</i><i style="font-size:'+vSize.toFixed(2)+'px;color:'+t.c+';transform:scaleX('+vScaleX.toFixed(3)+')">'+esc((invFirst?head:tail).charAt(1))+'</i>'+
     '</div>';
   var bigHTML = '<div class="rjp" style="left:'+bigLeft.toFixed(2)+'px;top:'+top.toFixed(2)+'px;font-size:'+rap.toFixed(2)+'px;transform:scaleX('+sx.toFixed(3)+');transform-origin:0 0">'+esc(invFirst?tail:head)+'</div>';

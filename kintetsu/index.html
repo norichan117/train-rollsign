@@ -265,7 +265,7 @@
   .pbigwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
   .pjp2{font-family:var(--font-sign);font-weight:600;line-height:1;color:var(--c,#3c3c3c);letter-spacing:0;
     transform:scaleX(var(--sx-p,1));transform-origin:center center}
-  .prule{display:block;background:currentColor;color:var(--c,#3c3c3c);border-radius:1px;opacity:.75}
+  .prule{display:none}
   .pen2{font-family:var(--font-sign);font-weight:500;line-height:1;color:var(--c,#3c3c3c);white-space:nowrap;letter-spacing:.08em}
   .den{font-family:var(--font-sign);font-weight:400;line-height:1;color:#4f544d;white-space:nowrap;overflow:visible;letter-spacing:.03em;
     transform:scaleX(var(--sx-den,.92));transform-origin:left top}
@@ -1078,14 +1078,13 @@ function frameHTML(f, flip){
   var dtail = '';
   if(dmain.length > 3 && dmain.slice(-3) === '神宮前'){ dtail = '神宮前'; dmain = dmain.slice(0, -3); }
   var pre = dpre ? '<span class="dpre">'+esc(dpre)+'</span>' : '';
-  var meta = 'data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-tail="'+esc(dtail)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'"';
+  var meta = 'data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-tail="'+esc(dtail)+'" data-den="'+esc(f.dest.en)+'" data-sys="'+esc(f.dest.sys||'')+'" data-stops="'+esc(f.stops||'')+'"';
   if(plain && hasType){
     /* 回送・試運転・臨時・団体・通過：種別枠を出さず、行き先と同様に真ん中へ大きく表示 */
     return '<div class="'+cls+'" data-plain="1" '+meta+'>'+
       '<div class="finner nostops">'+
         '<div class="fmain pcent"><div class="pbigwrap" style="'+tboxStyle+'">'+
           '<div class="pjp2">'+esc(f.type.jp)+'</div>'+
-          '<i class="prule"></i>'+
           '<div class="pen2">'+esc(f.type.en)+'</div>'+
         '</div></div>'+
       '</div>'+
@@ -1213,19 +1212,14 @@ function fitAll(W, H){
       var pLS = 0, pSX = 1;
       if(pNat > pW4*0.995){ pSX = Math.max(0.40, pW4/pNat); }
       else if(pn >= 2){ pLS = (pW4 - pNat)/(pn - 1); }
-      var pSpan = pNat*pSX + pLS*Math.max(0, pn-1);
       var pJpEl = inner.querySelector('.pjp2');
-      var pRuleEl = inner.querySelector('.prule');
       var pEnEl = inner.querySelector('.pen2');
       inner.style.padding = padT.toFixed(1)+'px '+ padR.toFixed(1)+'px '+ padB.toFixed(1)+'px '+ padL.toFixed(1)+'px';
       fr.style.setProperty('--sx-p', pSX.toFixed(3));
       pJpEl.style.fontSize = pCap.toFixed(1)+'px';
       pJpEl.style.letterSpacing = pLS ? pLS.toFixed(2)+'px' : '0';
       pJpEl.style.marginRight = pLS ? (-pLS).toFixed(2)+'px' : '0';
-      pRuleEl.style.width = Math.min(pSpan*0.88, pW4*0.98).toFixed(1)+'px';
-      pRuleEl.style.height = Math.max(1, boxH*0.016).toFixed(1)+'px';
-      pRuleEl.style.marginTop = (boxH*0.055).toFixed(1)+'px';
-      pRuleEl.style.marginBottom = (boxH*0.05).toFixed(1)+'px';
+      pJpEl.style.marginBottom = (boxH*0.075).toFixed(1)+'px';
       var pDenNat = measureW(pden, 1, 500, 0.08, SX_DEN) || 1;
       var pDenSize = Math.min(boxH*0.145, (pW4*1.04)/pDenNat);
       pEnEl.style.fontSize = pDenSize.toFixed(1)+'px';
@@ -1264,15 +1258,24 @@ function fitAll(W, H){
     var natMain = measureW(main, mainCap, 600, 0, 1) + (tail ? measureW(tail, mainCap*TAILR, 600, 0, 1) : 0);
     var W4 = Math.min(mainCap*4, destW*0.99);   /* 行き先の基準幅（4文字分） */
     var mainSize = mainCap;
-    var sxm = 1, lsMain = 0, spread = false;
-    if(preW + preGap + natMain <= W4*0.995){
+    var sxm = 1, lsMain = 0;
+    var dsys = fr.getAttribute('data-sys') || '';
+    if(dsys === 'keihanna'){
+      /* けいはんな線は前回のまま：4文字幅に揃えず、自然な横幅で組む */
+      var trackK = (!pre && nchar === 2) ? 0.62 : 0;
+      lsMain = trackK*mainCap;
+      sxm = Math.min(1, (destW*0.99)/Math.max(1, natMain + lsMain*Math.max(0, nchar-1)));
+      if(sxm < 0.50){
+        mainSize = Math.max(boxH*0.26, mainCap*(destW*0.99/((natMain + lsMain*Math.max(0, nchar-1))/0.50)));
+        sxm = 0.50;
+      }
+    }else if(preW + preGap + natMain <= W4*0.995){
       /* 4文字以内：4文字分の横幅に揃える（2〜3文字は字間を均等に広げて両端揃え） */
       var roomW = Math.max(1, W4 - preW - preGap);
       if(natMain > roomW*0.995){
         sxm = roomW/natMain;
       }else if(nchar >= 2){
         lsMain = (roomW - natMain)/(nchar - 1);
-        spread = true;
       }
     }else{
       /* 5文字以上（大阪阿部野橋・学研奈良登美ヶ丘など）：従来どおり枠いっぱいに長体で収める */
@@ -1297,7 +1300,7 @@ function fitAll(W, H){
     /* 英語は行き先の横幅に揃える（4文字の行先は4文字分） */
     var denCap = boxH*0.155;
     var denNat = measureW(den, 1, 400, 0.03, SX_DEN) || 1;
-    var denAreaW = Math.max(W4, blockW);
+    var denAreaW = (dsys === 'keihanna') ? blockW : Math.max(W4, blockW);
     var denSize = Math.min(denCap, (denAreaW*1.04)/denNat, destW*0.99/denNat);
     var denGap = boxH*0.10;
 
