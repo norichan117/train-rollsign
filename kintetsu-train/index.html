@@ -575,7 +575,7 @@ var DESTS = [
   {label:'大阪上本町',   pre:'大阪', main:'上本町',   en:'ŌSAKA-UEMACHI',       grp:'nara'},
   {label:'奈良',                       main:'奈良',     en:'NARA',                grp:'nara'},
   {label:'京都',                       main:'京都',     en:'KYŌTO',               grp:'nara'},
-  {label:'大和西大寺',                 main:'大和西大寺', en:'YAMATO-SAIDAIII',   grp:'nara'},
+  {label:'大和西大寺',                 main:'大和西大寺', en:'YAMATO-SAIDAIJI',   grp:'nara'},
   {label:'橿原神宮前',                 main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',  grp:'nara', sp:'神宮前'},
   {label:'天理',                       main:'天理',     en:'TENRI',               grp:'nara'},
   {label:'生駒',                       main:'生駒',     en:'IKOMA',               grp:'nara'},
@@ -885,7 +885,7 @@ function hanshinFrontBlockHTML(t,x,y,w,h){
 
 /* 前面幕「種別のみ」：幕全体を種別色にして、種別と英語を幕いっぱいに中央表示 */
 function fullTypeHTML(t,W,H){
-  var MARU = t.hanshin ? "'MaruSign','M PLUS Rounded 1c',sans-serif" : FONT_SIGN;
+  var MARU = t.hanshin ? "'MaruSign','M PLUS Rounded 1c',sans-serif" : "var(--font-sign)";
   var jp = t.jp || '', en = t.en || '';
   var n = Math.max(1, jp.length);
   var size = Math.min(H*0.56, (W*0.92)/n);
