@@ -224,7 +224,8 @@
       linear-gradient(180deg,#fdfef9 0%,#f9fbf1 55%,#f2f6e9 100%);
     background-color:#f8fbec;
   }
-  /* けいはんな線：赤抜き（赤地に白文字） */
+  /* けいはんな線の特殊表示（回送・試運転・臨時・団体・貸切・通過）：赤抜き（赤地に白文字）
+     通常の行先は黒抜き（白地に黒文字）のまま */
   .frame.kred{
     background:
       repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 5px),
@@ -232,6 +233,7 @@
     background-color:#b3161f;
   }
   .frame.kred .dmain,.frame.kred .den,.frame.kred .dpre,.frame.kred .dp{color:#fbfaf2}
+  .frame.kred .pjp2,.frame.kred .pen2{color:#fbfaf2}
   .frame.kred .stxt{color:#fbfaf2}
   .frame.kred .sstop{background:#fbfaf2;color:#a3121b;box-shadow:0 0 0 .12em rgba(255,255,255,.35) inset}
   .finner{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.2% 1.7% 3%;transform-origin:50% 50%}
@@ -990,19 +992,20 @@ function stopsFor(type, dest){
   if(!out.length) return '';
   return out.join('・');
 }
-function mkFrame(type, dest, stops){
+function mkFrame(type, dest, stops, k){
   return {
     type:{jp:type.jp, en:type.en, c:type.c},
     dest:{pre:dest.pre||'', main:dest.main, en:dest.en, to:dest.to, sys:dest.sys, blank:!!dest.blank,
           nt:!!dest.nt, parts:dest.parts||null},
-    stops: dest.blank ? '' : ((stops === undefined || stops === null) ? stopsFor(type, dest) : stops)
+    stops: dest.blank ? '' : ((stops === undefined || stops === null) ? stopsFor(type, dest) : stops),
+    k: !!k
   };
 }
 function sameFrame(a, b){
   return a.type.jp===b.type.jp && a.type.en===b.type.en && a.type.c===b.type.c &&
          a.dest.pre===b.dest.pre && a.dest.main===b.dest.main && a.dest.en===b.dest.en &&
          (a.dest.sys||'')===(b.dest.sys||'') && !!a.dest.blank===!!b.dest.blank &&
-         a.stops===b.stops;
+         a.stops===b.stops && !!a.k===!!b.k;
 }
 /* けいはんな線など、種別幕を出さないコマ用の空種別 */
 var NO_TYPE = {jp:'', en:'', c:'#3c3c3c'};
@@ -1182,9 +1185,11 @@ var rolls = {
 };
 
 function frameHTML(f, flip){
-  /* けいはんな線は赤抜き（赤地に白文字） */
-  var isK = !f.dest.blank && f.dest.sys === 'keihanna';
-  var cls = 'frame' + (flip ? ' flip' : '') + (isK ? ' kred' : '');
+  /* けいはんな線でも、通常の行先は黒抜き（白地に黒文字）のまま。
+     回送・試運転・臨時・団体・貸切・通過の特殊表示だけ赤抜き（赤地に白文字）にする */
+  var isK = !!f.k || (!f.dest.blank && f.dest.sys === 'keihanna');
+  var kSpecial = isK && !!PLAIN_TYPES[f.type.jp];
+  var cls = 'frame' + (flip ? ' flip' : '') + (kSpecial ? ' kred' : '');
   var noStops = !f.stops;
   if(f.dest.blank){
     /* 白幕：種別も行先も何も刷られていないコマ */
@@ -1765,11 +1770,13 @@ function buildTypeChips(){
     b.appendChild(document.createTextNode(t.jp));
     b.addEventListener('click', function(){
       var cur = state.frames[state.cur];
-      if(cur && (cur.dest.sys === 'keihanna' || cur.dest.blank)) return;   /* けいはんな線・白幕は種別なし */
+      /* けいはんな線の行先表示中でも、回送・試運転などの特殊表示は選べる（赤抜きで出す） */
+      if(cur && cur.dest.blank) return;
+      if(cur && cur.dest.sys === 'keihanna' && !PLAIN_TYPES[t.jp]) return;   /* けいはんな線は種別なし */
       stopShow();
       if(PLAIN_TYPES[t.jp]){
-        /* 回送・試運転・臨時などは行き先を出さない（行き先窓は空白） */
-        useFrame(mkFrame(t, blankDest()));
+        /* 回送・試運転・臨時などは行き先を出さない（行き先窓は空白）。けいはんな線の文脈は残す */
+        useFrame(mkFrame(t, blankDest(), undefined, !!(cur && cur.dest && cur.dest.sys === 'keihanna')));
         return;
       }
       var d = (cur && cur.dest && cur.dest.main) ? cur.dest : (state.lastDest || dp('阿部野橋'));
@@ -1823,10 +1830,12 @@ function syncChips(){
   document.getElementById('cDestEN').value = cur.dest.en;
   document.getElementById('cStops').value = cur.stops || '';
   var tchips = document.querySelectorAll('#typeChips .chip');
+  /* けいはんな線の行先表示中でも、回送・試運転などの特殊表示（赤抜き）だけは選べる */
+  var kDest = !!(cur.dest && cur.dest.sys === 'keihanna');
   for(var i=0;i<tchips.length;i++){
     var txt = tchips[i].textContent.replace(/^\s+|\s+$/g,'');
     tchips[i].classList.toggle('sel', !noType && txt === cur.type.jp);
-    tchips[i].classList.toggle('off', noType);
+    tchips[i].classList.toggle('off', noType && !(kDest && !!PLAIN_TYPES[txt]));
   }
   var note = document.getElementById('typeNote');
   if(note) note.style.display = noType ? '' : 'none';

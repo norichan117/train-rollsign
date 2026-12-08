@@ -94,9 +94,8 @@
       0 -12px 28px rgba(0,0,0,.18) inset;
   }
   .carbody.side{--ar:3.55}
-  .carbody.front{--ar:3.08}
-  /* 阪神8000系の前面幕は側面幕と同じ大きさで見せる */
-  .carbody.front.hsf{--ar:3.55}
+  /* 前面幕も側面幕と同じ大きさ（3.55:1）で見せる */
+  .carbody.front{--ar:3.55}
   .carbody::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.06);
@@ -122,10 +121,31 @@
     opacity:.7;
   }
   .carbody.front .sideband{display:none}
+  /* ---------- 前面：近鉄8000系（マルーン＋シルキーホワイトのツートン） ---------- */
   .carbody.front{
+    --frontwhite:clamp(46px,6.2vw,86px);
     background:
-      linear-gradient(180deg,#f8f5ef 0%,#f2efe9 13%,#8c1d2e 13.2%,#7f1927 62%,#6d1420 100%);
-    padding-bottom:clamp(60px,7.4vw,100px);
+      linear-gradient(180deg,#a12636 0%,#8c1d2e 38%,#7d1826 100%);
+    padding-top:clamp(18px,2.8vw,34px);
+    padding-bottom:var(--frontwhite);
+  }
+  /* 幕の下はシルキーホワイト（実物どおり前面の下半分が白） */
+  .carbody.front .frontwhite{
+    position:absolute;left:0;right:0;bottom:0;height:var(--frontwhite);z-index:0;
+    background:linear-gradient(180deg,#f8f5eb 0%,#f2efe3 44%,#e9e5d7 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(0,0,0,.10);
+  }
+  /* 幕の下にくる前面貫通扉（扉の上端と窓だけが見える） */
+  .carbody.front .frontdoor{
+    position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);
+    width:17%;
+    background:linear-gradient(180deg,#f7f4ea 0%,#f0ede0 100%);
+    box-shadow:inset 1px 0 0 rgba(120,110,90,.28), inset -1px 0 0 rgba(120,110,90,.22), 0 -1px 0 rgba(120,110,90,.25);
+  }
+  .carbody.front .frontdoor::before{
+    content:"";position:absolute;left:11%;right:11%;top:11%;height:52%;border-radius:2px;
+    background:linear-gradient(180deg,#39403f 0%,#232a2b 46%,#1b2122 100%);
+    box-shadow:inset 0 0 0 2px #f4f1e6, inset 0 2px 6px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.6);
   }
   .frontband{
     display:none;
@@ -151,11 +171,18 @@
       0 1px 0 rgba(255,255,255,.5) inset,
       0 -3px 8px rgba(0,0,0,.45) inset;
   }
+  /* 前面幕の枠：ステンレス枠＋Hゴム（実物の前面幕まわりの意匠） */
   .carbody.front .signframe{
-    padding:clamp(7px,1.3vw,17px);
+    padding:clamp(6px,.95vw,12px);
+    border-radius:clamp(3px,.55vw,8px);
     background:
-      linear-gradient(180deg,#c3c8c9 0%,#949b9e 24%,#6d7477 60%,#4e5558 90%,#404649 100%);
+      linear-gradient(180deg,#f1f3f1 0%,#dbdedb 16%,#b9bebc 50%,#9ca2a0 84%,#878d8c 100%);
+    box-shadow:
+      0 10px 22px rgba(0,0,0,.30),
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 -2px 7px rgba(0,0,0,.20) inset;
   }
+  .carbody.front .bolt{display:none}
   .bolt{
     position:absolute;width:clamp(5px,.72vw,9px);height:clamp(5px,.72vw,9px);border-radius:50%;z-index:3;
     background:radial-gradient(circle at 35% 30%,#e6eaeb,#8c9295 55%,#3e4446 100%);
@@ -174,7 +201,14 @@
       inset 0 -1px 0 rgba(255,255,255,.06),
       0 0 0 1px rgba(0,0,0,.7);
   }
-  .carbody.front .gasket{padding:clamp(8px,1.4vw,18px);border-radius:clamp(6px,1.2vw,14px)}
+  .carbody.front .gasket{
+    padding:clamp(6px,.95vw,12px);border-radius:clamp(3px,.6vw,7px);
+    background:linear-gradient(180deg,#1c1b19 0%,#0a0a09 46%,#101010 72%,#222120 100%);
+    box-shadow:
+      inset 0 0 0 clamp(1px,.16vw,2px) rgba(247,244,236,.6),
+      inset 0 4px 9px rgba(0,0,0,.92),
+      0 0 0 1px rgba(0,0,0,.5);
+  }
   .gasket::after{
     content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
@@ -224,7 +258,7 @@
     border-bottom:1px solid rgba(90,90,60,.16);
   }
   .frame .inner{position:absolute;inset:0;z-index:1}
-  /* けいはんな線：種別なしの赤抜き（赤地に白文字） */
+  /* けいはんな線：種別なしの黒抜き（黒地に白文字）／回送・試運転・団体などは赤抜き */
   .frame.kblack{
     background:
       radial-gradient(130% 160% at 27% -8%, #3a3d3f 0%, #1c1e20 36%, #0d0e0f 100%);
@@ -462,6 +496,7 @@
         </div>
       </div>
       <div class="sideband"></div>
+      <div class="frontwhite"><span class="frontdoor"></span></div>
       <div class="frontband"></div>
     </div>
     <div class="stage-hint">幕をタップすると次のコマへ。回転中もコマは正しい向きのまま流れ、止まるとピタッと止まります。</div>
@@ -474,7 +509,7 @@
       <div class="chips" style="margin-top:8px"><button class="chip" id="blankChip" type="button">■ 白幕（無地）</button></div>
       <div class="glabel" style="margin-top:12px">路線 <span class="n">LINE</span></div>
       <div class="chips" id="lineChips"></div>
-      <p class="hintline" id="lineNote">けいはんな線を選ぶと種別を出さず赤抜き（赤地に白文字）になります。大阪メトロの行先も種別なしです。</p>
+      <p class="hintline" id="lineNote">けいはんな線を選ぶと種別を出さず黒抜き（黒地に白文字）。回送・試運転・団体などは赤抜き（赤地に白文字）になります。</p>
       <div class="switchrow">
         <label class="switch"><input type="checkbox" id="hanshinChk"> 阪神仕様（水色「快急」）</label>
         <label class="switch"><input type="checkbox" id="wanmanChk"> ワンマン（種別の上の白地に表示）</label>
@@ -953,51 +988,31 @@ function normalBlockHTML(t,x,y,w,h){
   '</div>';
 }
 
-/* 阪神8000系の前面幕：種別幕と行先幕が別々の楕円窓になっている。
-   種別幕＝種別色に白文字（特急は黒地に赤、急行は黒地に橙）、行先幕＝黒地に白文字。
-   前面幕でも側面幕と同じ大きさ（同じ縦横比）で見せる。 */
-function hanshinFrontHTML(f, W, H){
-  var t = f.type || NONE_TYPE, d = f.dest;
-  var panel = '#17191c';
-  var padX = W*0.035, gapW = W*0.075;
-  var oh = H*0.76, oy = (H-oh)/2;
-  var avail = W - padX*2 - gapW;
-  var tw = avail*0.34, dw = avail*0.66;
-  var tx = padX, dx = padX + tw + gapW;
-
-  function oval(x,y,w,h,bg,ring,inner){
-    return '<div style="position:absolute;left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;'+
-      'background:'+bg+';border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;'+
-      'box-shadow:inset 0 0 0 '+Math.max(1.5,h*0.016).toFixed(2)+'px '+ring+',inset 0 0 '+(h*0.20).toFixed(2)+'px rgba(0,0,0,.38)">'+inner+'</div>';
-  }
-
-  /* 種別幕 */
-  var tBg = t.c || '#c8102e', tInk = '#fffdf6', tRing = 'rgba(255,255,255,.85)';
-  if(t.jp === '特急'){ tBg = '#0c0c0d'; tInk = '#e60012'; tRing = '#e60012'; }
-  else if(t.jp === '急行' || t.jp === '区間急行'){ tBg = '#0c0c0d'; tInk = '#f07d00'; tRing = '#f07d00'; }
-  else if(t.hanshin){ tBg = '#00a3e0'; tInk = '#fffdf6'; tRing = 'rgba(255,255,255,.9)'; }
-  var tjp = t.jp || '';
-  var tn = Math.max(1, Array.from(tjp).length);
-  var tSize = Math.min(oh*0.46, (tw*0.70)/tn);
-  var tSX = Math.min(1, (tw*0.70)/Math.max(1, tn*tSize));
-  var tFam = t.hanshin ? "'MaruSign','M PLUS Rounded 1c',sans-serif" : "var(--font-sign)";
-  var tHTML = tjp ? '<div style="font-family:'+tFam+';font-weight:900;line-height:1;color:'+tInk+';font-size:'+tSize.toFixed(2)+'px;letter-spacing:'+(tSize*0.02).toFixed(2)+'px;text-indent:'+(tSize*0.02).toFixed(2)+'px;transform:scaleX('+tSX.toFixed(3)+');white-space:nowrap">'+esc(tjp)+'</div>' : '';
-
-  /* 行先幕 */
-  var jp = d ? (d.main || '') : '', en = d ? (d.en || '') : '';
-  var jn = Math.max(1, Array.from(jp).length);
-  var dSize = Math.min(oh*0.40, (dw*0.64)/jn);
-  var dSX = Math.min(1, (dw*0.64)/Math.max(1, jn*dSize));
-  var eSize = Math.min(oh*0.14, (dw*0.58)/Math.max(0.6, measureText(en,1,500,0)/1));
-  var dHTML = jp ? '<div style="font-family:var(--font-sign);font-weight:900;line-height:1;color:#fffdf6;font-size:'+dSize.toFixed(2)+'px;transform:scaleX('+dSX.toFixed(3)+');white-space:nowrap">'+esc(jp)+'</div>' +
-    (en ? '<div style="font-family:var(--font-sign);font-weight:500;line-height:1;color:#fffdf6;font-size:'+eSize.toFixed(2)+'px;margin-top:'+(oh*0.045).toFixed(2)+'px;letter-spacing:'+(eSize*0.07).toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>' : '') : '';
-
-  return '<div style="position:absolute;inset:0;background:'+panel+'">'+
-    oval(tx,oy,tw,oh,tBg,tRing,tHTML)+
-    oval(dx,oy,dw,oh,'#0c0c0d','rgba(255,255,255,.85)',dHTML)+
+/* 前面幕の阪神快速急行：左に水色の四角枠で丸文字の「快速急行」（縦長4文字）＋ RAPID EXP.、
+   右に行き先（同じ太めの丸文字） */
+function hanshinFrontBlockHTML(t,x,y,w,h){
+  var MARU = "'MaruSign','M PLUS Rounded 1c',sans-serif";
+  var bg = '#00a3e0';
+  var chars = Array.from(t.jp || '快速急行');
+  var en = t.en || 'RAPID EXP.';
+  /* 4文字は横1列。高さを取って横だけ詰める（縦長圧縮・折り返し禁止） */
+  var padT = h*0.06, padB = h*0.06, gapY = h*0.02;
+  var enSize = Math.min(h*0.105, (w*0.86)/(Math.max(1,en.length)*0.62));
+  var enH = enSize*1.35;
+  var jpSize = Math.max(h*0.2, h - padT - padB - enH - gapY);
+  var natW = jpSize*chars.length;
+  var sx = Math.min(1, (w*0.96)/Math.max(1,natW));
+  var ch = chars.map(function(c){
+    return '<span style="display:inline-block;font-family:'+MARU+';font-weight:900;line-height:1;color:#fff;font-size:'+jpSize.toFixed(2)+'px;white-space:nowrap;letter-spacing:0">'+esc(c)+'</span>';
+  }).join('');
+  var enLs = 0;
+  var enNat = en.length*enSize*0.62;
+  if(enNat < w*0.86 && en.length > 1) enLs = Math.min(enSize*0.18, (w*0.86-enNat)/(en.length-1));
+  return '<div class="tblock" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+bg+';display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:'+padT.toFixed(2)+'px 0 '+padB.toFixed(2)+'px;">'+
+    '<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;transform:scaleX('+sx.toFixed(3)+');transform-origin:50% 50%">'+ch+'</div>'+
+    '<div style="margin-top:'+gapY.toFixed(2)+'px;font-family:'+MARU+';font-weight:800;line-height:1;color:#fff;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;white-space:nowrap">'+esc(en)+'</div>'+
   '</div>';
 }
-
 
 /* 前面幕「種別のみ」：幕全体を種別色にして、種別と英語を幕いっぱいに中央表示 */
 function fullTypeHTML(t,W,H){
@@ -1289,8 +1304,9 @@ function frameHTML(f, W, H){
   var t = f.type || NONE_TYPE;
   var special = !!(t && t.plain);
   var keihanna = !!f.k;
-  /* けいはんな線は赤抜き（赤地に白文字）。回送なども同じ赤抜き */
-  if(!f.blank && keihanna) cls += ' kred';
+  /* けいはんな線は種別なしの黒抜き（黒地に白文字）。
+     回送・試運転・臨時・団体・貸切などの特殊表示だけ赤抜き（赤地に白文字） */
+  if(!f.blank && keihanna) cls += special ? ' kred' : ' kblack';
   var innerHTML = '';
   if(f.blank){
     innerHTML = '';
@@ -1299,24 +1315,22 @@ function frameHTML(f, W, H){
     innerHTML = plainHTML(f,W,H);
   }else{
     var isNone = !!(t.none || keihanna || (f.dest && (f.dest.grp === 'keihanna' || f.dest.nt)));
-    var bt = t;
-    /* 阪神仕様（または快急）の前面幕は阪神8000系：種別幕＋行先幕の2つの楕円窓で組む。
-       前面幕でも側面幕と同じ大きさ（同じ縦横比）で見せる。 */
-    var hsFront = (state.mode === 'front') && !!(state.hanshin || t.hanshin) && !isNone;
-    var isHs = (state.mode === 'front') ? false : !!(t.hanshin || (t.rapid && state.hanshin));
+    /* 前面幕：阪神の快急は「快速急行」のフル表示（水色枠＋丸文字）で組む */
+    var frontHs = (state.mode === 'front') && !!t.hanshin && !isNone;
+    var bt = frontHs ? (typeFor('快速急行') || t) : t;
+    var isHs = frontHs ? true : ((state.mode === 'front') ? false : !!(t.hanshin || (t.rapid && state.hanshin)));
     if(state.mode === 'front' && state.frontOnly && !isNone){
       /* 種別のみ：幕全体を種別色にして種別を真ん中に表示 */
       innerHTML = fullTypeHTML(bt, W, H);
-    }else if(hsFront){
-      innerHTML = hanshinFrontHTML(f, W, H);
     }else{
     /* 種別ボックスの上端・左端は幕の端にぴったり接する（余白なし） */
     var blockH = H, blockY = 0, blockX = 0;
-    var frac = isNone ? 0 : (isHs ? 0.315 : blockFrac(bt));
+    var frac = isNone ? 0 : (frontHs ? 0.40 : (isHs ? 0.315 : blockFrac(bt)));
     var blockW = frac*W;
     var parts = [];
     if(blockW > 0){
-      if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
+      if(frontHs) parts.push(hanshinFrontBlockHTML(bt,blockX,blockY,blockW,blockH));
+      else if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
       else if(bt.invbox) parts.push(splitBlockHTML(bt,blockX,blockY,blockW,blockH,bt.invbox==='head'));
       else if(f.wanman) parts.push(wanmanBlockHTML(t,blockX,blockY,blockW,blockH));
       else parts.push(normalBlockHTML(bt,blockX,blockY,blockW,blockH));
@@ -1346,8 +1360,9 @@ var rolls = {
   busy:false
 };
 
+/* 前面幕も側面幕と同じ大きさ（同じ縦横比）で見せる */
 function currentAR(){
-  return state.mode === 'front' ? 3.08 : 3.55;
+  return 3.55;
 }
 function winSize(){
   var w = winEl.clientWidth;
@@ -1356,17 +1371,7 @@ function winSize(){
   return {w:w, h:h};
 }
 
-/* 阪神仕様の前面幕は側面幕と同じ縦横比にする */
-function updateArClass(){
-  var cb = document.getElementById('carbody');
-  if(!cb) return;
-  var f = state.frames[state.cur];
-  var t = (f && f.type) || NONE_TYPE;
-  cb.classList.toggle('hsf', state.mode === 'front' && !!(state.hanshin || t.hanshin));
-}
-
 function buildStrip(keepCur){
-  updateArClass();
   var sz = winSize();
   if(!sz) return false;
   var W = sz.w, H = sz.h;
@@ -1550,7 +1555,7 @@ function buildLineChips(){
   var wrap = document.getElementById('lineChips');
   var rows = [
     {v:'normal',   label:'通常路線',   bg:'#fdfcf0'},
-    {v:'keihanna', label:'けいはんな線（赤抜き）', bg:'#b3161f'}
+    {v:'keihanna', label:'けいはんな線', bg:'#101112'}
   ];
   wrap.innerHTML = '';
   rows.forEach(function(r){
@@ -1561,7 +1566,7 @@ function buildLineChips(){
     var sw = document.createElement('span');
     sw.className = 'sw';
     sw.style.background = r.bg;
-    sw.style.boxShadow = '0 0 0 1px #0c0c0c';
+    sw.style.boxShadow = '0 0 0 1px ' + (r.v === 'keihanna' ? '#7d7a72' : '#0c0c0c');
     b.appendChild(sw);
     b.appendChild(document.createTextNode(r.label));
     b.addEventListener('click', function(){
@@ -1687,14 +1692,9 @@ function syncUI(){
 function updateModeHint(){
   var el = document.getElementById('modeHint');
   if(!el) return;
-  var f = state.frames[state.cur];
-  var t = (f && f.type) || NONE_TYPE;
-  var hsFront = state.mode === 'front' && !!(state.hanshin || t.hanshin);
   el.textContent = (state.mode === 'side')
     ? '側面幕：横長の1枚幕。「この車両 ○○まで」の切り離し注記を出せます。'
-    : (hsFront
-        ? '阪神8000系の前面幕：側面幕と同じ大きさで、種別幕と行先幕の2つの楕円窓。'
-        : '前面幕：やや縦横比が詰まった1枚幕。切り離し注記はありません。');
+    : '前面幕：幕は側面幕と同じ大きさ。周りは近鉄8000系風（マルーン＋シルキーホワイトのツートン）。切り離し注記はありません。';
 }
 
 function setMode(mode){
