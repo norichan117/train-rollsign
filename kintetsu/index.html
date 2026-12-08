@@ -258,6 +258,15 @@
     transform:scaleX(var(--sx-pre,.98));transform-origin:left top}
   .dmain{position:absolute;top:0;font-family:var(--font-sign);font-weight:600;line-height:1;color:#22261e;letter-spacing:0;
     transform:scaleX(var(--sx-main,1));transform-origin:left top}
+  /* 橿原神宮前：「橿原」を大書きし、後ろの「神宮前」をひとまわり小さく */
+  .dtail{font-size:76%;line-height:1;letter-spacing:0}
+  /* 回送・試運転・臨時・団体・通過：種別枠を描かず、行き先と同じ大きさで真ん中に表示 */
+  .fmain.pcent{justify-content:center;align-items:center}
+  .pbigwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+  .pjp2{font-family:var(--font-sign);font-weight:600;line-height:1;color:var(--c,#3c3c3c);letter-spacing:0;
+    transform:scaleX(var(--sx-p,1));transform-origin:center center}
+  .prule{display:block;background:currentColor;color:var(--c,#3c3c3c);border-radius:1px;opacity:.75}
+  .pen2{font-family:var(--font-sign);font-weight:500;line-height:1;color:var(--c,#3c3c3c);white-space:nowrap;letter-spacing:.08em}
   .den{font-family:var(--font-sign);font-weight:400;line-height:1;color:#4f544d;white-space:nowrap;overflow:visible;letter-spacing:.03em;
     transform:scaleX(var(--sx-den,.92));transform-origin:left top}
 
@@ -517,13 +526,14 @@ var TYPES = [
   {jp:'準急',     en:'SEMI-EXP.',      c:'#00a05a'},
   {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#00a05a'},
   {jp:'普通',     en:'LOCAL',          c:'#00a2dc'},
+  {jp:'通過',     en:'PASSING',        c:'#3c3c3c', plain:true},
   {jp:'回送',     en:'NOT IN SERVICE', c:'#3c3c3c', plain:true},
   {jp:'試運転',   en:'TRIAL RUN',      c:'#3c3c3c', plain:true},
   {jp:'団体',     en:'CHARTER',        c:'#3c3c3c', plain:true},
   {jp:'臨時',     en:'EXTRA',          c:'#e60012', plain:true}
 ];
 /* 種別枠（border）を描かない種別 */
-var PLAIN_TYPES = {'回送':1,'試運転':1,'臨時':1,'貸切':1,'団体':1};
+var PLAIN_TYPES = {'回送':1,'試運転':1,'臨時':1,'貸切':1,'団体':1,'通過':1};
 
 /* ---- 路線ごとの駅順（大阪側の起点から）と、種別ごとの停車駅 ---- */
 var MINAMI = ['大阪阿部野橋','河内松原','藤井寺','古市','駒ヶ谷','上ノ太子','二上山','当麻寺','磐城','尺土','高田市','浮孔','坊城','橿原神宮西口','橿原神宮前','岡寺','飛鳥','壺阪山','市尾','葛','吉野口','薬水','福神','大阿太','下市口','越部','六田','大和上市','吉野神宮','吉野'];
@@ -822,7 +832,7 @@ function keihannaDest(main){ return dpKeihanna(main); }
 /* 種別×行き先で、現実の停車駅と矛盾しない案内文を返す */
 function stopsFor(type, dest){
   if(!dest || !dest.sys) return '';
-  if(type.jp === '回送' || type.jp === '試運転' || type.jp === '臨時') return '';
+  if(type.jp === '回送' || type.jp === '試運転' || type.jp === '臨時' || type.jp === '団体' || type.jp === '通過') return '';
   var k = type.jp + '|' + dest.main;
   if(Object.prototype.hasOwnProperty.call(MINAMI_TEXT, k)) return MINAMI_TEXT[k];
 
@@ -909,6 +919,7 @@ function destKey(d){
     mkFrame(NO_TYPE,      keihannaDest('学研奈良登美ヶ丘')),
     mkFrame(NO_TYPE,      {main:'', en:'', sys:'', to:'', blank:true}),
     mkFrame(tp('回送'),   blankDest()),
+    mkFrame(tp('通過'),   blankDest()),
     mkFrame(tp('試運転'), blankDest())
   ];
   state.frames = list;
@@ -1063,8 +1074,24 @@ function frameHTML(f, flip){
   /* 冠称「大和」は「大阪」と同じく小さく組む（大和西大寺・大和八木など） */
   var dpre = f.dest.pre || '', dmain = f.dest.main || '';
   if(!dpre && dmain.indexOf('大和') === 0 && dmain.length > 2){ dpre = '大和'; dmain = dmain.slice(2); }
+  /* 橿原神宮前：実物どおり「橿原」を大きく、後ろの「神宮前」をひとまわり小さく */
+  var dtail = '';
+  if(dmain.length > 3 && dmain.slice(-3) === '神宮前'){ dtail = '神宮前'; dmain = dmain.slice(0, -3); }
   var pre = dpre ? '<span class="dpre">'+esc(dpre)+'</span>' : '';
-  return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'">'+
+  var meta = 'data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-tail="'+esc(dtail)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'"';
+  if(plain && hasType){
+    /* 回送・試運転・臨時・団体・通過：種別枠を出さず、行き先と同様に真ん中へ大きく表示 */
+    return '<div class="'+cls+'" data-plain="1" '+meta+'>'+
+      '<div class="finner nostops">'+
+        '<div class="fmain pcent"><div class="pbigwrap" style="'+tboxStyle+'">'+
+          '<div class="pjp2">'+esc(f.type.jp)+'</div>'+
+          '<i class="prule"></i>'+
+          '<div class="pen2">'+esc(f.type.en)+'</div>'+
+        '</div></div>'+
+      '</div>'+
+    '</div>';
+  }
+  return '<div class="'+cls+'" '+meta+'>'+
     '<div class="finner'+(noStops?' nostops':'')+'">'+
       '<div class="fmain">'+
         (hasType ?
@@ -1073,7 +1100,7 @@ function frameHTML(f, flip){
           '<div class="tb-bot"><i class="trule"></i><div class="ten">'+esc(f.type.en)+'</div></div>'+
         '</div>' : '')+
         '<div class="fdest'+(pre?'':' solo')+'">'+
-          '<div class="dline">'+pre+'<span class="dmain">'+esc(dmain)+'</span></div>'+
+          '<div class="dline">'+pre+'<span class="dmain">'+esc(dmain)+(dtail?'<span class="dtail">'+esc(dtail)+'</span>':'')+'</span></div>'+
           '<div class="den">'+esc(f.dest.en)+'</div>'+
         '</div>'+
       '</div>'+
@@ -1174,6 +1201,40 @@ function fitAll(W, H){
     if(boxH < H*0.34) boxH = H*0.34;
     var gap   = hasType ? W*0.016 : 0;
 
+    /* --- 回送・試運転・臨時・団体・通過：種別枠を出さず、行き先と同じ大きさで真ん中に。
+           行き先と同じく4文字分の横幅に揃える --- */
+    if(fr.getAttribute('data-plain') === '1'){
+      var pjp   = fr.getAttribute('data-jp') || '';
+      var pden  = fr.getAttribute('data-den') || '';
+      var pCap  = Math.min(boxH*0.64, availW*0.99/4);
+      var pNat  = measureW(pjp, pCap, 600, 0, 1) || 1;
+      var pW4   = pCap*4;
+      var pn    = pjp.length;
+      var pLS = 0, pSX = 1;
+      if(pNat > pW4*0.995){ pSX = Math.max(0.40, pW4/pNat); }
+      else if(pn >= 2){ pLS = (pW4 - pNat)/(pn - 1); }
+      var pSpan = pNat*pSX + pLS*Math.max(0, pn-1);
+      var pJpEl = inner.querySelector('.pjp2');
+      var pRuleEl = inner.querySelector('.prule');
+      var pEnEl = inner.querySelector('.pen2');
+      inner.style.padding = padT.toFixed(1)+'px '+ padR.toFixed(1)+'px '+ padB.toFixed(1)+'px '+ padL.toFixed(1)+'px';
+      fr.style.setProperty('--sx-p', pSX.toFixed(3));
+      pJpEl.style.fontSize = pCap.toFixed(1)+'px';
+      pJpEl.style.letterSpacing = pLS ? pLS.toFixed(2)+'px' : '0';
+      pJpEl.style.marginRight = pLS ? (-pLS).toFixed(2)+'px' : '0';
+      pRuleEl.style.width = Math.min(pSpan*0.88, pW4*0.98).toFixed(1)+'px';
+      pRuleEl.style.height = Math.max(1, boxH*0.016).toFixed(1)+'px';
+      pRuleEl.style.marginTop = (boxH*0.055).toFixed(1)+'px';
+      pRuleEl.style.marginBottom = (boxH*0.05).toFixed(1)+'px';
+      var pDenNat = measureW(pden, 1, 500, 0.08, SX_DEN) || 1;
+      var pDenSize = Math.min(boxH*0.145, (pW4*1.04)/pDenNat);
+      pEnEl.style.fontSize = pDenSize.toFixed(1)+'px';
+      pEnEl.style.letterSpacing = (pDenSize*0.08).toFixed(2)+'px';
+      pEnEl.style.textIndent = (pDenSize*0.08).toFixed(2)+'px';
+      inner.__fit = true;
+      continue;
+    }
+
     /* --- 種別枠：2文字も4文字も同じ固定幅（実物で幕幅の约35%）。
            4文字は文字サイズを保ったまま長体（scaleX）で枠内に収める --- */
     var boxW = hasType ? availW*0.355 : 0;
@@ -1195,32 +1256,44 @@ function fitAll(W, H){
     var destW = availW - boxW - gap;
     var mainCap = boxH*0.64;
     var preSize = mainCap*0.40;
-    var track = (!pre && main.length === 2) ? 0.62 : 0;   /* 冠称なしの2文字だけ実物どおり字間を開ける */
-    var preW = pre ? measureW(pre, preSize, 500, 0, SX_PRE) : 0;
+    var preW0 = pre ? measureW(pre, preSize, 500, 0, SX_PRE) : 0;
+    var preGap0 = pre ? mainCap*0.14 : 0;
+    /* 行き先の表示幅は「4文字分」。4文字＋冠称が収まる高さに抑えて、全行先で文字の大きさを揃える */
+    var fit4 = destW*0.99 / (4 + (pre ? (preW0 + preGap0)/mainCap : 0));
+    if(mainCap > fit4) mainCap = fit4;
+    var preSize2 = mainCap*0.40;
+    var preW = pre ? measureW(pre, preSize2, 500, 0, SX_PRE) : 0;
     var preGap = pre ? mainCap*0.14 : 0;
-    /* 大書きは基本1:1（正体）。枠に収まらない文字数の多い行先だけ長体（scaleX）で詰める */
-    var roomW = Math.max(1, destW - preW - preGap);
+    preSize = preSize2;
+    var tail = fr.getAttribute('data-tail') || '';
+    var TAILR = 0.76;
+    var nchar = main.length + (tail ? tail.length : 0);
+    var W4 = mainCap*4;                                  /* 行き先の基準幅（4文字分） */
+    var roomW = Math.max(1, W4 - preW - preGap);
+    var natMain = measureW(main, mainCap, 600, 0, 1) + (tail ? measureW(tail, mainCap*TAILR, 600, 0, 1) : 0);
     var mainSize = mainCap;
-    var natCap = measureW(main, mainCap, 600, track, 1) || 1;
-    var sxm = Math.min(1, roomW/natCap);
-    if(sxm < 0.50){                       /* 0.50でも入らない極端な行先は文字サイズも詰める */
-      mainSize = Math.max(boxH*0.26, mainCap*(roomW/(natCap*0.50)));
-      sxm = 0.50;
+    var sxm = 1, lsMain = 0;
+    if(natMain > roomW*0.995){
+      /* 5文字以上（大阪阿部野橋・橿原神宮前など）は4文字分の幅に長体で収める */
+      sxm = Math.max(0.40, roomW/natMain);
+    }else if(nchar >= 2){
+      /* 2〜3文字は4文字分の幅に均等に広げて両端揃え */
+      lsMain = (roomW - natMain)/(nchar - 1);
     }
 
-    var mainWvis = measureW(main, mainSize, 600, track, 1)*sxm;
+    var mainWvis = natMain*sxm + lsMain*Math.max(0, nchar-1);
     var blockW = preW + preGap + mainWvis;
     if(blockW > destW*0.99){                          /* 幅が足りない端末向けの安全策 */
       var sc = destW*0.99/blockW;
       mainSize *= sc; preSize *= sc;
-      preW *= sc; preGap *= sc; mainWvis *= sc; blockW = destW*0.99;
+      preW *= sc; preGap *= sc; mainWvis *= sc; lsMain *= sc; blockW = destW*0.99;
     }
     var offX = Math.max(0, (destW - blockW)/2);
 
-    /* 英語は大書きと同じ幅に揃える（2文字の行先で英語だけ広くならないように） */
+    /* 英語は4文字分の横幅に揃える */
     var denCap = boxH*0.155;
     var denNat = measureW(den, 1, 400, 0.03, SX_DEN) || 1;
-    var denSize = Math.min(denCap, destW*0.99/denNat, (blockW*1.04)/denNat);
+    var denSize = Math.min(denCap, (W4*1.04)/denNat, (blockW*1.04)/denNat);
     var denGap = boxH*0.10;
 
     var tenCap = boxH*0.135;
@@ -1268,7 +1341,8 @@ function fitAll(W, H){
     fr.style.setProperty('--sx-main', sxm.toFixed(3));
     mainEl.style.fontSize = mainSize.toFixed(1)+'px';
     mainEl.style.left = (offX + preW + preGap).toFixed(1)+'px';
-    mainEl.style.letterSpacing = track ? (track+'em') : '0';
+    mainEl.style.letterSpacing = lsMain ? lsMain.toFixed(2)+'px' : '0';
+    mainEl.style.marginRight = lsMain ? (-lsMain).toFixed(2)+'px' : '0';
     mainEl.style.whiteSpace = 'nowrap';
     denEl.style.fontSize = denSize.toFixed(1)+'px';
     denEl.style.marginTop = denGap.toFixed(1)+'px';

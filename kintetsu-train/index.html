@@ -264,8 +264,13 @@
   .tblock.rapid{background:#c8102e}
   .tblock .rjp{
     position:absolute;font-family:var(--font-sign);font-weight:900;line-height:1;white-space:nowrap;
-    color:#fffdf6;letter-spacing:0;
+    color:#fffdf6;letter-spacing:0;-webkit-text-stroke:.018em currentColor;
   }
+  /* 橿原神宮前：「橿原」を大書きし、後ろの「神宮前」をひとまわり小さく組む */
+  .dtail{font-size:76%;line-height:1;letter-spacing:0}
+  /* ワンマン：種別ブロックの上側の白い余白に、種別と同色の太文字で入れる */
+  .wband{position:absolute;left:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .wjp{font-family:var(--font-sign);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:.02em}
   .rvbox{
     position:absolute;display:flex;flex-direction:column;justify-content:space-between;align-items:center;
     background:#ffffff;overflow:hidden;box-sizing:border-box;padding:9% 0;
@@ -455,6 +460,7 @@
       <p class="hintline" id="lineNote">けいはんな線を選ぶと種別を出さず黒抜き（黒地に白文字）。回送・試運転・団体は赤抜き（赤地に白文字）になります。</p>
       <div class="switchrow">
         <label class="switch"><input type="checkbox" id="hanshinChk"> 阪神仕様（水色「快急」）</label>
+        <label class="switch"><input type="checkbox" id="wanmanChk"> ワンマン（種別の上の白地に表示）</label>
       </div>
       <p class="hintline" id="typeNote" style="display:none">けいはんな線の行先では、実物どおり種別を表示しません（種別なし）。</p>
     </div>
@@ -551,7 +557,7 @@ var TYPES = [
   {jp:'準急',     en:'SEMI-EXP.',      c:'#009944'},
   {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#009944', invbox:'head'},
   {jp:'普通',     en:'LOCAL',          c:'#0075c2'},
-  {jp:'ワンマン', en:'ONE-MAN',        c:'#0075c2'},
+  {jp:'ワンマン', en:'LOCAL',          c:'#0075c2', wanman:true},
   {jp:'回送',     en:'NOT IN SERVICE', c:'#1b1d17', plain:true},
   {jp:'試運転',   en:'TRIAL RUN',      c:'#1b1d17', plain:true},
   {jp:'臨時',     en:'EXTRA',          c:'#c0261f', plain:true, tone:'red'},
@@ -569,7 +575,7 @@ var DESTS = [
   {label:'奈良',                       main:'奈良',     en:'NARA',                grp:'nara'},
   {label:'京都',                       main:'京都',     en:'KYŌTO',               grp:'nara'},
   {label:'大和西大寺',                 main:'大和西大寺', en:'YAMATO-SAIDAIII',   grp:'nara'},
-  {label:'橿原神宮前',                 main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',  grp:'nara'},
+  {label:'橿原神宮前',                 main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',  grp:'nara', sp:'神宮前'},
   {label:'天理',                       main:'天理',     en:'TENRI',               grp:'nara'},
   {label:'生駒',                       main:'生駒',     en:'IKOMA',               grp:'nara'},
   {label:'学園前',                     main:'学園前',   en:'GAKUENMAE',           grp:'nara'},
@@ -643,6 +649,7 @@ var state = {
   mode:'side',
   hanshin:false,
   keihanna:false,
+  wanman:false,
   frames:[],
   cur:0,
   lastType:'快速急行',
@@ -663,17 +670,22 @@ function hsType(t){
   return !!(t && t.hanshin);
 }
 
-/* 幕の1コマ。k はけいはんな線（黒抜き）のコマかどうか */
+/* 幕の1コマ。k はけいはんな線（黒抜き）のコマかどうか。
+   ワンマンは種別ではなく「普通＋上段のワンマン」の組み合わせで作る */
 function mkFrame(typeName, destLabel, cut){
   var t = typeFor(typeName) || NONE_TYPE;
   var d = destLabel ? destFor(destLabel) : null;
   var keihanna = !!state.keihanna || !!(d && d.grp === 'keihanna');
   if(d && d.grp === 'keihanna' && !t.plain) t = NONE_TYPE;
+  var wan = false;
+  if(t.wanman){ wan = true; t = typeFor('普通') || NONE_TYPE; }
+  if(!wan && state.wanman && !t.plain && !t.none && !keihanna) wan = true;
   return {
     type:t,
     dest:d,
     cut: (cut === undefined ? (state.cutOn && state.mode === 'side' ? state.cutTo : '') : cut) || '',
     blank:false,
+    wanman:wan,
     k: keihanna
   };
 }
@@ -816,7 +828,7 @@ function measureText(text, size, weight, lsEm, family){
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
   /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ） */
-  return 0.345;
+  return 0.372;
 }
 
 function normalBlockHTML(t,x,y,w,h){
@@ -843,28 +855,41 @@ function normalBlockHTML(t,x,y,w,h){
   '</div>';
 }
 
+/* ワンマン：上側の白い余白に種別と同色の太文字で「ワンマン」、
+   その下の色枠に「普通 / LOCAL」（該当種別＋英語）を収める */
+function wanmanBlockHTML(t,x,y,w,h){
+  var bandH = h*0.315;
+  var boxY = bandH + h*0.012;
+  var boxH = h - boxY;
+  var wmSize = Math.min(bandH*0.76, (w*0.88)/4);
+  return '<div class="wband" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+bandH.toFixed(2)+'px;color:'+t.c+';">'+
+      '<span class="wjp" style="font-size:'+wmSize.toFixed(2)+'px">ワンマン</span>'+
+    '</div>'+
+    normalBlockHTML(t,x,y+boxY,w,boxH);
+}
+
 /* 4文字種別の左右反転レイアウト。
    invFirst=false（快速急行）: 左に白の大書き「快速」＋右に白抜き縦書き「急行」
    invFirst=true（区間急行・区間準急・区間快速）: 左に白抜き縦書き「区間」＋右に白の大書き「急行」など */
 function splitBlockHTML(t,x,y,w,h,invFirst){
-  var padX = w*0.045;
-  var gap = w*0.050;
-  /* 実物どおり、白抜き枠は大書きの字の上端から下端まで（少し上下に振り出す）。
-     大書きは種別枠の縦いっぱいまで高く取り、入りきらない分は長体（scaleX）で横に詰める */
-  var inkH = h*0.68, inkTop = h*0.07;
+  var padX = w*0.026;
+  var gap = w*0.038;
+  /* 実物どおり、白抜き枠は細めに抑え、大書きの字は種別枠の縦いっぱいまで高く・太く取る。
+     白抜き枠の上下は大書きの字の上端〜下端に合わせる */
+  var inkH = h*0.735, inkTop = h*0.045;
   var rap = inkH/0.86;
-  var boxW = h*0.27;
-  var boxH = h*0.71;
-  var boxTop = h*0.05;
+  var boxW = h*0.225;
+  var boxH = h*0.660;
+  var boxTop = h*0.052;
   var avail = w - padX*2 - gap - boxW;
-  var sx = Math.min(0.86, avail/(2*rap));
+  var sx = Math.min(0.95, avail/(2*rap));
   if(sx < 0.40) sx = 0.40;
   var bigW = 2*rap*sx;
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
   var top = inkTop - rap*0.14;
-  var vSize = boxH*0.40;   /* 上下に余白を残して枠の中央に収める */
-  var vScaleX = Math.min(0.92, (boxW*0.84)/vSize); /* 枠の幅に合わせて横だけ詰める */
+  var vSize = boxH*0.37;   /* 上下に余白を残して枠の中央に収める */
+  var vScaleX = Math.min(0.92, (boxW*0.82)/vSize); /* 枠の幅に合わせて横だけ詰める */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
   var bigLeft = invFirst ? left + boxW + gap : left;
@@ -940,12 +965,19 @@ function destHTML(f,x,y,w,h,H,cut,maru){
   /* 行き先と同じ駅の「この車両 ○○まで」は矛盾するので出さない */
   var destName = d.label || ((d.pre || '') + (d.main || ''));
   if(cut && String(f.cut || '') === destName) cut = '';
+  /* 橿原神宮前：実物どおり「橿原」を大きく、後ろの「神宮前」をひとまわり小さく */
+  var TAILR = 0.76;
+  var head = main, tail = '';
+  if(d.sp && main.length > d.sp.length && main.slice(-d.sp.length) === d.sp){
+    head = main.slice(0, -d.sp.length);
+    tail = d.sp;
+  }
   /* 切り離し注記は行き先・英語の下に回すので、行き先は全幅を使う */
   var cutCol = 0;
   var dw = w;
   /* 2文字の行き先は実物どおり字間を広げる（見た目0.65em）が、
      前面幕のように幕の縦が高いコマでもはみ出さないよう、字の大きさは幅からも決める */
-  var twoChar = !pre && main.length === 2;
+  var twoChar = !pre && !tail && main.length === 2;
   var TWO_GAP = 0.65; /* 2文字の字間（em） */
   var cap = cut ? H*0.62 : H*0.70;
   if(twoChar) cap = Math.min(cap, dw*0.86/(2 + TWO_GAP));
@@ -955,7 +987,8 @@ function destHTML(f,x,y,w,h,H,cut,maru){
   function widthAt(s, extra){
     var ww = 0;
     if(pre) ww += measureText(pre, s*preR, 800, 0, FAM) + s*gapEm;
-    ww += measureText(main, s, 900, 0, FAM) + Math.max(0, main.length-1)*(baseLsEm*s + (extra||0));
+    ww += measureText(head, s, 900, 0, FAM) + Math.max(0, head.length-1)*(baseLsEm*s + (extra||0));
+    if(tail) ww += measureText(tail, s*TAILR, 900, 0, FAM) + Math.max(0, tail.length-1)*(baseLsEm*s*TAILR + (extra||0)) + s*0.02;
     return ww;
   }
   /* 長い行き先でもフォントサイズ（縦の高さ）は落とさず、長体（scaleX）で横に収める */
@@ -1026,7 +1059,7 @@ function destHTML(f,x,y,w,h,H,cut,maru){
   var lineTf = kx < 1 ? 'transform:scaleX('+kx.toFixed(3)+');transform-origin:50% 50%;' : '';
   return '<div class="dwrap'+(f.k?' ondark':'')+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;padding-right:'+cutCol.toFixed(2)+'px">'+
     '<div class="dline" style="'+lineTf+'">'+preHTML+
-      '<span class="dmain" style="font-size:'+s.toFixed(2)+'px;letter-spacing:'+lsMain.toFixed(2)+'px;margin-right:'+(-lsMain).toFixed(2)+'px;'+famStyle+'">'+esc(main)+'</span>'+
+      '<span class="dmain" style="font-size:'+s.toFixed(2)+'px;letter-spacing:'+lsMain.toFixed(2)+'px;margin-right:'+(-lsMain).toFixed(2)+'px;'+famStyle+'">'+esc(head)+(tail ? '<span class="dtail">'+esc(tail)+'</span>' : '')+'</span>'+
     '</div>'+
     '<div class="den" style="font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;margin-top:'+(H*0.018).toFixed(2)+'px;'+famStyle+'">'+esc(en)+'</div>'+
     cutHTML+
@@ -1055,6 +1088,7 @@ function frameHTML(f, W, H){
     if(blockW > 0){
       if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
       else if(t.invbox) parts.push(splitBlockHTML(t,blockX,blockY,blockW,blockH,t.invbox==='head'));
+      else if(f.wanman) parts.push(wanmanBlockHTML(t,blockX,blockY,blockW,blockH));
       else parts.push(normalBlockHTML(t,blockX,blockY,blockW,blockH));
     }
     var destX = isNone ? W*0.035 : blockX + blockW + W*0.014;
@@ -1259,7 +1293,8 @@ function buildTypeChips(){
     b.appendChild(document.createTextNode(t.jp));
     b.addEventListener('click', function(){
       stopShow();
-      if(!t.plain && !t.none) state.lastType = t.jp;
+      if(t.wanman) state.wanman = true;
+      if(!t.plain && !t.none && !t.wanman) state.lastType = t.jp;
       if(t.plain){ useFrame({type:t, dest:null, cut:'', k:state.keihanna}); return; }
       var cur = state.frames[state.cur];
       var d = cur && cur.dest ? cur.dest.label : '大阪難波';
@@ -1360,9 +1395,13 @@ function syncUI(){
 
   var tchips = document.querySelectorAll('#typeChips .chip');
   for(var i=0;i<tchips.length;i++){
-    var on = !cur.blank && tchips[i].getAttribute('data-type') === t.jp;
+    var tn = tchips[i].getAttribute('data-type');
+    var on = !cur.blank && tn === t.jp;
+    if(tn === 'ワンマン') on = !cur.blank && !!cur.wanman;
     tchips[i].classList.toggle('sel', on);
   }
+  var wmChk = document.getElementById('wanmanChk');
+  if(wmChk){ wmChk.checked = !!cur.wanman; state.wanman = !!cur.wanman; }
   document.getElementById('blankChip').classList.toggle('sel', !!cur.blank);
   var dchips = document.querySelectorAll('#destChips .chip');
   for(var j=0;j<dchips.length;j++){
@@ -1487,6 +1526,18 @@ document.getElementById('hanshinChk').addEventListener('change', function(){
   state.hanshin = this.checked;
   stopShow();
   buildStrip(true);
+});
+
+document.getElementById('wanmanChk').addEventListener('change', function(){
+  state.wanman = this.checked;
+  stopShow();
+  var cur = state.frames[state.cur];
+  if(cur && !cur.blank){
+    if(this.checked && (cur.type.plain || cur.type.none)) cur.type = typeFor('普通') || cur.type;
+    cur.wanman = this.checked && !cur.type.plain && !cur.type.none && !cur.type.hanshin && !cur.k;
+    buildStrip(true);
+    syncUI();
+  }
 });
 
 document.getElementById('cutChk').addEventListener('change', function(){
