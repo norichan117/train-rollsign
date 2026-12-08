@@ -517,8 +517,9 @@ var TYPES = [
   {jp:'準急',     en:'SEMI-EXP.',      c:'#00a05a'},
   {jp:'区間準急', en:'SUB. SEMI-EXP.', c:'#00a05a'},
   {jp:'普通',     en:'LOCAL',          c:'#00a2dc'},
-  {jp:'回送',     en:'OUT OF SERVICE', c:'#3c3c3c', plain:true},
-  {jp:'試運転',   en:'TEST RUN',       c:'#3c3c3c', plain:true},
+  {jp:'回送',     en:'NOT IN SERVICE', c:'#3c3c3c', plain:true},
+  {jp:'試運転',   en:'TRIAL RUN',      c:'#3c3c3c', plain:true},
+  {jp:'団体',     en:'CHARTER',        c:'#3c3c3c', plain:true},
   {jp:'臨時',     en:'EXTRA',          c:'#e60012', plain:true}
 ];
 /* 種別枠（border）を描かない種別 */
@@ -667,8 +668,8 @@ var DESTS = [
   /* ---- 特殊 ---- */
   {grp:'特殊', label:'白幕', main:'', en:'', sys:'', to:'', blank:true},
   /* 回送・試運転は種別チップで選ぶ（行き先は表示しない）ので、行き先チップには出さない */
-  {grp:'特殊', main:'回送',   en:'OUT OF SERVICE', sys:'', to:'回送', chip:false},
-  {grp:'特殊', main:'試運転', en:'TEST RUN',       sys:'', to:'試運転', chip:false}
+  {grp:'特殊', main:'回送',   en:'NOT IN SERVICE', sys:'', to:'回送', chip:false},
+  {grp:'特殊', main:'試運転', en:'TRIAL RUN',      sys:'', to:'試運転', chip:false}
 ];
 
 /* 大阪上本町からの実際の経路（分岐先まで） */
@@ -1059,8 +1060,11 @@ function frameHTML(f, flip){
   var hasType = !!(f.type.jp && f.type.jp.length);
   var plain = !!PLAIN_TYPES[f.type.jp];
   var tboxStyle = '--c:'+f.type.c+';';
-  var pre = f.dest.pre ? '<span class="dpre">'+esc(f.dest.pre)+'</span>' : '';
-  return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(f.dest.pre||'')+'" data-main="'+esc(f.dest.main)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'">'+
+  /* 冠称「大和」は「大阪」と同じく小さく組む（大和西大寺・大和八木など） */
+  var dpre = f.dest.pre || '', dmain = f.dest.main || '';
+  if(!dpre && dmain.indexOf('大和') === 0 && dmain.length > 2){ dpre = '大和'; dmain = dmain.slice(2); }
+  var pre = dpre ? '<span class="dpre">'+esc(dpre)+'</span>' : '';
+  return '<div class="'+cls+'" data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-den="'+esc(f.dest.en)+'" data-stops="'+esc(f.stops||'')+'">'+
     '<div class="finner'+(noStops?' nostops':'')+'">'+
       '<div class="fmain">'+
         (hasType ?
@@ -1069,7 +1073,7 @@ function frameHTML(f, flip){
           '<div class="tb-bot"><i class="trule"></i><div class="ten">'+esc(f.type.en)+'</div></div>'+
         '</div>' : '')+
         '<div class="fdest'+(pre?'':' solo')+'">'+
-          '<div class="dline">'+pre+'<span class="dmain">'+esc(f.dest.main)+'</span></div>'+
+          '<div class="dline">'+pre+'<span class="dmain">'+esc(dmain)+'</span></div>'+
           '<div class="den">'+esc(f.dest.en)+'</div>'+
         '</div>'+
       '</div>'+
