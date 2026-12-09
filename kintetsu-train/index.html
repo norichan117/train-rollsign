@@ -269,7 +269,13 @@
       radial-gradient(130% 160% at 27% -8%, #e24243 0%, #b3161f 44%, #8a0b12 100%);
     background-color:#b3161f;
   }
-  .frame.kblack .filmtex,.frame.kred .filmtex{opacity:.3}
+  /* 大阪メトロ：丸ゴシック×黒地（黒地に白文字） */
+  .frame.mblack{
+    background:
+      radial-gradient(130% 160% at 27% -8%, #34383b 0%, #1b1e20 36%, #0a0b0c 100%);
+    background-color:#0d0e0f;
+  }
+  .frame.kblack .filmtex,.frame.kred .filmtex,.frame.mblack .filmtex{opacity:.3}
   .dwrap.ondark .dmain,.dwrap.ondark .dpre,.dwrap.ondark .den{color:#fbfaf2}
   .dwrap.ondark .dcut{color:#ffe2db}
   .filmtex{
@@ -331,6 +337,8 @@
   }
   .dline{display:flex;align-items:flex-start;justify-content:center;white-space:nowrap;line-height:1}
   .dline.dpartsline{align-items:center}
+  /* 大阪メトロの天神橋筋六丁目：小書き（神橋筋・丁目）を大書き（天・六）の下端に揃える */
+  .frame.mblack .dline.dpartsline,.frame.mblack .dparts{align-items:baseline}
   .dparts{display:inline-flex;align-items:center;transform-origin:50% 50%;line-height:1}
   .dpart{display:inline-block;font-family:var(--font-sign);font-weight:900;line-height:1;color:#15170f;white-space:nowrap}
   .dpartgap{display:inline-block;flex:none;height:1px}
@@ -964,6 +972,13 @@ function measureText(text, size, weight, lsEm, family){
   return w;
 }
 
+/* 基準線から字面（インク）の下端までの距離。大書きと小書きの下端を揃えるために使う */
+function inkDesc(text, size, weight, family){
+  if(!text) return 0;
+  MCTX.font = weight + ' ' + size + 'px ' + (family || FONT_SIGN);
+  return MCTX.measureText(text).actualBoundingBoxDescent || 0;
+}
+
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
   /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ） */
@@ -1197,8 +1212,10 @@ function cutNoteHTML(f, dw, H){
     '<span style="margin-left:'+gapPx.toFixed(2)+'px">まで</span></div>';
 }
 
-function destHTML(f,x,y,w,h,H,cut,maru){
-  /* 阪神の快急は行き先（日本語・英語）も「快急」と同じ丸ゴシック・同じ太さで組む */
+function destHTML(f,x,y,w,h,H,cut,maru,metro){
+  /* 阪神の快急は行き先（日本語・英語）も「快急」と同じ丸ゴシック・同じ太さで組む。
+     大阪メトロの行先も丸ゴシックで組む */
+  maru = maru || !!metro;
   var FAM = maru ? FONT_MARU : null;
   var W_MAIN = maru ? MARU_W : 900;
   var W_PRE  = maru ? MARU_W : 800;
@@ -1291,17 +1308,30 @@ function destHTML(f,x,y,w,h,H,cut,maru){
       natP += measureText(parts[pi][0], s*parts[pi][1], W_MAIN, 0, FAM) + (pi ? pSep : 0);
     }
     var pSX = Math.min(1, (dw*0.995)/Math.max(1,natP));
+    /* 大阪メトロの天神橋筋六丁目：小書き（神橋筋・丁目）の字面の下端を大書き（天・六）の下端に揃える */
+    var pRefD = null;
+    if(metro){
+      for(pi=0; pi<parts.length; pi++){
+        if(parts[pi][1] >= 1){ pRefD = inkDesc(parts[pi][0], s*parts[pi][1], W_MAIN, FAM); break; }
+      }
+      if(pRefD === null) pRefD = inkDesc(parts[0][0], s*parts[0][1], W_MAIN, FAM);
+    }
     var bits = [];
     for(pj=0; pj<parts.length; pj++){
+      var pDy = 0;
+      if(metro && parts[pj][1] < 1){
+        pDy = pRefD - inkDesc(parts[pj][0], s*parts[pj][1], W_MAIN, FAM);
+      }
+      var pTr = pDy ? ('transform:translateY('+pDy.toFixed(2)+'px);') : '';
       if(pj) bits.push('<i class="dpartgap" style="width:'+pSep.toFixed(2)+'px"></i>');
-      bits.push('<span class="dpart" style="font-size:'+(s*parts[pj][1]).toFixed(2)+'px;'+famStyle+'">'+esc(parts[pj][0])+'</span>');
+      bits.push('<span class="dpart" style="font-size:'+(s*parts[pj][1]).toFixed(2)+'px;'+pTr+famStyle+'">'+esc(parts[pj][0])+'</span>');
     }
     partsHTML = '<span class="dparts" style="transform:scaleX('+pSX.toFixed(3)+')">'+bits.join('')+'</span>';
   }
 
   var preHTML = pre ? '<span class="dpre" style="font-size:'+preSize.toFixed(2)+'px;margin-right:'+preGap.toFixed(2)+'px;'+famStyle+'">'+esc(pre)+'</span>' : '';
   var lineTf = kx < 1 ? 'transform:scaleX('+kx.toFixed(3)+');transform-origin:50% 50%;' : '';
-  return '<div class="dwrap'+(f.k?' ondark':'')+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;padding-right:'+cutCol.toFixed(2)+'px">'+
+  return '<div class="dwrap'+((f.k||metro)?' ondark':'')+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;padding-right:'+cutCol.toFixed(2)+'px">'+
     '<div class="dline'+(parts?' dpartsline':'')+'" style="'+lineTf+'">'+
       (parts ? partsHTML : preHTML+
       '<span class="dmain" style="font-size:'+s.toFixed(2)+'px;letter-spacing:'+lsMain.toFixed(2)+'px;margin-right:'+(-lsMain).toFixed(2)+'px;'+famStyle+'">'+esc(head)+(tail ? '<span class="dtail">'+esc(tail)+'</span>' : '')+'</span>')+
@@ -1318,7 +1348,9 @@ function frameHTML(f, W, H){
   var keihanna = !!f.k;
   /* けいはんな線は種別なしの黒抜き（黒地に白文字）。
      回送・試運転・臨時・団体・貸切などの特殊表示だけ赤抜き（赤地に白文字） */
+  var metro = !!(f.dest && f.dest.grp === 'metro');
   if(!f.blank && keihanna) cls += special ? ' kred' : ' kblack';
+  if(!f.blank && metro && !keihanna) cls += ' mblack';
   var innerHTML = '';
   if(f.blank){
     innerHTML = '';
@@ -1352,7 +1384,7 @@ function frameHTML(f, W, H){
     var destX = isNone ? W*0.035 : blockX + blockW + W*0.014;
     var destW = W - destX - (isNone ? W*0.035 : W*0.016);
     var cut = state.mode === 'side' && !!f.cut;
-    if(f.dest) parts.push(destHTML(f,destX,blockY,destW,blockH,H,cut,isHs));
+    if(f.dest) parts.push(destHTML(f,destX,blockY,destW,blockH,H,cut,isHs,metro));
     innerHTML = parts.join('');
     }
   }
