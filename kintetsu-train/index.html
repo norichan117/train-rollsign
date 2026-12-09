@@ -1337,7 +1337,9 @@ function frameHTML(f, W, H){
     }else{
     /* 種別ボックスの上端・左端は幕の端にぴったり接する（余白なし） */
     var blockH = H, blockY = 0, blockX = 0;
-    var frac = isNone ? 0 : (frontHs ? 0.40 : (isHs ? 0.315 : blockFrac(bt)));
+    /* 側面の阪神「快急」も、種別枠の横幅は近鉄の種別枠と完全に同じ（blockFrac）。
+       前面幕の阪神快速急行だけは従来どおり 0.40 のまま */
+    var frac = isNone ? 0 : (frontHs ? 0.40 : blockFrac(bt));
     var blockW = frac*W;
     var parts = [];
     if(blockW > 0){
