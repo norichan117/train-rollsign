@@ -1053,6 +1053,11 @@ function shapeInside(m, x, y){
     const half = (y-apexY)/(g.bot-apexY) * (FX1-cx);
     return y < g.bot - 2 && Math.abs(x-cx) <= half - 4;
   }
+  if(p === "cross"){
+    const t = Math.min(1, Math.abs(x-cx)/(cx-FX0));
+    const halfH = (g.cy-g.top)*(1-t);
+    return Math.abs(y-g.cy) <= halfH - 3;
+  }
   return x > FX0 + 3 && x < FX1 - 3 && y > g.top + 2 && y < g.bot - 2;
 }
 
@@ -1063,7 +1068,7 @@ function fitSize(name, slot, cap, m){
   let units = 0;
   parts.forEach(function(p){ units += Array.from(p.txt).length * LEAD * (p.big?1:SMALL); });
   const cy = (slot.y0 + slot.y1)/2;
-  const needFit = (m.patName==="maru"||m.patName==="colormaru"||m.patName==="daiya"||m.patName==="colordaiya"||m.patName==="house"||m.patName==="triangle");
+  const needFit = (m.patName==="maru"||m.patName==="colormaru"||m.patName==="daiya"||m.patName==="colordaiya"||m.patName==="house"||m.patName==="triangle"||m.patName==="cross");
   let size = Math.min(cap, (slot.y1-slot.y0)/units, slot.w*0.95);
   if(!needFit) return size;
   const test = function(sz){
