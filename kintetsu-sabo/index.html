@@ -1572,6 +1572,7 @@ const B_BANDS = [
 const B_FONTS = [["gothic","ゴシック"],["maru","丸ゴシック"],["hand","手塗り風"]];
 
 let builderBuilt = false;
+const patCvs = [];
 function buildBuilder(){
   if(builderBuilt) return;
   builderBuilt = true;
@@ -1620,6 +1621,7 @@ function buildBuilder(){
     b.appendChild(sp);
     b.onclick = function(){ builder.pattern = p; applyBuilder(); };
     bp.appendChild(b);
+    patCvs.push({ cv: cv, pattern: p });
     drawPlate(cv, { type:"普通", color: builder.color, pattern:p, names:["難波","奈良"], single:false, band:"none" }, { px: 80 });
   });
 
@@ -1742,6 +1744,9 @@ function updateBuilderUI(){
   $("bA2").parentElement.classList.toggle("hide", builder.single);
   $("bArrow").classList.toggle("hide", builder.single);
   $("bBNames").classList.toggle("hide", builder.bMode !== "other");
+  patCvs.forEach(function(o){
+    drawPlate(o.cv, { type:"普通", color: builder.color, pattern:o.pattern, names:["難波","奈良"], single:false, band:"none" }, { px: 80 });
+  });
   $("bScale").value = Math.round(builder.scale*100);
   $("bScaleVal").textContent = Math.round(builder.scale*100) + "%";
   $("bShift").value = Math.round((builder.shift/0.04)*100);
