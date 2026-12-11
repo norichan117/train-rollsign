@@ -159,7 +159,7 @@ a{color:#7cc4ff}
   background:#f6f2e6;color:var(--ink);border:2px solid var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;
 }
-.cn.pr .bdg .r1{display:flex;align-items:flex-start;gap:4px;line-height:1;max-width:100%}
+.cn.pr .bdg .r1{display:flex;align-items:flex-start;gap:6px;line-height:1;max-width:100%}
 .cn.pr .bdg .pre{display:flex;flex-direction:column;align-items:center;letter-spacing:0;line-height:.96;margin-top:3px}
 .cn.pr .bdg .pre i{font-style:normal;display:block}
 .cn.pr .bdg .main{font-size:40px;letter-spacing:-.05em}
@@ -1137,10 +1137,10 @@ const KT = (() => {
     const nm = (t.type === '特急') ? trainName(t) : '';
     const inner = BADGE_W - 16;
     const preArr = d.pre ? d.pre.split('') : [];
-    let mainFs = 40, preFs = 20, nameFs = 0;
+    let mainFs = 40, preFs = 19, nameFs = 0;
     const preW = preArr.length ? measure(preArr[0], preFs) + 4 : 0;
     const fits = (m) => measure(d.main, m) + preW + 4 + (nm && nameFs ? measure(nm, nameFs) : 0);
-    if (measure(d.main, mainFs) + preW + 4 > inner) { mainFs = 36; preFs = 18; }
+    if (measure(d.main, mainFs) + preW + 4 > inner) { mainFs = 36; preFs = 17; }
     if (nm) {
       nameFs = 9.5;
       if (fits(mainFs) > inner) { mainFs = 34; if (fits(mainFs) > inner) mainFs = 30; }
