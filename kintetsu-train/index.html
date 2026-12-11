@@ -470,7 +470,7 @@
     <div class="mark">近</div>
     <div>
       <h1>近鉄 車体型 方向幕</h1>
-      <p>側面幕・前面幕／大阪・名古屋・南大阪・けいはんな</p>
+      <p>側面幕・前面幕／大阪・名古屋・伊賀・桑名方面の支線・信貴・南大阪・けいはんな</p>
     </div>
   </div>
   <div class="tools">
@@ -683,7 +683,7 @@ var DESTS = [
   {label:'尼崎',                       main:'尼崎',     en:'AMAGASAKI',           grp:'hanshin'},
   {label:'西九条',                     main:'西九条',   en:'NISHIKUJŌ',           grp:'hanshin'},
   {label:'桜川',                       main:'桜川',     en:'SAKURAGAWA',          grp:'hanshin'},
-  /* 大阪線・山田線・鳥羽線・志摩線 */
+  /* 大阪線（布施〜名張・青山町） */
   {label:'布施',                       main:'布施',     en:'FUSE',                grp:'osaka'},
   {label:'高安',                       main:'高安',     en:'TAKAYASU',            grp:'osaka'},
   {label:'河内国分',     pre:'河内', main:'国分',     en:'KAWACHI-KOKUBU',      grp:'osaka'},
@@ -696,18 +696,12 @@ var DESTS = [
   {label:'東青山',                     main:'東青山',   en:'HIGASHI-AOYAMA',      grp:'osaka'},
   {label:'名張',                       main:'名張',     en:'NABARI',              grp:'osaka'},
   {label:'青山町',                     main:'青山町',   en:'AOYAMACHŌ',           grp:'osaka'},
-  {label:'伊賀神戸',                   main:'伊賀神戸', en:'IGA-KŌBE',            grp:'osaka'},
-  {label:'伊勢中川',                   main:'伊勢中川', en:'ISE-NAKAGAWA',        grp:'osaka'},
-  {label:'中川',                       main:'中川',     en:'NAKAGAWA',            grp:'osaka'},
-  {label:'松阪',                       main:'松阪',     en:'MATSUSAKA',           grp:'osaka'},
-  {label:'宇治山田',                   main:'宇治山田', en:'UJIYAMADA',           grp:'osaka'},
-  {label:'五十鈴川',                   main:'五十鈴川', en:'ISUZUGAWA',           grp:'osaka'},
-  {label:'鳥羽',                       main:'鳥羽',     en:'TOBA',                grp:'osaka'},
-  {label:'賢島',                       main:'賢島',     en:'KASHIKOJIMA',         grp:'osaka'},
-  /* 名古屋線・湯の山線・鈴鹿線・山田線 */
+  /* 名古屋線・山田線・鳥羽線・志摩線（名古屋・伊勢方面。幕は「近鉄」を付けない） */
   {label:'名古屋',                     main:'名古屋',   en:'NAGOYA',              grp:'nagoya'},
+  {label:'蟹江',                       main:'蟹江',     en:'KANIE',               grp:'nagoya'},
   {label:'弥富',                       main:'弥富',     en:'YATOMI',              grp:'nagoya'},
   {label:'桑名',                       main:'桑名',     en:'KUWANA',              grp:'nagoya'},
+  {label:'富田',                       main:'富田',     en:'TOMIDA',              grp:'nagoya'},
   {label:'富吉',                       main:'富吉',     en:'TOMIYOSHI',           grp:'nagoya'},
   {label:'四日市',                     main:'四日市',   en:'YOKKAICHI',           grp:'nagoya'},
   {label:'塩浜',                       main:'塩浜',     en:'SHIOHAMA',            grp:'nagoya'},
@@ -716,11 +710,59 @@ var DESTS = [
   {label:'白塚',                       main:'白塚',     en:'SHIRATSUKA',          grp:'nagoya'},
   {label:'津',                         main:'津',       en:'TSU',                 grp:'nagoya'},
   {label:'津新町',                     main:'津新町',   en:'TSUSHINMACHI',        grp:'nagoya'},
+  {label:'久居',                       main:'久居',     en:'HISAI',               grp:'nagoya'},
+  {label:'伊勢中川',                   main:'伊勢中川', en:'ISE-NAKAGAWA',        grp:'nagoya'},
+  {label:'中川',                       main:'中川',     en:'NAKAGAWA',            grp:'nagoya'},
+  {label:'松阪',                       main:'松阪',     en:'MATSUSAKA',           grp:'nagoya'},
   {label:'明星',                       main:'明星',     en:'MYŌJŌ',               grp:'nagoya'},
   {label:'宮町',                       main:'宮町',     en:'MIYAMACHI',           grp:'nagoya'},
-  {label:'菰野',                       main:'菰野',     en:'KOMONO',              grp:'nagoya'},
-  {label:'湯の山温泉',                 main:'湯の山温泉', en:'YUNOYAMA-ONSEN',    grp:'nagoya'},
-  {label:'平田町',                     main:'平田町',   en:'HIRATACHŌ',           grp:'nagoya'},
+  {label:'伊勢市',                     main:'伊勢市',   en:'ISE-SHI',             grp:'nagoya'},
+  {label:'宇治山田',                   main:'宇治山田', en:'UJIYAMADA',           grp:'nagoya'},
+  {label:'五十鈴川',                   main:'五十鈴川', en:'ISUZUGAWA',           grp:'nagoya'},
+  {label:'鳥羽',                       main:'鳥羽',     en:'TOBA',                grp:'nagoya'},
+  {label:'志摩磯部',                   main:'志摩磯部', en:'SHIMA-ISOBE',         grp:'nagoya'},
+  {label:'鵜方',                       main:'鵜方',     en:'UGATA',               grp:'nagoya'},
+  {label:'賢島',                       main:'賢島',     en:'KASHIKOJIMA',         grp:'nagoya'},
+  /* 伊賀線（伊賀上野〜伊賀神戸） */
+  {label:'伊賀上野',                   main:'伊賀上野', en:'IGA-UENO',            grp:'iga'},
+  {label:'上野市',                     main:'上野市',   en:'UENO-SHI',            grp:'iga'},
+  {label:'伊賀神戸',                   main:'伊賀神戸', en:'IGA-KŌBE',            grp:'iga'},
+  {label:'伊賀上野—伊賀神戸',          main:'伊賀上野—伊賀神戸', en:'IGA-UENO - IGA-KŌBE', grp:'iga', parts:[['伊賀上野',1],['—',0.55],['伊賀神戸',1]]},
+  {label:'上野市—伊賀神戸',            main:'上野市—伊賀神戸',   en:'UENO-SHI - IGA-KŌBE', grp:'iga', parts:[['上野市',1],['—',0.55],['伊賀神戸',1]]},
+  /* 養老線（桑名〜大垣〜揖斐・全列車ワンマン） */
+  {label:'多度',                       main:'多度',     en:'TADO',                grp:'yoro'},
+  {label:'駒野',                       main:'駒野',     en:'KOMANO',              grp:'yoro'},
+  {label:'養老',                       main:'養老',     en:'YŌRŌ',                grp:'yoro'},
+  {label:'大垣',                       main:'大垣',     en:'ŌGAKI',               grp:'yoro'},
+  {label:'揖斐',                       main:'揖斐',     en:'IBI',                 grp:'yoro'},
+  {label:'桑名—大垣',                  main:'桑名—大垣',   en:'KUWANA - ŌGAKI',    grp:'yoro', wan:true, parts:[['桑名',1],['—',0.55],['大垣',1]]},
+  {label:'大垣—揖斐',                  main:'大垣—揖斐',   en:'ŌGAKI - IBI',       grp:'yoro', wan:true, parts:[['大垣',1],['—',0.55],['揖斐',1]]},
+  /* 北勢線（西桑名〜阿下喜・全列車ワンマン） */
+  {label:'西桑名',                     main:'西桑名',   en:'NISHI-KUWANA',        grp:'hokusei'},
+  {label:'東員',                       main:'東員',     en:'TŌIN',                grp:'hokusei'},
+  {label:'楚原',                       main:'楚原',     en:'SOHARA',              grp:'hokusei'},
+  {label:'阿下喜',                     main:'阿下喜',   en:'AGEKI',               grp:'hokusei'},
+  {label:'西桑名—阿下喜',              main:'西桑名—阿下喜', en:'NISHI-KUWANA - AGEKI', grp:'hokusei', wan:true, parts:[['西桑名',1],['—',0.55],['阿下喜',1]]},
+  /* 湯の山線（四日市〜湯の山温泉・全列車ワンマン） */
+  {label:'菰野',                       main:'菰野',     en:'KOMONO',              grp:'yunoyama'},
+  {label:'湯の山温泉',                 main:'湯の山温泉', en:'YUNOYAMA-ONSEN',    grp:'yunoyama'},
+  {label:'四日市—湯の山温泉',          main:'四日市—湯の山温泉', en:'YOKKAICHI - YUNOYAMA-ONSEN', grp:'yunoyama', wan:true, parts:[['四日市',1],['—',0.55],['湯の山温泉',1]]},
+  /* 鈴鹿線（伊勢若松〜平田町・全列車ワンマン） */
+  {label:'柳',                         main:'柳',       en:'YANAGI',              grp:'suzuka'},
+  {label:'鈴鹿市',                     main:'鈴鹿市',   en:'SUZUKA-SHI',          grp:'suzuka'},
+  {label:'三日市',                     main:'三日市',   en:'MIKAICHI',            grp:'suzuka'},
+  {label:'平田町',                     main:'平田町',   en:'HIRATACHŌ',           grp:'suzuka'},
+  {label:'伊勢若松—平田町',            main:'伊勢若松—平田町',   en:'ISE-WAKAMATSU - HIRATACHŌ', grp:'suzuka', wan:true, parts:[['伊勢若松',1],['—',0.55],['平田町',1]]},
+  /* 内部線・八王子線（四日市〜内部／日永〜西日野・全列車ワンマン） */
+  {label:'内部',                       main:'内部',     en:'UTSUBE',              grp:'naibu'},
+  {label:'西日野',                     main:'西日野',   en:'NISHIHINO',           grp:'naibu'},
+  {label:'四日市—内部',                main:'四日市—内部', en:'YOKKAICHI - UTSUBE', grp:'naibu', wan:true, parts:[['四日市',1],['—',0.55],['内部',1]]},
+  {label:'四日市—西日野',              main:'四日市—西日野', en:'YOKKAICHI - NISHIHINO', grp:'naibu', wan:true, parts:[['四日市',1],['—',0.55],['西日野',1]]},
+  /* 信貴線（河内山本〜信貴山口・全列車車掌乗務） */
+  {label:'河内山本',     pre:'河内', main:'山本',     en:'KAWACHI-YAMAMOTO',    grp:'shigi'},
+  {label:'服部川',                     main:'服部川',   en:'HATTORIGAWA',         grp:'shigi'},
+  {label:'信貴山口',                   main:'信貴山口', en:'SHIGISAN-GUCHI',      grp:'shigi'},
+  {label:'河内山本—信貴山口',          main:'河内山本—信貴山口', en:'KAWACHI-YAMAMOTO - SHIGISAN-GUCHI', grp:'shigi', parts:[['河内山本',1],['—',0.55],['信貴山口',1]]},
   /* 南大阪線・長野線・吉野線・御所線 */
   {label:'大阪阿部野橋', pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI',    grp:'minami'},
   {label:'河内天美',     pre:'河内', main:'天美',     en:'KAWACHI-AMAMI',       grp:'minami'},
@@ -808,8 +850,15 @@ var DESTS = [
 var GRP_LABEL = {
   nara:'奈良・京都・橿原・天理',
   hanshin:'阪神直通',
-  osaka:'大阪線・山田・鳥羽・志摩',
-  nagoya:'名古屋・湯の山・鈴鹿',
+  osaka:'大阪線・名張・青山町',
+  nagoya:'名古屋・山田・鳥羽・志摩',
+  iga:'伊賀線',
+  yoro:'養老線',
+  hokusei:'北勢線',
+  yunoyama:'湯の山線',
+  suzuka:'鈴鹿線',
+  naibu:'内部・八王子線',
+  shigi:'信貴線',
   minami:'南大阪・長野・吉野・御所',
   domyoji:'道明寺線',
   tawaramoto:'田原本線',
