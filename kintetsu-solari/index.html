@@ -227,7 +227,8 @@ a{color:#7cc4ff}
 }
 .cn.pr .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
 .cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block}
-.cn.pr .bdg .ty.wide{display:flex;justify-content:space-between;width:100%;padding:0 6px}
+/* 2文字の種別フラップは実物どおり中央に寄せて、文字の間に1字近い空白を入れる（特　急・普　通） */
+.cn.pr .bdg .ty.wide{display:flex;justify-content:center;align-items:baseline;width:100%;padding:0 4px;column-gap:var(--tygap,.82em)}
 .cn.pr .bdg .ty.wide i{font-style:normal;display:block}
 .cn.pr .bdg .nm{letter-spacing:0;white-space:nowrap;line-height:1.1}
 .cn.pr .bdg .en{font-size:10px;letter-spacing:.05em;opacity:.95;margin-top:1px;white-space:nowrap}
@@ -1445,10 +1446,16 @@ const KT = (() => {
     const n = txt.length;
     /* 2文字は枠の左右いっぱいに離して組み、4文字（快速急行・区間急行・区間準急）は字間を詰めて1行に収める */
     const wide = n <= 2;
+    let gapEm = wide && n === 2 ? 0.82 : 0;   /* 2文字種別の中間の空白（全角0.82字分） */
     const ls = n >= 4 ? -0.045 : -0.02;
     let mainFs = n <= 2 ? 46 : 40;
-    const lineW = f => measure(txt, f) + (ls * f) * (n - 1);
+    const lineW = f => measure(txt, f) + (ls * f) * (n - 1) + (gapEm ? gapEm * f : 0);
     while (mainFs > 18 && lineW(mainFs) > inner) mainFs -= 0.5;
+    /* 列車名（ひのとり等）を並べるときは、空白を少し詰めて名前の場所を空ける */
+    if (nm && gapEm > 0.45) {
+      gapEm = 0.45;
+      while (mainFs > 18 && lineW(mainFs) > inner) mainFs -= 0.5;
+    }
     let nameFs = 0;
     if (nm) {
       nameFs = 11;
@@ -1460,7 +1467,7 @@ const KT = (() => {
     const tyHTML = wide
       ? [...txt].map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('')
       : esc(txt);
-    const tyStyle = 'font-size:' + mainFs.toFixed(1) + 'px;' + (wide ? '' : 'letter-spacing:' + ls + 'em');
+    const tyStyle = 'font-size:' + mainFs.toFixed(1) + 'px;' + (gapEm ? '--tygap:' + gapEm.toFixed(2) + 'em;' : '') + (wide ? '' : 'letter-spacing:' + ls + 'em');
     return '<span class="bdg" style="--ink:' + d.ink + '">' +
       '<span class="r1"><span class="ty' + (wide ? ' wide' : '') + '" style="' + tyStyle + '">' + tyHTML + '</span>' +
       (nameFs ? '<span class="nm" style="font-size:' + nameFs.toFixed(1) + 'px">' + esc(nm) + '</span>' : '') +

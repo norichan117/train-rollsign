@@ -912,11 +912,11 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const wpx = measure(str, size, bold, sxw) * DOT;
     text((cxPx - wpx / 2) / DOT, (cyPx - size * DOT / 2) / DOT, str, size, color, alpha, null, bold, sxw);
   }
-  function drawSpaced(leftPx, cyPx, str, size, color, alpha, bold, gapPx) {
+  function drawSpaced(leftPx, cyPx, str, size, color, alpha, bold, gapPx, sxw) {
     let px = leftPx;
     for (const ch of String(str)) {
-      const gw = glyph(ch, size, bold).w * DOT;
-      if (ch !== ' ') tMid(px + gw / 2, cyPx, ch, size, color, alpha, bold);
+      const gw = glyph(ch, size, bold, sxw).w * DOT;
+      if (ch !== ' ') tMidSX(px + gw / 2, cyPx, ch, size, color, alpha, bold, sxw);
       px += gw + gapPx;
     }
   }
@@ -1313,16 +1313,25 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const p = provinceOf(dest);
     const n = p.main.length || 1;
     const padX = 12;
+    /* 実物のブラウン管は行先の漢字が少し横長（平体ではなく横長体）。短い駅名ほど広く組む */
+    let sx = n <= 2 ? 1.22 : (n === 3 ? 1.18 : 1.15);
     /* 行先駅名は枠の高さいっぱい近くまで。短い駅名ほど大きく組む */
     const hFactor = n <= 2 ? 0.70 : (n === 3 ? 0.66 : 0.62);
     let size = Math.max(8, Math.floor(h * hFactor / DOT));
     for (let guard = 0; guard < 60; guard++) {
       const preW = p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0;
-      if (size <= 8 || measure(p.main, size, true) * DOT <= (w - padX * 2 - preW)) break;
+      if (size <= 8 || measure(p.main, size, true, sx) * DOT <= (w - padX * 2 - preW) * 0.97) break;
       size--;
     }
+    /* 長い駅名でどうしても入らないときは横長をゆるめて枠に収める */
+    if (p.main) {
+      const room = (w - padX * 2 - (p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0)) * 0.97;
+      const need = measure(p.main, size, true, sx) * DOT;
+      if (need > room && need > 0) sx = Math.max(0.84, sx * (room / need));
+    }
     const preSize = Math.max(9, Math.round(size * 0.52));
-    const preW = p.pre ? Math.round(preSize * DOT * 1.06) : 0;
+    const preSX = 1.10;
+    const preW = p.pre ? Math.round(preSize * preSX * DOT * 1.06) : 0;
     const availW = w - padX * 2 - preW;
     const mainCy = y + h * 0.395;
     /* 前置き小文字（大阪・大和など）は参考写真くらいの大きさで本文字の左に縦積み */
@@ -1330,17 +1339,17 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const preH = 2 * preSize * DOT + preSize * DOT * 0.10;
       const cx = x + padX + preW / 2 - 2;
       const c1 = mainCy - preH / 2 + preSize * DOT / 2;
-      tMid(cx, c1, p.pre.charAt(0), preSize, C.white, ta, true);
-      tMid(cx, c1 + preSize * DOT * 1.10, p.pre.charAt(1), preSize, C.white, ta, true);
+      tMidSX(cx, c1, p.pre.charAt(0), preSize, C.white, ta, true, preSX);
+      tMidSX(cx, c1 + preSize * DOT * 1.10, p.pre.charAt(1), preSize, C.white, ta, true, preSX);
     }
     /* 二文字の駅名は「奈　良」のように文字1字分近く間を空ける（実物写真の「古　市」「天　理」と同じ）。
        前置き小文字があるときは枠が狭いので控えめ、三文字以上は従来どおり */
-    const nameW = measure(p.main, size, true) * DOT;
-    const gapEm = n <= 2 ? (p.pre ? 0.26 : 0.32) : (n === 3 ? 0.20 : 0.14);
+    const nameW = measure(p.main, size, true, sx) * DOT;
+    const gapEm = n <= 2 ? (p.pre ? 0.26 : 0.30) : (n === 3 ? 0.18 : 0.12);
     let gap = 0;
     if (n > 1) gap = Math.max(0, Math.min(size * DOT * gapEm, (availW * 0.96 - nameW) / (n - 1)));
     const totalW = nameW + gap * (n - 1);
-    drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap);
+    drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap, sx);
     const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
     if (romaji) {
       let rs = Math.max(7, Math.min(12, Math.round(size * 0.24)));
@@ -1440,6 +1449,140 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     lay.lines.forEach((ln, i) => tLeft(tx, top + i * lh, ln, size, C.white, 0.97, true));
   }
 
+  /* ================= 画面焼け（バーンイン／蛍光体の焼き付き） ================= */
+  const burn = document.createElement('canvas'); burn.width = W; burn.height = H;
+  const bctx = burn.getContext('2d');
+  const furn = document.createElement('canvas'); furn.width = W; furn.height = H;
+  const fctx = furn.getContext('2d');
+  const mottle = document.createElement('canvas'); mottle.width = W; mottle.height = H;
+
+  /* 固定レイアウト（先発・次発・種別／行先／のりば枠・停車駅）の焼き付きを一度だけ作る */
+  function buildFurniture() {
+    const g = fctx;
+    g.clearRect(0, 0, W, H);
+    const rr = function (x, y, w, h, r) {
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
+      g.stroke();
+    };
+    g.lineWidth = 2.6;
+    g.strokeStyle = 'rgba(206,226,232,.62)';
+    const layouts = [
+      { geo: { tx: 24, tw: 214, dx: 250, dw: 506, kx: 768, kw: 144 }, rows: [[104, 190], [406, 190]] },
+      { geo: { tx: 24, tw: 226, dx: 262, dw: 528, kx: 778, kw: 134 }, rows: [[140, 212]] }
+    ];
+    layouts.forEach(function (L) {
+      const q = L.geo;
+      L.rows.forEach(function (ry) {
+        rr(q.tx, ry[0], q.tw, ry[1], 14);
+        rr(q.dx, ry[0], q.dw, ry[1], 14);
+        rr(q.kx, ry[0], q.kw, ry[1], 14);
+      });
+    });
+    /* 停車駅の枠 */
+    rr(24, 370, 104, 312, 14);
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    const F = '"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif';
+    /* 見出し（先発・次発・のりば）の焼き付き */
+    g.fillStyle = 'rgba(236,214,206,.52)';
+    g.font = '700 44px ' + F;
+    g.fillText('先発', 24, 44);
+    g.fillText('次発', 24, 346);
+    g.font = '700 15px ' + F;
+    g.fillText('DEP.1st', 26, 88);
+    g.fillText('DEP.2nd', 26, 390);
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(214,232,226,.50)';
+    g.font = '700 27px ' + F;
+    g.fillText('のりば', 912, 40);
+    g.fillText('のりば', 912, 52);
+    g.font = '700 20px ' + F;
+    g.fillText('TRACK', 912, 73);
+    g.fillText('TRACK', 912, 94);
+    /* 停車駅（縦組み） */
+    g.textAlign = 'center';
+    g.font = '700 46px ' + F;
+    g.fillText('停', 76, 434);
+    g.fillText('車', 76, 526);
+    g.fillText('駅', 76, 618);
+    /* 時刻の焼け（7セグがにじんだ帯） */
+    [56, 358].forEach(function (cy) {
+      const gr = g.createRadialGradient(480, cy, 6, 480, cy, 170);
+      gr.addColorStop(0, 'rgba(230,240,236,.15)');
+      gr.addColorStop(0.55, 'rgba(230,240,236,.07)');
+      gr.addColorStop(1, 'rgba(230,240,236,0)');
+      g.save();
+      g.translate(480, cy);
+      g.scale(1, 0.22);
+      g.translate(-480, -cy);
+      g.fillStyle = gr;
+      g.fillRect(280, cy - 160, 400, 320);
+      g.restore();
+    });;
+  }
+  buildFurniture();
+
+  /* 管面の色むら・経年のにじみ（固定） */
+  (function buildMottle() {
+    const g = mottle.getContext('2d');
+    let seed = 20261212;
+    const rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    g.clearRect(0, 0, W, H);
+    const cols = ['rgba(120,190,140,.05)', 'rgba(210,160,90,.05)', 'rgba(120,160,210,.045)', 'rgba(190,210,180,.04)'];
+    for (let i = 0; i < 16; i++) {
+      const cx = rnd() * W, cy = rnd() * H, r = 90 + rnd() * 260;
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      const c = cols[i % cols.length];
+      gr.addColorStop(0, c);
+      gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)'));
+      g.fillStyle = gr;
+      g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    /* 走査残像のにじみ（横すじ） */
+    for (let i = 0; i < 7; i++) {
+      const y = 40 + rnd() * (H - 80);
+      g.fillStyle = 'rgba(170,200,190,' + (0.012 + rnd() * 0.02).toFixed(3) + ')';
+      g.fillRect(0, y, W, 1.4 + rnd() * 2.4);
+    }
+  })();
+
+  /* 表示した内容を少しずつ蓄積して残像にする（起動直後は早めに焼き付く） */
+  let burnFrames = 0;
+  function updateBurn(src) {
+    if (document.body.classList.contains('no-burn')) return;
+    const fast = burnFrames < 90;
+    const gain = fast ? 0.05 : 0.0045;
+    const decay = fast ? 0 : 0.0045;
+    burnFrames++;
+    bctx.save();
+    if (decay) {
+      bctx.globalCompositeOperation = 'destination-out';
+      bctx.fillStyle = 'rgba(0,0,0,' + decay + ')';
+      bctx.fillRect(0, 0, W, H);
+    }
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.globalAlpha = gain;
+    bctx.drawImage(src, 0, 0);
+    bctx.restore();
+  }
+
+  /* 焼き付きを画面に重ねる（明るさを加算するので今の文字は読みやすいまま） */
+  function drawGhosts() {
+    if (document.body.classList.contains('no-burn')) return;
+    sctx.save();
+    sctx.globalCompositeOperation = 'lighter';
+    sctx.globalAlpha = 0.045;
+    sctx.drawImage(burn, 0, 0);
+    sctx.globalAlpha = 0.05;
+    sctx.filter = 'blur(1.4px)';
+    sctx.drawImage(furn, 0.9, 0.7);
+    sctx.filter = 'none';
+    sctx.globalAlpha = 0.55;
+    sctx.drawImage(mottle, 0, 0);
+    sctx.restore();
+  }
+
   function drawGeneral(f) {
     sctx.clearRect(0, 0, W, H);
     const bg = sctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, W * 0.78);
@@ -1448,11 +1591,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     bg.addColorStop(1, '#020303');
     sctx.fillStyle = bg;
     sctx.fillRect(0, 0, W, H);
-    if (document.body.classList.contains('no-burn')) return;
-    /* うっすら残る前の表示（焼付き） */
-    sctx.globalAlpha = 0.016;
-    for (let i = 0; i < 3; i++) sctx.fillRect(0, (100 + i * 150) * DOT, W, DOT * 0.5);
-    sctx.globalAlpha = 1;
+    /* 長年使った管面の焼き付き（前の表示の残像・固定枠・色むら） */
+    drawGhosts();
   }
 
   function drawFrame(f) {
@@ -1812,6 +1952,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       if (switched) { pctx.clearRect(0, 0, W, H); pctx.drawImage(scene, 0, 0); }
       lastKey = key; lastLeadId = leadId;
       drawFrame(f);
+      updateBurn(scene);
       if (switched) runTransition(); else present();
     }
 
@@ -2157,7 +2298,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     window.__crt = {
       state: state, loop: loop, setSimTime: setSimTime, KT: KT, STOPS: STOPS,
       applyCustom: applyCustom, clearCustom: clearCustom, guideFor: guideFor,
-      autoRomaji: autoRomaji
+      autoRomaji: autoRomaji, measure: measure, glyph: glyph, DOT: DOT, drawDest: drawDest,
+      warm: function (n) { for (let i = 0; i < (n || 40); i++) updateBurn(scene); }
     };
   }
 })();
