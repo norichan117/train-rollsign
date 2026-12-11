@@ -683,10 +683,11 @@ const W = 450, H = 585;                 // 板の寸法（10px = 1cm）
 const FX0 = 19, FY0 = 19, FX1 = 431, FY1 = 566;  // 白縁の内側（約2cm）
 const BH = Math.round(H * 0.258);       // 種別帯の高さ（実物 約15cm）
 const SX = 1.06;                        // 1〜2文字の基本の横倍率（実物の看板文字はやや横広）
-/* 実物の看板は、列に文字が多いほど1字ずつを平体（横長）にして円いっぱいに組む。
-   京都(2字)はほぼ正方形、橿原神宮前(5字)は幅/高さ比 1.35前後のどっしりした字形。 */
-const SX_BY_N = { 1:1.06, 2:1.06, 3:1.13, 4:1.22, 5:1.32, 6:1.30, 7:1.28 };
-function sxFor(n){ return SX_BY_N[n] || (n >= 8 ? 1.30 : SX); }
+/* 実物の看板は、字幅をほぼ一定にしたまま列の文字数ぶん縦に詰めて組む。
+   そのため長い駅名ほど1字ずつが平体（横長）になり、橿原神宮前(5字)は
+   実物で幅/高さ比 1.7前後（1字 約82×47）のどっしりした字形になる。 */
+const SX_BY_N = { 1:1.06, 2:1.06, 3:1.26, 4:1.34, 5:1.52, 6:1.50, 7:1.48 };
+function sxFor(n){ return SX_BY_N[n] || (n >= 8 ? 1.46 : SX); }
 
 const ENAMEL = "#eee7d4";
 const ENAMEL_HI = "#f8f3e3";
@@ -752,7 +753,7 @@ function layoutAt(name, sz, noPrefix){
   const sp = splitName(name, noPrefix);
   const n = sp.main.length;
   if(!n) return null;
-  const pitchF = n <= 1 ? 1 : n === 2 ? 1.36 : n === 3 ? 1.10 : n === 4 ? 1.00 : 0.93;
+  const pitchF = n <= 1 ? 1 : n === 2 ? 1.36 : n === 3 ? 1.02 : n === 4 ? 0.94 : n === 5 ? 0.88 : 0.87;
   const preSz = sp.pre ? sz * 0.62 : 0;
   const preCell = preSz * 1.06;
   const pitch = sz * pitchF;
