@@ -144,6 +144,32 @@ body.no-scan .scanlines{display:none}
 .pgroup button.sel{background:#3a2f16;border-color:#8a6a24;color:#ffd98a}
 .pgroup select{background:#1d1c19;color:#e6e0d4;border:1px solid #322f29;border-radius:8px;padding:8px 9px;font-size:12.5px;font-family:inherit;max-width:240px}
 .hint{max-width:1000px;margin:14px auto 0;font-size:11.5px;line-height:1.8;color:#807a6d}
+
+/* ---------- カスタム編集 ---------- */
+.editor{max-width:1000px;margin:14px auto 0;background:linear-gradient(180deg,#16150f,#0d0d0c);border:1px solid #332f27;border-radius:14px;padding:14px 16px 16px}
+.editor[hidden]{display:none}
+.editor h3{margin:0 0 12px;font-size:12px;letter-spacing:.16em;color:#d9cfb8;font-weight:800}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ecol{background:#0d0d0b;border:1px solid #2a2722;border-radius:10px;padding:10px 12px 12px}
+.ecol h4{margin:0 0 9px;font-size:10.5px;letter-spacing:.16em;color:#c9a86a;font-weight:800}
+.erow{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.erow label{font-size:10px;letter-spacing:.1em;color:#8a8375}
+.erow input,.erow select,.erow textarea{background:#080807;color:#ece6d8;border:1px solid #35312a;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;width:100%}
+.erow textarea{min-height:66px;resize:vertical;line-height:1.55;font-size:12.5px}
+.erow input:focus,.erow select:focus,.erow textarea:focus{outline:none;border-color:#8a6a24;box-shadow:0 0 0 2px rgba(138,106,36,.22)}
+.erow .two{display:flex;gap:8px}
+.erow .two>*{flex:1}
+.eacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.eacts button{background:#1d1c19;color:#e6e0d4;border:1px solid #322f29;border-radius:8px;font-size:12.5px;font-weight:700;padding:9px 14px;cursor:pointer;font-family:inherit}
+.eacts button:hover{border-color:#5a5244}
+.eacts button.primary{background:#3a2f16;border-color:#8a6a24;color:#ffd98a}
+.eacts button.on{background:#173a24;border-color:#2f6b3d;color:#8ff0b0}
+.eacts button.mini,.ecol button.mini{background:#191815;color:#dcd5c6;border:1px solid #34302a;border-radius:8px;font-size:11.5px;font-weight:700;padding:6px 8px;cursor:pointer;font-family:inherit;flex:1}
+.ecol button.mini:hover{border-color:#6b5c3d;color:#ffd98a}
+.enote{font-size:10.5px;color:#7d7668;line-height:1.6;flex:1 1 260px}
+@media (max-width:700px){
+  .egrid{grid-template-columns:1fr}
+}
 .hint b{color:#c2b9a5}
 .srcbox{max-width:1000px;margin:10px auto 0;font-size:10.5px;color:#6a655b;line-height:1.7}
 .srcbox a{color:#4e83b8;text-decoration:none}
@@ -242,36 +268,77 @@ body.no-scan .scanlines{display:none}
     <button data-day="weekday">平日</button>
     <button data-day="holiday">土休日</button>
   </div>
+  <div class="pgroup"><h4>行先表記</h4>
+    <button data-name="short" class="sel">省略（西大寺）</button>
+    <button data-name="full">フル（大和西大寺）</button>
+  </div>
   <div class="pgroup"><h4>画面</h4>
     <button id="modeBtn">交互（2列車／停車駅）</button>
     <button id="scanBtn">走査線 OFF</button>
     <button id="burnBtn">焼付き OFF</button>
     <button id="fsBtn">全画面</button>
   </div>
-  <div class="pgroup"><h4>ブザー</h4>
-    <select id="bellSel">
-      <option value="auto">自動（駅で切替）</option>
-      <option value="urban">上本町・難波風ベル</option>
-      <option value="suburban">郊外駅ブザー</option>
-    </select>
+  <div class="pgroup"><h4>カスタム</h4>
+    <button id="customOpen">✎ カスタム編集</button>
+    <button id="customBack" hidden>実時刻に戻す</button>
   </div>
   <div class="pgroup"><h4>アナウンス音声</h4>
     <select id="voiceSel"></select>
     <select id="rateSel" title="アナウンスの速さ">
-      <option value="0.88">ゆっくり</option>
-      <option value="0.96" selected>標準</option>
-      <option value="1.05">はやめ</option>
+      <option value="0.86">ゆっくり</option>
+      <option value="0.94" selected>標準</option>
+      <option value="1.02">はやめ</option>
     </select>
   </div>
 </section>
+
+<div class="editor" id="customEditor" hidden>
+  <h3>カスタム編集：方向幕と同じように自由に組めます</h3>
+  <div class="egrid">
+    <div class="ecol">
+      <h4>先発（1本目）</h4>
+      <div class="erow"><label>発車時刻（例 16:21）</label><input id="c0time" inputmode="numeric" placeholder="16:21"></div>
+      <div class="erow"><label>種別</label><select id="c0type"></select></div>
+      <div class="erow"><label>行先駅名（例 上本町・大阪上本町・古市）</label><input id="c0dest" placeholder="上本町"></div>
+      <div class="erow"><label>ローマ字（自動・手直し可）</label><input id="c0romaji" placeholder="UEHOMMACHI"></div>
+      <div class="erow"><label>のりば（例 4）</label><input id="c0track" inputmode="numeric" placeholder="4"></div>
+      <div class="erow"><label>停車駅（「、」や「.」区切り／各駅にとまります）</label><textarea id="c0stops" placeholder="大阪上本町、鶴橋、布施、河内国分、五位堂、大和八木、桜井"></textarea></div>
+      <div class="erow"><label>先着・連絡案内（自由入力）</label><input id="c0note" placeholder="五位堂で快速急行に連絡"></div>
+      <div class="erow"><label>ワンタップ補助（先着／連絡）</label>
+        <div class="two"><button type="button" class="mini" id="c0first">行先まで先に着きます</button><button type="button" class="mini" id="c0link">連絡案内を入れる</button></div>
+        <div class="two" style="margin-top:6px"><input id="c0ov" placeholder="連絡駅 例 五位堂"><select id="c0ltype"></select></div>
+      </div>
+    </div>
+    <div class="ecol">
+      <h4>次発（2本目）</h4>
+      <div class="erow"><label>発車時刻（例 16:23）</label><input id="c1time" inputmode="numeric" placeholder="16:23"></div>
+      <div class="erow"><label>種別</label><select id="c1type"></select></div>
+      <div class="erow"><label>行先駅名（例 奈良・古市・あべの橋）</label><input id="c1dest" placeholder="奈良"></div>
+      <div class="erow"><label>ローマ字（自動・手直し可）</label><input id="c1romaji" placeholder="NARA"></div>
+      <div class="erow"><label>のりば（例 1）</label><input id="c1track" inputmode="numeric" placeholder="1"></div>
+      <div class="erow"><label>停車駅（「、」や「.」区切り／各駅にとまります）</label><textarea id="c1stops" placeholder="各駅にとまります"></textarea></div>
+      <div class="erow"><label>先着・連絡案内（自由入力）</label><input id="c1note" placeholder="奈良まで先に着きます"></div>
+      <div class="erow"><label>ワンタップ補助（先着／連絡）</label>
+        <div class="two"><button type="button" class="mini" id="c1first">行先まで先に着きます</button><button type="button" class="mini" id="c1link">連絡案内を入れる</button></div>
+        <div class="two" style="margin-top:6px"><input id="c1ov" placeholder="連絡駅 例 五位堂"><select id="c1ltype"></select></div>
+      </div>
+    </div>
+  </div>
+  <div class="eacts">
+    <button id="customApply" class="primary">表示に反映</button>
+    <button id="customReset">実時刻に戻す</button>
+    <button id="customClose">閉じる</button>
+    <span class="enote">行先のローマ字は自動で入ります（手直しもできます）。種別と行先は方向幕と同じ組みで、白抜き・拡大表示になります。停車駅は先発の「1列車＋停車駅」画面と音声案内に使われます。</span>
+  </div>
+</div>
 
 <p class="hint">
   <b>音声を鳴らすには右上の「🔇 音声 OFF」を1回タップしてください。</b>
   近鉄公式の駅時刻表（平日・土休日／祝日自動判定）に連動し、ブラウン管の発車案内を再現します。
   画面は「2列車表示」と「1列車＋停車駅」を約7.5秒ごとに切り替えます（「画面」のボタンで固定もできます）。
   切り替えは一瞬の暗転と上から下へ走る走査線で書き換わり、発車約60秒前からは先発の表示が点滅します。
-  発車約40秒前に「電車がまいります」、直前に「扉が閉まります」、発車時に「発車します」が点滅し、
-  チャイム・扉音・ブザー・駅放送が流れます。
+  駅コンコースの案内板のため、扉・点字ブロックのホーム放送や発車ブザーは鳴りません。
+  音声をONにすると、発車約40秒前にチャイムと「２番のりばから、高安ゆき、各駅停車が、発車します」のアナウンスが流れます。
 </p>
 
 <div class="srcbox">
@@ -504,39 +571,7 @@ const KT = (() => {
       this.tone(760 + Math.random() * 820, 0, 0.028, 'square', v * 0.5, 240);
       this.noiseBurst(0.005, 0.018, 430, 0.9, v * 0.6);
     },
-    /* 発車ベル：上本町・難波風（重厚な電子ベル） */
-    bellUrban(times) {
-      if (!this.on) return;
-      times = times || 2;
-      for (let i = 0; i < times; i++) {
-        const s = i * 0.66;
-        this.tone(523.25, s, 0.55, 'triangle', 0.18, 519);
-        this.tone(1046.5, s, 0.36, 'sine', 0.075);
-        this.tone(1568, s, 0.22, 'sine', 0.032);
-        this.tone(130.8, s, 0.5, 'sine', 0.13, 127);
-        this.noiseBurst(s, 0.05, 900, 1.2, 0.05);
-      }
-    },
-    /* 発車ブザー：郊外駅（低くうなるブザー） */
-    bellSuburban() {
-      if (!this.on) return;
-      const t0 = this.now();
-      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), lp = this.ctx.createBiquadFilter();
-      o.type = 'square'; o.frequency.value = 190;
-      lp.type = 'lowpass'; lp.frequency.value = 760;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.15, t0 + 0.05);
-      g.gain.setValueAtTime(0.15, t0 + 0.6);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
-      const lfo = this.ctx.createOscillator(), lg = this.ctx.createGain();
-      lfo.frequency.value = 7.2; lg.gain.value = 9;
-      lfo.connect(lg); lg.connect(o.frequency);
-      o.connect(lp); lp.connect(g); g.connect(this.master);
-      o.start(t0); o.stop(t0 + 0.95); lfo.start(t0); lfo.stop(t0 + 0.95);
-      this.tone(96, 0, 0.9, 'sine', 0.11);
-      this.tone(392, 0.02, 0.16, 'square', 0.04, 380);
-    },
-    /* 発車予告チャイム（近鉄風） */
+    /* 発車のご案内チャイム（近鉄風） */
     chime() {
       if (!this.on) return;
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
@@ -545,15 +580,7 @@ const KT = (() => {
         this.tone(f * 2, s, 0.5, 'sine', 0.03);
       });
     },
-    /* 扉が閉まりますの電子音 */
-    doorBeep() {
-      if (!this.on) return;
-      for (let i = 0; i < 3; i++) {
-        this.tone(1174.7, i * 0.26, 0.13, 'sine', 0.085);
-        this.tone(880, i * 0.26 + 0.1, 0.11, 'sine', 0.05);
-      }
-    },
-    /* 接近注意の短いチャイム */
+    /* 案内開始の短いチャイム */
     approachChime() {
       if (!this.on) return;
       [783.99, 1046.5].forEach((f, i) => this.tone(f, i * 0.16, 0.7, 'triangle', 0.1));
@@ -577,6 +604,7 @@ const KT = (() => {
     '富田林': 'とんだばやし', '御所': 'ごせ', '尺土': 'しゃくど', '六田': 'ろくた',
     '下市口': 'しもいちぐち', '近鉄丹波橋': 'きんてつたんばばし', '大和上市': 'やまとかみいち',
     '特急': 'とっきゅう', '快速急行': 'かいそくきゅうこう', '急行': 'きゅうこう',
+    '奈良': 'なら', '学園前': 'がくえんまえ', '新大宮': 'しんおおみや', '桜井': 'さくらい',
     '区間急行': 'くかんきゅうこう', '準急': 'じゅんきゅう', '区間準急': 'くかんじゅんきゅう',
     '普通': 'ふつう'
   };
@@ -589,7 +617,7 @@ const KT = (() => {
 
   /* ---------- 自然な日本語音声の選択 ---------- */
   const Voice = {
-    voices: [], manual: '', rate: 0.96, onChange: null, _seq: 0, _chain: null,
+    voices: [], manual: '', rate: 0.94, pitch: 0.82, onChange: null, _seq: 0, _chain: null,
     refresh() {
       if (!('speechSynthesis' in window)) return;
       try {
@@ -605,15 +633,18 @@ const KT = (() => {
       setTimeout(() => this.refresh(), 400);
       setTimeout(() => this.refresh(), 1500);
     },
+    /* 落ち着いた男声を優先（津田英治さんのような重厚なアナウンスに寄せる） */
     score(v) {
       const n = v.name || '';
       let s = 0;
-      if (/Google\s*日本語|Google\s*Japanese/i.test(n)) s += 120;
-      if (/Nanami|七海/i.test(n)) s += 115;
-      if (/Haruka|遥|はるか/i.test(n)) s += 105;
-      if (/Kyoko|今日子|きょうこ/i.test(n)) s += 100;
-      if (/O-?ren|おれん/i.test(n)) s += 90;
-      if (/Ayumi|あゆみ/i.test(n)) s += 80;
+      if (/Otoya|音也|オトヤ/i.test(n)) s += 150;
+      if (/Ichiro|一郎|イチロウ/i.test(n)) s += 145;
+      if (/Keita|圭太|ケイタ/i.test(n)) s += 140;
+      if (/Naoki|直樹|ナオキ/i.test(n)) s += 135;
+      if (/Takeshi|たけし|タケシ/i.test(n)) s += 125;
+      if (/Daichi|大智/i.test(n)) s += 115;
+      if (/Takumi|匠/i.test(n)) s += 105;
+      if (/Google\s*日本語|Google\s*Japanese/i.test(n)) s += 80;
       if (/Microsoft/i.test(n)) s += 25;
       if (/Natural|Neural/i.test(n)) s += 30;
       if (/^ja[-_]JP/i.test(v.lang || '')) s += 8;
@@ -628,7 +659,7 @@ const KT = (() => {
       return this.voices.slice().sort((a, b) => this.score(b) - this.score(a))[0];
     },
     setManual(name) { this.manual = name || ''; },
-    setRate(r) { this.rate = r || 0.96; },
+    setRate(r) { this.rate = r || 0.94; },
     cancel() {
       this._chain = null;
       if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) { } }
@@ -650,7 +681,7 @@ const KT = (() => {
         try { u = new SpeechSynthesisUtterance(item.text); } catch (e) { return; }
         u.lang = 'ja-JP';
         u.rate = opts.rate == null ? this.rate : opts.rate;
-        u.pitch = opts.pitch == null ? 1.02 : opts.pitch;
+        u.pitch = opts.pitch == null ? this.pitch : opts.pitch;
         u.volume = 1;
         if (voice) u.voice = voice;
         let done = false;
@@ -670,34 +701,22 @@ const KT = (() => {
   };
   Voice.init();
 
-  /* ---------- アナウンス台本 ---------- */
-  function announceApproach(train) {
-    const dest = read(train.dest) + '行き';
-    const type = read(train.type);
-    return [
-      { text: `まもなく、${train.platform}番のりばに、${dest}、${type}がまいります。`, gap: 420 },
-      { text: '危ないですから、黄色い点字ブロックまでお下がりください。', gap: 220 }
-    ];
+  /* ---------- アナウンス台本（コンコース案内。扉・点字ブロックのホーム放送はなし） ---------- */
+  function typeWord(t) {
+    return t === '普通' ? '各駅停車' : t;
   }
-  function announceDeparture(train) {
-    const h = train.h % 24;
+  /* 「〇番のりばから、〇〇ゆき、△△が、発車します。」だけを読む */
+  function announceDeparture(info) {
     return [
-      { text: `${train.platform}番のりばから、${h}時${pad2(train.m)}分発、${read(train.dest)}行き、${read(train.type)}が、発車します。`, gap: 380 },
-      { text: '扉が閉まります。ご注意ください。', gap: 120 }
+      { text: `${info.platform}番のりばから、${read(info.dest)}ゆき、${typeWord(info.type)}が、発車します。`, gap: 200 }
     ];
-  }
-
-  /* ---------- ブザー選択 ---------- */
-  function playBell(mode) {
-    if (mode === 'suburban') AudioSys.bellSuburban();
-    else AudioSys.bellUrban(2);
   }
 
   return {
     TYPES, STATIONS, BOARDS, DATA, byBoard,
     schedule, upcoming, serviceDay, depMs, hhmm, pad2, tokyoParts,
-    findStation, findBoard, read,
-    AudioSys, Voice, announceApproach, announceDeparture, playBell
+    findStation, findBoard, read, READINGS,
+    AudioSys, Voice, announceDeparture
   };
 })();
 
@@ -740,7 +759,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   };
   const TYPE_STYLE = {
     '特急':    { bg: '#b9102a', en: 'LIMITED EXP.' },
-    '快速急行':{ bg: '#d6411a', en: 'RAPID EXP.' },
+    '快速急行':{ bg: '#c8102e', en: 'RAPID EXP.' },
     '急行':    { bg: '#f0891c', en: 'EXPRESS' },
     '区間急行':{ bg: '#f2a43c', en: 'S. EXPRESS' },
     '準急':    { bg: '#0a7d3f', en: 'SEMI-EXP.' },
@@ -766,16 +785,18 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   const state = {
     station: '', board: '', dayOverride: null, sound: false, bell: 'auto',
     offset: 0, test: null, departing: null, fired: new Set(), suppressed: new Set(),
-    lastIds: '', msgIndex: 0, msgAt: 0, mode: 'auto'
+    lastIds: '', msgIndex: 0, msgAt: 0, mode: 'auto', custom: null, nameMode: 'short'
   };
   function now() { return Date.now() + state.offset; }
 
   /* ================= ドット文字 ================= */
   const glyphs = new Map();
   const SS = 3; /* 高解像度で描いてドット格子に落とす */
-  function glyph(ch, size, bold) {
+  /* sxw: 横だけ詰める率（ドット格子のまま幅を縮める＝実物の平体と同じ作り方） */
+  function glyph(ch, size, bold, sxw) {
     const ascii = ch.charCodeAt(0) < 0x2000;
-    const w = ascii ? Math.max(4, Math.round(size * (ch === ':' ? 0.40 : ch === '.' ? 0.32 : 0.54))) : size;
+    const baseW = ascii ? Math.max(4, Math.round(size * (ch === ':' ? 0.40 : ch === '.' ? 0.32 : 0.54))) : size;
+    const w = Math.max(3, Math.round(baseW * (sxw == null ? 1 : sxw)));
     const key = size + '|' + w + '|' + ch + '|' + (bold ? 1 : 0);
     if (glyphs.has(key)) return glyphs.get(key);
     const c = document.createElement('canvas');
@@ -785,7 +806,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
-    g.fillText(ch, w * SS / 2, size * SS / 2 + size * SS * 0.045);
+    if (w !== baseW) {
+      const sx = (w * SS) / (baseW * SS);
+      g.setTransform(sx, 0, 0, 1, 0, 0);
+      g.fillText(ch, (baseW * SS) / 2, size * SS / 2 + size * SS * 0.045);
+    } else {
+      g.fillText(ch, w * SS / 2, size * SS / 2 + size * SS * 0.045);
+    }
     let bits = new Uint8Array(w * size);
     try {
       const d = g.getImageData(0, 0, w * SS, size * SS).data;
@@ -806,16 +833,16 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     return obj;
   }
 
-  function measure(str, size, bold) {
+  function measure(str, size, bold, sxw) {
     let t = 0;
-    for (const ch of String(str)) t += glyph(ch, size, bold).w;
+    for (const ch of String(str)) t += glyph(ch, size, bold, sxw).w;
     return t;
   }
   /* x,y はドット単位 */
-  function text(x, y, str, size, color, alpha, align, bold) {
+  function text(x, y, str, size, color, alpha, align, bold, sxw) {
     str = String(str == null ? '' : str);
     if (!str) return;
-    const w = measure(str, size, bold);
+    const w = measure(str, size, bold, sxw);
     let px = x;
     if (align === 'right') px = x - w;
     else if (align === 'center') px = x - w / 2;
@@ -824,8 +851,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     sctx.beginPath();
     const r = DOT * 0.44;
     for (const ch of str) {
-      if (ch === ' ') { px += glyph(ch, size, bold).w; continue; }
-      const g = glyph(ch, size, bold);
+      if (ch === ' ') { px += glyph(ch, size, bold, sxw).w; continue; }
+      const g = glyph(ch, size, bold, sxw);
       for (let yy = 0; yy < g.h; yy++) {
         const row = yy * g.w;
         for (let xx = 0; xx < g.w; xx++) {
@@ -853,6 +880,19 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const wpx = measure(str, size, bold) * DOT;
     text((xPx - wpx) / DOT, (cyPx - size * DOT / 2) / DOT, str, size, color, alpha, null, bold);
   }
+  /* 横を詰めた（平体の）ドット文字 */
+  function tMidSX(cxPx, cyPx, str, size, color, alpha, bold, sxw) {
+    const wpx = measure(str, size, bold, sxw) * DOT;
+    text((cxPx - wpx / 2) / DOT, (cyPx - size * DOT / 2) / DOT, str, size, color, alpha, null, bold, sxw);
+  }
+  function drawSpaced(leftPx, cyPx, str, size, color, alpha, bold, gapPx) {
+    let px = leftPx;
+    for (const ch of String(str)) {
+      const gw = glyph(ch, size, bold).w * DOT;
+      if (ch !== ' ') tMid(px + gw / 2, cyPx, ch, size, color, alpha, bold);
+      px += gw + gapPx;
+    }
+  }
   function fitSize(str, size, maxWpx, bold) {
     let s = size;
     while (s > 6 && measure(str, s, bold) * DOT > maxWpx) s--;
@@ -876,11 +916,79 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   }
 
   /* ================= 停車駅データ ================= */
+  /* 各線区・種別の停車駅（2026年現在の近鉄の停車パターン）。
+     allFrom は「その駅から線区の終わりまで各駅にとまる」の意味。
+     データは近鉄公式の駅時刻表・各線の停車駅表に合わせている。 */
+  const STOP_PATTERNS = {
+    nara: {
+      '特急': { stops: ['大阪難波', '大阪上本町', '鶴橋', '大和西大寺', '近鉄奈良'] },
+      '快速急行': { stops: ['大阪難波', '近鉄日本橋', '大阪上本町', '鶴橋', '生駒', '学園前', '大和西大寺', '新大宮', '近鉄奈良'] },
+      '急行': { stops: ['大阪難波', '近鉄日本橋', '大阪上本町', '鶴橋', '布施', '石切', '生駒', '学園前', '大和西大寺', '新大宮', '近鉄奈良'] },
+      '準急': { stops: ['大阪難波', '近鉄日本橋', '大阪上本町', '鶴橋', '布施', '河内小阪', '東花園'], allFrom: '石切' },
+      '区間準急': { stops: ['大阪難波', '近鉄日本橋', '大阪上本町', '鶴橋', '布施', '河内小阪', '東花園'], allFrom: '石切' }
+    },
+    osaka: {
+      '特急': { stops: ['大阪上本町', '鶴橋', '大和八木', '伊勢中川'] },
+      '快速急行': { stops: ['大阪上本町', '鶴橋', '五位堂', '大和高田', '大和八木', '桜井', '榛原', '室生口大野', '赤目口', '名張', '桔梗が丘', '美旗', '伊賀神戸', '青山町', '榊原温泉口', '伊勢中川'] },
+      '急行': { stops: ['大阪上本町', '鶴橋', '布施', '河内国分', '五位堂', '大和高田', '大和八木', '桜井', '大和朝倉', '長谷寺', '榛原', '室生口大野', '三本松', '赤目口', '名張'], allFrom: '名張' },
+      '区間急行': { stops: ['大阪上本町', '鶴橋', '布施', '近鉄八尾', '河内山本', '高安'], allFrom: '河内国分' },
+      '準急': { stops: ['大阪上本町', '鶴橋', '布施', '近鉄八尾', '河内山本', '高安'], allFrom: '河内国分' },
+      '区間準急': { stops: ['大阪上本町', '鶴橋', '布施'], allFrom: '近鉄八尾' }
+    },
+    kyoto: {
+      '特急': { stops: ['京都', '近鉄丹波橋', '大和西大寺'] },
+      '急行': { stops: ['京都', '東寺', '竹田', '近鉄丹波橋', '桃山御陵前', '大久保', '新田辺', '新祝園', '高の原', '大和西大寺'] },
+      '準急': { stops: ['京都', '東寺', '竹田', '近鉄丹波橋', '桃山御陵前'], allFrom: '向島', zoneEnd: '京都' },
+      '区間準急': { stops: ['京都', '東寺', '竹田', '近鉄丹波橋', '桃山御陵前'], allFrom: '向島', zoneEnd: '京都' }
+    },
+    kashihara: {
+      '特急': { stops: ['大和西大寺', '大和八木', '橿原神宮前'] },
+      '急行': { stops: ['大和西大寺', '西ノ京', '近鉄郡山', '平端', '田原本', '大和八木', '八木西口', '畝傍御陵前', '橿原神宮前'] },
+      '準急': { stops: ['大和西大寺', '尼ヶ辻', '西ノ京', '九条', '近鉄郡山', '筒井'], allFrom: '平端' },
+      '区間準急': { stops: ['大和西大寺', '尼ヶ辻', '西ノ京', '九条', '近鉄郡山', '筒井'], allFrom: '平端' }
+    },
+    minami: {
+      '特急': { stops: ['大阪阿部野橋', '古市', '尺土', '高田市', '橿原神宮前'] },
+      '快速急行': { stops: ['大阪阿部野橋', '古市', '尺土', '高田市', '橿原神宮前'] },
+      '急行': { stops: ['大阪阿部野橋', '河内松原', '藤井寺', '古市', '尺土', '高田市', '橿原神宮前'] },
+      '区間急行': { stops: ['大阪阿部野橋', '古市', '尺土', '高田市'], allFrom: '浮孔' },
+      '準急': { stops: ['大阪阿部野橋', '河内松原', '藤井寺', '土師ノ里', '道明寺'], allFrom: '古市' }
+    },
+    yoshino: {
+      '特急': { stops: ['橿原神宮前', '飛鳥', '壺阪山', '吉野口', '福神', '下市口', '六田', '大和上市', '吉野神宮', '吉野'] },
+      '快速急行': { stops: ['橿原神宮前', '飛鳥', '壺阪山', '吉野口', '福神', '下市口', '六田', '大和上市', '吉野神宮', '吉野'] }
+    },
+    yamada: {
+      '特急': { stops: ['伊勢中川', '松阪', '伊勢市', '宇治山田'] },
+      '快速急行': { stops: ['伊勢中川', '松阪', '伊勢市', '宇治山田'] },
+      '急行': { stops: ['伊勢中川', '松阪', '伊勢市', '宇治山田'] }
+    },
+    toba: {
+      '特急': { stops: ['五十鈴川', '鳥羽'] },
+      '急行': { stops: ['五十鈴川', '鳥羽'] },
+      '快速急行': { stops: ['五十鈴川', '鳥羽'] }
+    },
+    shima: {
+      '特急': { stops: ['鵜方', '賢島'] }
+    },
+    nagoya: {
+      '特急': { stops: ['津', '白子', '近鉄四日市', '桑名', '近鉄名古屋'] },
+      '急行': { stops: ['伊勢中川', '桃園', '久居', '南が丘', '津新町', '津', '江戸橋', '白子', '伊勢若松', '塩浜', '近鉄四日市', '近鉄富田', '桑名', '近鉄弥富', '近鉄蟹江', '近鉄名古屋'] },
+      '準急': { stops: ['近鉄四日市'], allFrom: '川原町' }
+    },
+    tenri: {
+      '急行': { stops: ['平端', '二階堂', '前栽', '天理'] }
+    }
+  };
+
   const STOPS = (function () {
     const R = KT_ROUTES;
     /* 長野線・御所線は駅一覧が短いため直接収録（古市→河内長野／尺土→近鉄御所） */
     R.nagano = [['古市', 0], ['喜志', 0], ['富田林', 0], ['富田林西口', 0], ['川西', 0], ['滝谷不動', 0], ['汐ノ宮', 0], ['河内長野', 0]];
     R.gose = [['尺土', 0], ['近鉄新庄', 0], ['忍海', 0], ['近鉄御所', 0]];
+    const LINE_ORDER = {};
+    for (const line in R) LINE_ORDER[line] = R[line].map(function (x) { return x[0]; });
+
     const adj = {};
     for (const line in R) {
       if (line === 'hanshin') continue;   /* 阪神直通は別扱い */
@@ -896,8 +1004,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         }
       }
     }
-    const BIT = { '区間準急': 1, '準急': 2, '急行': 4, '区間急行': 4, '快速急行': 8, '特急': 16 };
     const ALIAS = { '奈良': '近鉄奈良', '名古屋': '近鉄名古屋', '四日市': '近鉄四日市', '御所': '近鉄御所' };
+
     function findPath(from, to) {
       if (!adj[from] || !adj[to]) return null;
       const prev = {}, q = [from], seen = {}; seen[from] = 1;
@@ -921,64 +1029,102 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       }
       return steps.reverse();
     }
-    function lineHasType(line, bit) {
-      const arr = R[line];
-      for (let i = 0; i < arr.length; i++) if (arr[i][1] & bit) return true;
-      return false;
-    }
+
     function clean(n) { return String(n).replace(/^近鉄/, ''); }
+
+    /* その線区・種別で駅にとまるか */
+    function isStop(line, type, name) {
+      let p = STOP_PATTERNS[line] && STOP_PATTERNS[line][type];
+      let ln = line;
+      if (!p) {
+        /* 同名駅が複数の線区にあるとき（今里・布施など）は、その種別を走らせている線区で判定する */
+        for (const L in STOP_PATTERNS) {
+          if (STOP_PATTERNS[L][type] && (LINE_ORDER[L] || []).indexOf(name) >= 0) { ln = L; p = STOP_PATTERNS[L][type]; break; }
+        }
+      }
+      if (!p) return true;                    /* パターンのない線区は各駅扱い */
+      if (p.stops.indexOf(name) >= 0) return true;
+      return inZone(ln, type, name);
+    }
+    /* 「〇〇から各駅」の区間に入っているか（線区の端まで、zoneEnd があればそこまで） */
+    function zoneOf(line, type) {
+      const p = STOP_PATTERNS[line] && STOP_PATTERNS[line][type];
+      if (!p || !p.allFrom) return null;
+      const arr = LINE_ORDER[line] || [];
+      const a = arr.indexOf(p.allFrom);
+      if (a < 0) return null;
+      const b = p.zoneEnd != null ? arr.indexOf(p.zoneEnd) : arr.length - 1;
+      return [Math.min(a, b), Math.max(a, b)];
+    }
+    function inZone(line, type, name) {
+      const q = zoneOf(line, type);
+      if (!q) return false;
+      const arr = LINE_ORDER[line] || [];
+      const iSt = arr.indexOf(name);
+      return iSt >= 0 && iSt >= q[0] && iSt <= q[1];
+    }
+
+    /* この駅から終点までの並び（線区付き） */
+    function seqOf(from, steps) {
+      const seq = [{ name: from, line: steps[0].line }];
+      for (const st of steps) {
+        const arr = R[st.line];
+        const a = arr.findIndex(function (x) { return x[0] === st.from; });
+        const b = arr.findIndex(function (x) { return x[0] === st.to; });
+        if (a < 0 || b < 0) { seq.push({ name: st.to, line: st.line }); continue; }
+        const dir = b > a ? 1 : -1;
+        for (let i = a + dir; i !== b + dir; i += dir) seq.push({ name: arr[i][0], line: st.line });
+      }
+      /* 線区の継ぎ目で同じ駅が続いたら1つに */
+      return seq.filter(function (x, i) { return i === 0 || x.name !== seq[i - 1].name; });
+    }
+
     function list(boardKey, type, dest) {
       if (type === '普通' || type === '回送') return null;
-      const bit = BIT[type];
-      if (!bit) return null;
       const from = KT.byBoard[boardKey].station;
       if (dest === '尼崎' || dest === '神戸三宮') {
         const arr = R.hanshin;
         const names = [];
-        const any = arr.some(x => x[1] & bit);
+        const bit = { '区間準急': 1, '準急': 2, '急行': 4, '区間急行': 4, '快速急行': 8, '特急': 16 }[type] || 0;
+        const any = arr.some(function (x) { return x[1] & bit; });
         for (let i = 0; i < arr.length; i++) {
           if (!any || (arr[i][1] & bit)) names.push(arr[i][0]);
         }
-        if (dest === '神戸三宮') {
-          ['甲子園', '西宮', '芦屋', '神戸三宮'].forEach(n => names.push(n));
-        }
-        return { names: names, partial: false };
+        if (dest === '神戸三宮') ['甲子園', '西宮', '芦屋', '神戸三宮'].forEach(function (n) { names.push(n); });
+        return { names: names.slice(1), partial: false };
       }
       let to = ALIAS[dest] || dest;
-      let extra = [];
-      if (dest === '国際会館') { to = '京都'; extra = ['国際会館']; }
-      if (dest === '神戸三宮') {
-        to = '尼崎';
-        extra = (type === '快速急行') ? ['甲子園', '西宮', '芦屋', '神戸三宮'] : ['神戸三宮'];
-      }
+      if (dest === '国際会館') to = '京都';
       const steps = findPath(from, to);
       if (!steps || !steps.length) {
-        if (from === to) return { names: [clean(from)], partial: true };
+        if (from === to) return { names: [], partial: true };
         return null;
       }
+      const seq = seqOf(from, steps);
+      /* 乗車駅は出さない */
+      const rest = seq.slice(1);
+      /* 「〇〇から各駅」区間はまとめ、それ以外は停車駅だけを並べる */
       const names = [];
-      const push = n => { if (!names.length || names[names.length - 1] !== n) names.push(n); };
-      push(clean(steps[0].from));       /* この駅 */
-      for (let k = 0; k < steps.length; k++) {
-        const st = steps[k];
-        const last = (k === steps.length - 1);
-        const arr = R[st.line];
-        const all = !lineHasType(st.line, bit);
-        const idxFrom = arr.findIndex(x => x[0] === st.from);
-        const idxTo = arr.findIndex(x => x[0] === st.to);
-        if (idxFrom < 0 || idxTo < 0) { push(clean(st.to)); continue; }
-        const dir = idxTo > idxFrom ? 1 : -1;
-        /* 乗換駅（この区間の入口）がその種別の停車駅なら並べる */
-        if (all || (arr[idxFrom][1] & bit)) push(clean(st.from));
-        for (let i = idxFrom + dir; i !== idxTo; i += dir) {
-          if (all || (arr[i][1] & bit)) push(clean(arr[i][0]));
+      let i = 0;
+      while (i < rest.length) {
+        const e = rest[i];
+        const p = STOP_PATTERNS[e.line] && STOP_PATTERNS[e.line][type];
+        if (p && inZone(e.line, type, e.name)) {
+          let j = i;
+          while (j < rest.length && rest[j].line === e.line && inZone(e.line, type, rest[j].name)) j++;
+          const run = j - i;
+          /* 「〇〇から各駅」は終点までの区間だけまとめる（本物の案内と同じ） */
+          if (run >= 4 && j === rest.length) names.push(e.name + 'から各駅');
+          else for (let k = i; k < j; k++) names.push(rest[k].name);
+          i = j;
+          continue;
         }
-        /* 乗換駅・終点は、その種別が止まる場合だけ並べる */
-        if (last || all || (arr[idxTo][1] & bit)) push(clean(st.to));
+        if (isStop(e.line, type, e.name)) names.push(e.name);
+        i++;
       }
-      extra.forEach(n => push(n));
       return { names: names, partial: false };
     }
+
     function debugList(k, t, d) { return list(k, t, d); }
     return { list: list, debug: debugList };
   })();
@@ -992,15 +1138,71 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     return { pre: '', main: dest.replace(/^近鉄/, '') };
   }
 
+  /* 当時のブラウン管らしい省略表記（トグルでフル表記と切替） */
+  const SHORT_NAMES = {
+    '大和西大寺': '西大寺', '大和八木': '八木', '大和高田': '高田', '大和朝倉': '朝倉', '大和上市': '上市',
+    '大阪難波': '難波', '大阪上本町': '上本町', '大阪阿部野橋': 'あべの橋',
+    '近鉄奈良': '奈良', '近鉄名古屋': '名古屋', '近鉄四日市': '四日市', '近鉄御所': '御所', '近鉄丹波橋': '丹波橋'
+  };
+  const SHORT_ROMAJI = {
+    '西大寺': 'SAIDAIJI', '八木': 'YAGI', '高田': 'TAKADA', '朝倉': 'ASAKURA', '上市': 'KAMIICHI',
+    '難波': 'NAMBA', '上本町': 'UEHOMMACHI', 'あべの橋': 'ABENOBASHI',
+    '奈良': 'NARA', '名古屋': 'NAGOYA', '四日市': 'YOKKAICHI', '御所': 'GOSE', '丹波橋': 'TANBABASHI'
+  };
+  function shortDest(dest) { return SHORT_NAMES[dest] || dest; }
+  function shortText(text) {
+    let out = String(text || '');
+    for (const k in SHORT_NAMES) if (out.indexOf(k) >= 0) out = out.split(k).join(SHORT_NAMES[k]);
+    return out;
+  }
+
+  /* 四文字種別は方向幕（kintetsu-train）と同じ、ベタ塗り＋白抜きの割り組みで組む */
+  const SPLIT_TYPES = { '快速急行': 1, '区間急行': 1, '区間準急': 1, '区間快速': 1 };
+
   function drawType(x, y, w, h, type, on) {
     const st = TYPE_STYLE[type] || TYPE_STYLE['普通'];
     const a = (on === false) ? 0.14 : 1;
     sctx.globalAlpha = a; box(x, y, w, h, 14, st.bg, 'rgba(255,255,255,.5)', 2); sctx.globalAlpha = 1;
     const na = (on === false) ? 0.05 : 1;
+    if (SPLIT_TYPES[type]) { drawTypeSplit(x, y, w, h, type, st, na); return; }
     const ns = fitSize(type, 25, w - 26, true);
     tMid(x + w / 2, y + h * 0.43, type, ns, '#ffffff', na, true);
     const es = fitSize(st.en, 8, w - 18, true);
     tMid(x + w / 2, y + h * 0.79, st.en, es, '#fff6e0', na * 0.96, true);
+  }
+
+  /* 快速急行：左にベタ塗り＋白文字「快速」／右に白地＋色文字縦書きの「急行」
+     区間急行・区間準急・区間快速：左に白地＋色文字縦書きの「区間」／右にベタ塗り＋白文字 */
+  function drawTypeSplit(x, y, w, h, type, st, ta) {
+    const head = type.slice(0, 2), tail = type.slice(2);
+    const invFirst = /^区間/.test(type);
+    const boxChars = invFirst ? head : tail;
+    const bigChars = invFirst ? tail : head;
+    const padX = Math.max(10, w * 0.048);
+    const bandH = h * 0.56, bandTop = y + h * 0.105;
+    const boxW = bandH * 0.44;
+    const gap = Math.max(4, w * 0.028);
+    const availBig = w - padX * 2 - gap - boxW;
+    const bigSize = Math.max(8, Math.round(bandH / DOT));
+    let sxw = Math.min(1, availBig / (2 * bigSize * DOT));
+    if (sxw < 0.44) sxw = 0.44;
+    const bigW = 2 * bigSize * DOT * sxw;
+    const rowW = bigW + gap + boxW;
+    const left = x + (w - rowW) / 2;
+    const boxLeft = invFirst ? left : left + bigW + gap;
+    const bigLeft = invFirst ? left + boxW + gap : left;
+    /* 白抜き枠：白地に種別色の縦書き二文字 */
+    sctx.globalAlpha = ta; box(boxLeft, bandTop, boxW, bandH, 8, '#f5f2e6', null, 0); sctx.globalAlpha = 1;
+    const vs = Math.max(6, Math.floor(bandH * 0.40 / DOT));
+    const vgap = (bandH - 2 * vs * DOT) / 3;
+    for (let i = 0; i < 2; i++) {
+      tMidSX(boxLeft + boxW / 2, bandTop + vgap * (i + 1) + vs * DOT * i + vs * DOT / 2, boxChars.charAt(i), vs, st.bg, ta, true, 0.84);
+    }
+    /* ベタ塗り側：白文字の大書き（枠の高さいっぱい、横は詰める） */
+    tMidSX(bigLeft + bigW / 2, bandTop + bandH / 2, bigChars, bigSize, '#ffffff', ta, true, sxw);
+    /* 英語 */
+    const es = fitSize(st.en, 9, w - 16, true);
+    tMid(x + w / 2, y + h * 0.855, st.en, es, '#fff6e0', ta * 0.96, true);
   }
 
   function romajiTracked(cxPx, cyPx, str, size, color, alpha) {
@@ -1015,31 +1217,45 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     }
   }
 
-  function drawDest(x, y, w, h, dest, on) {
+  function drawDest(x, y, w, h, dest, on, romajiIn) {
     const la = (on === false) ? 0.16 : 1;
     const ta = (on === false) ? 0.05 : 1;
     sctx.globalAlpha = la; box(x, y, w, h, 14, '#05070a', C.soft, 3.2); sctx.globalAlpha = 1;
     const p = provinceOf(dest);
-    let left = x + 16;
-    const nameTop = y + h * 0.10, nameH = h * 0.60;
-    if (p.pre) {
-      const pw = 58;
-      const cs = 10;
-      const gap = (nameH - 2 * cs * DOT) / 1.5;
-      const cx = left + pw / 2 - 4;
-      const c1 = nameTop + gap * 0.6 + cs * DOT / 2;
-      tMid(cx, c1, p.pre[0], cs, C.white, ta, true);
-      tMid(cx, c1 + cs * DOT + gap * 0.6, p.pre[1], cs, C.white, ta, true);
-      left += pw;
+    const n = p.main.length || 1;
+    const padX = 12;
+    /* 行先駅名は枠の高さいっぱい近くまで。短い駅名ほど大きく組む */
+    const hFactor = n <= 2 ? 0.70 : (n === 3 ? 0.66 : 0.62);
+    let size = Math.max(8, Math.floor(h * hFactor / DOT));
+    for (let guard = 0; guard < 60; guard++) {
+      const preW = p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0;
+      if (size <= 8 || measure(p.main, size, true) * DOT <= (w - padX * 2 - preW)) break;
+      size--;
     }
-    const awardW = w - (left - x) - 16;
-    const ns = fitSize(p.main, 30, awardW, true);
-    tMid(left + awardW / 2, nameTop + nameH * 0.52, p.main, ns, C.white, ta, true);
-    const romaji = ROMAJI[dest] || '';
+    const preSize = Math.max(9, Math.round(size * 0.52));
+    const preW = p.pre ? Math.round(preSize * DOT * 1.06) : 0;
+    const availW = w - padX * 2 - preW;
+    const mainCy = y + h * 0.395;
+    /* 前置き小文字（大阪・大和など）は参考写真くらいの大きさで本文字の左に縦積み */
+    if (p.pre) {
+      const preH = 2 * preSize * DOT + preSize * DOT * 0.10;
+      const cx = x + padX + preW / 2 - 2;
+      const c1 = mainCy - preH / 2 + preSize * DOT / 2;
+      tMid(cx, c1, p.pre.charAt(0), preSize, C.white, ta, true);
+      tMid(cx, c1 + preSize * DOT * 1.10, p.pre.charAt(1), preSize, C.white, ta, true);
+    }
+    /* 二〜三文字は字間を広げて枠幅いっぱいに見せる */
+    const nameW = measure(p.main, size, true) * DOT;
+    const gapMax = size * DOT * (n <= 2 ? 0.16 : (n === 3 ? 0.20 : 0.14));
+    let gap = 0;
+    if (n > 1) gap = Math.max(0, Math.min(gapMax, (availW * 0.96 - nameW) / (n - 1)));
+    const totalW = nameW + gap * (n - 1);
+    drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap);
+    const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
     if (romaji) {
-      let rs = 10;
-      while (rs > 6 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.8) > (w - (left - x) - 22)) rs--;
-      romajiTracked(left + awardW / 2, y + h * 0.845, romaji, rs, C.white, 0.92 * ta);
+      let rs = Math.max(7, Math.min(12, Math.round(size * 0.24)));
+      while (rs > 6 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.8) > (availW - 8)) rs--;
+      romajiTracked(x + padX + preW + availW / 2, y + h * 0.845, romaji, rs, C.white, 0.92 * ta);
     }
   }
 
@@ -1067,7 +1283,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   function drawTrainRows(t, y, bh, geo, on) {
     if (!t) return;
     drawType(geo.tx, y, geo.tw, bh, t.type, on);
-    drawDest(geo.dx, y, geo.dw, bh, t.dest, on);
+    drawDest(geo.dx, y, geo.dw, bh, t.dest, on, t.romaji);
     drawTrack(geo.kx, y, geo.kw, bh, t.track || t.platform, on);
   }
 
@@ -1104,12 +1320,10 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       tMid(bx + bw / 2, y0 + gap * (i + 1) + cd * i + cd / 2, STOPS_CHARS[i], cs, C.white, 1, true);
     }
     const tx = 146, tw = 928 - tx;
-    if (!stops || !stops.names || stops.names.length <= 1) {
-      tLeft(tx, y0 + 36, '各駅にとまります', 12, C.white, 1, true);
-      return;
-    }
-    let size = 11, lay = layoutStops(stops.names, tw, size, 5);
-    while (size > 8 && lay.lines.length > 5) { size--; lay = layoutStops(stops.names, tw, size, 5); }
+    let names = (stops && stops.names ? stops.names : []).filter(function (x) { return !!x; });
+    if (!names.length) names = ['各駅にとまります'];
+    let size = 11, lay = layoutStops(names, tw, size, 5);
+    while (size > 8 && lay.lines.length > 5) { size--; lay = layoutStops(names, tw, size, 5); }
     const lh = size * DOT * 1.5;
     const top = y0 + 34;
     lay.lines.forEach((ln, i) => tLeft(tx, top + i * lh, ln, size, C.white, 0.97, true));
@@ -1136,15 +1350,17 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (f.mode === 'two') {
       const x = 24, w = 912;
       const geo = { tx: x, tw: 214, dx: x + 226, dw: 506, kx: x + 744, kw: 144 };
-      const h1 = 92, b1 = 200, gap = 22, h2 = 92, b2 = 200, top = 12;
+      const h1 = 92, b1 = 190, gap = 20, h2 = 92, b2 = 190, top = 12;
       drawHeader(top, '先発', 'DEP.1st', f.trains[0] ? f.trains[0].time : '--:--', true, x, w, h1, f.blink1);
       drawTrainRows(f.trains[0], top + h1, b1, geo, f.blink1);
       const y2 = top + h1 + b1 + gap;
       drawHeader(y2, '次発', 'DEP.2nd', f.trains[1] ? f.trains[1].time : '--:--', false, x, w, h2);
       drawTrainRows(f.trains[1], y2 + h2, b2, geo);
-      /* 下部の案内 */
-      const my = f.subMessage ? 628 : 648;
-      if (f.message) {
+      /* 下部の案内（先着・連絡案内があれば先に出す） */
+      if (f.note) {
+        tMid(480, 630, f.note, fitSize(f.note, 10, 860, true), C.amber, 1, true);
+      } else if (f.message) {
+        const my = f.subMessage ? 628 : 648;
         const ms = fitSize(f.message, 11, 860, true);
         tMid(480, my, f.message, ms, f.messageColor, 1, true);
         if (f.subMessage) tMid(480, my + 38, f.subMessage, 8, C.pale, 0.9, true);
@@ -1157,6 +1373,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const geo = { tx: x, tw: 226, dx: x + 238, dw: 528, kx: x + 778, kw: 134 };
     drawTrainRows(f.trains[0], 140, 212, geo, f.blink1);
     drawStopsPanel(370, 682, f.stops);
+    if (f.note) tLeft(146, 640, f.note, fitSize(f.note, 9.5, 770, true), C.amber, 1, true);
   }
 
   /* ブラウン管の曲面（ごく浅い樽型）＋発光 */
@@ -1245,15 +1462,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     rafId = requestAnimationFrame(step);
   }
 
-  /* ---------------- 発車処理 ---------------- */
-  function autoBell() { return /^(namba|uehommachi|abeno|nagoya)/.test(state.board) ? 'urban' : 'suburban'; }
+  /* ---------------- 発車処理（コンコース案内板のためブザー・扉放送はなし） ---------------- */
   function fireDeparture(t) {
     const key = t.id + ':dep';
     if (state.fired.has(key)) return;
     state.fired.add(key);
-    if (state.test && state.test.id === t.id) { state.suppressed.add(t.id); state.test = null; }
-    KT.playBell(state.bell === 'auto' ? autoBell() : state.bell);
-    KT.Voice.say(KT.announceDeparture(t), { leadIn: 620 });
+    if (state.test && state.test.id === t.id) state.test = null;
     state.departing = { train: t, until: now() + 4200 };
     const lamp = $('#ledDep');
     if (lamp) { lamp.classList.add('on'); setTimeout(() => lamp.classList.remove('on'), 3600); }
@@ -1265,30 +1479,140 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (sec <= 42 && sec > -2 && !state.fired.has(t.id + ':chime')) {
       state.fired.add(t.id + ':chime');
       KT.AudioSys.chime();
-      setTimeout(function () { if (state.sound) KT.Voice.say(KT.announceApproach(t), { leadIn: 0 }); }, 1050);
-    }
-    if (sec <= 12 && sec > -2 && !state.fired.has(t.id + ':door')) {
-      state.fired.add(t.id + ':door');
-      KT.AudioSys.doorBeep();
+      setTimeout(function () { if (state.sound) KT.Voice.say(KT.announceDeparture(t), { leadIn: 0 }); }, 1050);
     }
     if (sec <= 0.3 && sec > -4 && !state.fired.has(t.id + ':dep')) fireDeparture(t);
     if (state.test && nowMs > state.test.dep + 1200) state.test = null;
   }
 
-  /* ---------------- メッセージ ---------------- */
+  /* ---------------- メッセージ（コンコースの案内文のみ） ---------------- */
   const GENERAL = [
     '本日も近鉄をご利用いただきありがとうございます',
     'お忘れ物のないようご注意ください',
-    '黄色い点字ブロックの内側でお待ちください'
+    'きっぷはお求めのうえ、のりばへお進みください'
   ];
 
   function messageOf(lead, nowMs) {
-    if (state.departing) return { text: '発　車　し　ま　す', color: C.red, period: 420, sub: '扉が閉まります　ご注意ください' };
     if (!lead) return { text: '本日の運転は終了しました', color: C.amber, sub: 'またのご利用をお待ちしております' };
-    const sec = (lead.dep - nowMs) / 1000;
-    if (sec <= 12) return { text: '扉が閉まります', color: C.red, period: 400, sub: '駆け込み乗車はおやめください' };
-    if (sec <= 40) return { text: '電車がまいります', color: C.amber, period: 650, sub: '黄色い点字ブロックまでお下がりください' };
     return { text: GENERAL[state.msgIndex], color: C.white, sub: '' };
+  }
+
+  /* ---------------- カスタム編集 ---------------- */
+  const KANA_YOON = {
+    'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo', 'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho',
+    'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho', 'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo',
+    'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo', 'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo',
+    'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo', 'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo',
+    'じゃ': 'ja', 'じゅ': 'ju', 'じょ': 'jo', 'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo',
+    'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo'
+  };
+  const KANA_BASE = {
+    'あ': 'a', 'い': 'i', 'う': 'u', 'え': 'e', 'お': 'o', 'か': 'ka', 'き': 'ki', 'く': 'ku', 'け': 'ke', 'こ': 'ko',
+    'さ': 'sa', 'し': 'shi', 'す': 'su', 'せ': 'se', 'そ': 'so', 'た': 'ta', 'ち': 'chi', 'つ': 'tsu', 'て': 'te', 'と': 'to',
+    'な': 'na', 'に': 'ni', 'ぬ': 'nu', 'ね': 'ne', 'の': 'no', 'は': 'ha', 'ひ': 'hi', 'ふ': 'fu', 'へ': 'he', 'ほ': 'ho',
+    'ま': 'ma', 'み': 'mi', 'む': 'mu', 'め': 'me', 'も': 'mo', 'や': 'ya', 'ゆ': 'yu', 'よ': 'yo',
+    'ら': 'ra', 'り': 'ri', 'る': 'ru', 'れ': 're', 'ろ': 'ro', 'わ': 'wa', 'を': 'o', 'ん': 'n',
+    'が': 'ga', 'ぎ': 'gi', 'ぐ': 'gu', 'げ': 'ge', 'ご': 'go', 'ざ': 'za', 'じ': 'ji', 'ず': 'zu', 'ぜ': 'ze', 'ぞ': 'zo',
+    'だ': 'da', 'ぢ': 'ji', 'づ': 'zu', 'で': 'de', 'ど': 'do', 'ば': 'ba', 'び': 'bi', 'ぶ': 'bu', 'べ': 'be', 'ぼ': 'bo',
+    'ぱ': 'pa', 'ぴ': 'pi', 'ぷ': 'pu', 'ぺ': 'pe', 'ぽ': 'po', 'ゔ': 'vu',
+    'ぁ': 'a', 'ぃ': 'i', 'ぅ': 'u', 'ぇ': 'e', 'ぉ': 'o', 'ゃ': 'ya', 'ゅ': 'yu', 'ょ': 'yo', 'ー': '-'
+  };
+  function kanaToRomaji(input) {
+    const src = String(input || '').replace(/[\u30a1-\u30f6]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0x60);
+    });
+    let out = '';
+    for (let i = 0; i < src.length; i++) {
+      const two = src.substr(i, 2);
+      if (KANA_YOON[two]) { out += KANA_YOON[two]; i++; continue; }
+      const c = src.charAt(i);
+      if (c === 'っ') {
+        const nx = src.substr(i + 1, 2);
+        const r = KANA_YOON[nx] || KANA_BASE[src.charAt(i + 1)] || '';
+        out += (r.charAt(0) === 'c' ? 't' : r.charAt(0));
+        continue;
+      }
+      if (KANA_BASE[c] != null) { out += KANA_BASE[c]; continue; }
+      out += c;
+    }
+    return out;
+  }
+  /* 行先のローマ字を自動で作る（方向幕と同じ表記を優先、なければ読みから） */
+  function autoRomaji(dest) {
+    const d = String(dest || '').trim();
+    if (!d) return '';
+    if (ROMAJI[d]) return ROMAJI[d];
+    if (/^[ぁ-んァ-ヶー]+$/.test(d)) return kanaToRomaji(d).toUpperCase();
+    const p = provinceOf(d);
+    const pre = p.pre === '大阪' ? 'OSAKA-' : (p.pre === '大和' ? 'YAMATO-' : '');
+    if (p.pre) {
+      if (ROMAJI[p.main]) return pre + ROMAJI[p.main];
+      if (/^[ぁ-んァ-ヶー]+$/.test(p.main)) return pre + kanaToRomaji(p.main).toUpperCase();
+    }
+    const kana = (KT.READINGS && KT.READINGS[d]) || '';
+    if (kana) return kanaToRomaji(kana).toUpperCase();
+    if (p.pre && KT.READINGS && KT.READINGS[p.main]) return pre + kanaToRomaji(KT.READINGS[p.main]).toUpperCase();
+    return '';
+  }
+  function parseHHMM(s) {
+    const m = String(s || '').match(/(\d{1,2})\s*[:：.]?\s*(\d{2})/);
+    if (!m) return null;
+    let h = +m[1], mm = +m[2];
+    if (mm > 59) mm = 59;
+    if (h > 23) h = h % 24;
+    return { h: h, m: mm };
+  }
+  function parseStops(text) {
+    return String(text || '').split(/[\s、,，.。・\/]+/).filter(Boolean);
+  }
+
+  /* ---------------- 先着・連絡案内 ---------------- */
+  const TYPE_RANK = { '特急': 5, '快速急行': 4, '急行': 3, '区間急行': 2, '準急': 1, '区間準急': 1, '普通': 0, '回送': -1 };
+  /* 近鉄で実際に待避・連絡が多い駅 */
+  const OVERTAKE = new Set([
+    '東花園', '布施', '高安', '河内国分', '五位堂', '大和高田', '大和八木', '古市', '尺土', '伊勢中川',
+    '大和西大寺', '東生駒', '生駒', '石切', '河内小阪', '八戸ノ里', '近鉄八尾', '河内山本', '二上',
+    '桜井', '大和朝倉', '名張', '榊原温泉口', '伊勢市', '津', '近鉄四日市', '桑名', '富吉',
+    '富田林', '喜志', '滝谷不動', '河内長野', '新田辺', '近鉄丹波橋', '高の原', '平端', '田原本', '大和上市'
+  ]);
+  /* 特急の停車駅（停車駅データの特急ビットは代表値なので、連絡案内の候補はこの駅に限る） */
+  const LTD_STOPS = new Set([
+    '大阪難波', '大阪上本町', '鶴橋', '大和西大寺', '近鉄奈良', '京都', '大和八木', '橿原神宮前',
+    '伊勢中川', '津', '松阪', '伊勢市', '宇治山田', '鳥羽', '賢島', '近鉄名古屋', '桑名', '近鉄四日市',
+    '名張', '大阪阿部野橋', '古市', '尺土', '高田市', '五位堂'
+  ]);
+
+  function stopsOf(boardKey, t) {
+    if (!t) return null;
+    if (t.stopsNames) return { names: t.stopsNames };
+    return STOPS.list(boardKey, t.type, t.dest);
+  }
+
+  /* 優等列車：終点まで先着／普通・準急：後続の優等に連絡する待避駅 */
+  function guideFor(boardKey, lead, followers) {
+    if (!lead) return '';
+    const r = TYPE_RANK[lead.type];
+    if (r == null || r < 0) return '';
+    if (r >= 3) return lead.dest ? (lead.dest.replace(/^近鉄/, '') + 'まで先に着きます') : '';
+    const sp = stopsOf(boardKey, lead);
+    const names = (sp && sp.names) ? sp.names : null;
+    if (!names || names.length < 3) return '';
+    for (let i = 0; i < followers.length; i++) {
+      const f = followers[i];
+      if ((TYPE_RANK[f.type] || 0) <= r) continue;
+      if (f.dep - lead.dep > 22 * 60000) continue;
+      const fs = stopsOf(boardKey, f);
+      if (!fs || !fs.names) continue;
+      const fsNames = fs.names.map(function (x) { return String(x).replace(/から各駅$/, ''); });
+      for (let k = 1; k < names.length - 1; k++) {
+        const n = String(names[k]).replace(/から各駅$/, '');
+        if (!OVERTAKE.has(n)) continue;
+        if (f.type === '特急' && !LTD_STOPS.has(n)) continue;
+        if (fsNames.indexOf(n) < 0) continue;
+        return n + 'で' + f.type + 'に連絡';
+      }
+    }
+    return '';
   }
 
   /* ---------------- ループ ---------------- */
@@ -1297,14 +1621,29 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const nowMs = now();
     const board = KT.byBoard[state.board];
     if (!board) return;
-    const res = KT.upcoming(board, state.dayOverride, nowMs, 4, 0);
-    let list = res.list.filter(t => !state.suppressed.has(t.id)).slice(0, 2);
-    if (state.test && list.length && list[0].id === state.test.id) list[0].dep = state.test.dep;
+    const sd = KT.serviceDay(nowMs, state.dayOverride);
+    let list, followers = [];
+    if (state.custom) {
+      list = state.custom.trains.map(function (c, i) {
+        return {
+          id: 'cu' + i, h: c.h, m: c.m, type: c.type, dest: c.dest, name: '', platform: c.track,
+          note: '', romaji: c.romaji, guide: c.guide,
+          stopsNames: c.stops ? parseStops(c.stops) : null,
+          dep: sd.baseMs + (c.h * 60 + c.m) * 60000
+        };
+      });
+    } else {
+      const res = KT.upcoming(board, state.dayOverride, nowMs, 6, 0);
+      const all = res.list.filter(t => !state.suppressed.has(t.id));
+      list = all.slice(0, 2);
+      followers = all.slice(1);
+    }
+    if (state.test && list.length && list[0] && list[0].id === state.test.id) list[0].dep = state.test.dep;
 
     const p = KT.tokyoParts(nowMs);
     const clock = pad2(p.H) + ':' + pad2(p.M) + ':' + pad2(p.S);
-    const wd = ['日', '月', '火', '水', '木', '金', '土'][res.service.dow];
-    const dayTxt = (res.service.dayType === 'holiday' ? '土休日' : '平日') + ' ' + res.service.mo + '/' + res.service.d + '(' + wd + ')';
+    const wd = ['日', '月', '火', '水', '木', '金', '土'][sd.dow];
+    const dayTxt = (sd.dayType === 'holiday' ? '土休日' : '平日') + ' ' + sd.mo + '/' + sd.d + '(' + wd + ')';
     const tc = $('#topClock'), td = $('#topDay');
     if (tc) tc.textContent = clock;
     if (td && td.textContent !== dayTxt) td.textContent = dayTxt;
@@ -1319,7 +1658,11 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       : state.mode;
     if (state.departing) mode = 'two';
 
-    const leadStop = lead ? STOPS.list(state.board, lead.type, lead.dest) : null;
+    const leadStop = lead ? stopsOf(state.board, lead) : null;
+    let guide = lead ? (lead.guide || '') : '';
+    if (!guide && lead && !state.custom) guide = guideFor(state.board, lead, followers);
+    if (lead && !lead.guide) lead.guide = guide;
+    if (!state.custom && state.nameMode === 'short') guide = shortText(guide);
 
     /* 発車直前〜発車時は先発の時刻・のりばが点滅 */
     const leadSec = lead ? (lead.dep - nowMs) / 1000 : 999;
@@ -1331,9 +1674,16 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       message: show ? msg.text : '',
       messageColor: msg.color,
       subMessage: show ? msg.sub : '',
+      note: guide,
       stops: leadStop,
       blink1: blinking ? onPhase : true,
-      trains: list.map(t => ({ type: t.type, time: pad2(t.h % 24) + ':' + pad2(t.m), dest: t.dest, track: t.platform }))
+      trains: list.map(t => {
+        const short = !state.custom && state.nameMode === 'short';
+        const d = short ? shortDest(t.dest) : t.dest;
+        const rj = t.romaji != null ? t.romaji
+          : (short ? (SHORT_ROMAJI[d] || autoRomaji(d)) : (ROMAJI[t.dest] || autoRomaji(t.dest)));
+        return { type: t.type, time: pad2(t.h % 24) + ':' + pad2(t.m), dest: d, track: t.platform, romaji: rj };
+      })
     };
     const key = JSON.stringify(f);
     if (key !== lastKey) {
@@ -1431,6 +1781,14 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   function setTest(seconds) {
     state.suppressed = new Set();
+    state.fired = new Set();
+    if (state.custom) {
+      if (!state.custom.trains[0]) return;
+      state.test = { id: 'cu0', dep: now() + seconds * 1000 };
+      state.departing = null; lastKey = '';
+      loop();
+      return;
+    }
     const t = KT.upcoming(KT.byBoard[state.board], state.dayOverride, now(), 1, 0).list[0];
     if (!t) return;
     state.test = { id: t.id, dep: now() + seconds * 1000 };
@@ -1476,9 +1834,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       state.fired = new Set(); lastKey = ''; loop();
     });
   });
-  $('#bellSel').addEventListener('change', function (e) {
-    state.bell = e.target.value;
-    if (state.sound) KT.playBell(state.bell === 'auto' ? autoBell() : state.bell);
+  document.querySelectorAll('[data-name]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-name]').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel');
+      state.nameMode = b.getAttribute('data-name');
+      lastKey = ''; loop();
+    });
   });
   function paintMode() {
     const b = $('#modeBtn');
@@ -1505,6 +1867,103 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     else document.exitFullscreen();
   });
 
+  /* ---------------- カスタム編集 UI ---------------- */
+  const TYPE_ORDER = ['特急', '快速急行', '急行', '区間急行', '準急', '区間準急', '普通', '回送'];
+  const LINK_ORDER = ['快速急行', '急行', '区間急行', '特急', '準急'];
+  function fillTypeSelects() {
+    ['c0type', 'c1type'].forEach(function (id) {
+      const sel = $('#' + id); if (!sel) return;
+      sel.innerHTML = TYPE_ORDER.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+    });
+    ['c0ltype', 'c1ltype'].forEach(function (id) {
+      const sel = $('#' + id); if (!sel) return;
+      sel.innerHTML = LINK_ORDER.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+    });
+  }
+  function readCustomForm(i) {
+    const v = function (k) { const el = $('#c' + i + k); return el ? el.value : ''; };
+    const tp = parseHHMM(v('time')) || { h: 0, m: 0 };
+    return {
+      h: tp.h, m: tp.m,
+      type: v('type') || '普通',
+      dest: v('dest').trim(),
+      romaji: v('romaji').trim(),
+      track: v('track').trim() || '1',
+      stops: v('stops').trim(),
+      guide: v('note').trim()
+    };
+  }
+  function writeCustomForm(i, c) {
+    const set = function (k, val) { const el = $('#c' + i + k); if (el) el.value = val == null ? '' : val; };
+    set('time', pad2(c.h) + ':' + pad2(c.m));
+    set('type', c.type); set('dest', c.dest); set('romaji', c.romaji);
+    set('track', c.track); set('stops', c.stops); set('note', c.guide || '');
+  }
+  function fillCustomForm() {
+    const list = KT.upcoming(KT.byBoard[state.board], state.dayOverride, now(), 2, 0).list;
+    for (let i = 0; i < 2; i++) {
+      if (state.custom && state.custom.trains[i]) { writeCustomForm(i, state.custom.trains[i]); continue; }
+      const t = list[i] || list[0];
+      if (!t) { writeCustomForm(i, { h: 0, m: 0, type: '普通', dest: '', romaji: '', track: '', stops: '', guide: '' }); continue; }
+      const sp = STOPS.list(state.board, t.type, t.dest);
+      writeCustomForm(i, {
+        h: t.h, m: t.m, type: t.type, dest: t.dest,
+        romaji: ROMAJI[t.dest] || autoRomaji(t.dest),
+        track: String(t.platform || ''),
+        stops: (sp && sp.names) ? sp.names.join('、') : '各駅にとまります',
+        guide: ''
+      });
+    }
+  }
+  function paintCustom() {
+    const on = !!state.custom;
+    const back = $('#customBack'), open = $('#customOpen'), ap = $('#customApply');
+    if (back) back.hidden = !on;
+    if (open) open.classList.toggle('on', on);
+    if (ap) { ap.textContent = on ? 'カスタム表示中（再反映）' : '表示に反映'; ap.classList.toggle('on', on); }
+  }
+  function applyCustom() {
+    state.custom = { trains: [readCustomForm(0), readCustomForm(1)] };
+    state.test = null; state.departing = null; state.fired = new Set(); state.suppressed = new Set();
+    state.msgIndex = 0;
+    paintCustom(); lastKey = ''; loop();
+  }
+  function clearCustom() {
+    state.custom = null; state.test = null; state.departing = null;
+    state.fired = new Set(); state.suppressed = new Set();
+    paintCustom(); lastKey = ''; loop();
+  }
+  if ($('#customOpen')) {
+    fillTypeSelects();
+    $('#customOpen').addEventListener('click', function () {
+      const ed = $('#customEditor');
+      const open = ed.hidden;
+      ed.hidden = !open;
+      if (open) fillCustomForm();
+    });
+    $('#customClose').addEventListener('click', function () { $('#customEditor').hidden = true; });
+    $('#customApply').addEventListener('click', applyCustom);
+    $('#customBack').addEventListener('click', clearCustom);
+    $('#customReset').addEventListener('click', function () { clearCustom(); fillCustomForm(); });
+    for (const i of [0, 1]) {
+      const d = $('#c' + i + 'dest'), r = $('#c' + i + 'romaji');
+      d.addEventListener('input', function () { r.value = autoRomaji(d.value); });
+      $('#c' + i + 'first').addEventListener('click', function () {
+        const dd = d.value.trim() || '行先';
+        $('#c' + i + 'note').value = dd + 'まで先に着きます';
+      });
+      $('#c' + i + 'link').addEventListener('click', function () {
+        const names = parseStops($('#c' + i + 'stops').value);
+        const cand = names.filter(function (n) { return OVERTAKE.has(n); });
+        const ov = $('#c' + i + 'ov').value.trim() || cand[0] || names[1] || names[0] || '';
+        if (!ov) { $('#c' + i + 'note').value = ''; return; }
+        $('#c' + i + 'note').value = ov + 'で' + $('#c' + i + 'ltype').value + 'に連絡';
+        if (!$('#c' + i + 'ov').value.trim()) $('#c' + i + 'ov').value = ov;
+      });
+    }
+    paintCustom();
+  }
+
   fillStations();
   state.station = KT.STATIONS[0].key;
   $('#stSel').value = state.station;
@@ -1515,6 +1974,15 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   /* 画面サイズに合わせて解像度を保つ（DPR対応はCSS側で等倍表示） */
   window.addEventListener('resize', function () { lastKey = ''; });
+
+  /* 動作確認用（URLの末尾が #debug のときだけ公開） */
+  if (location.hash === '#debug') {
+    window.__crt = {
+      state: state, loop: loop, setSimTime: setSimTime, KT: KT, STOPS: STOPS,
+      applyCustom: applyCustom, clearCustom: clearCustom, guideFor: guideFor,
+      autoRomaji: autoRomaji
+    };
+  }
 })();
 </script>
 </body>
