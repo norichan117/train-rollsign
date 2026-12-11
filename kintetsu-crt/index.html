@@ -1043,10 +1043,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     }
   }
 
-  function drawTrack(x, y, w, h, num) {
-    box(x, y, w, h, 14, '#05070a', C.soft, 3.2);
+  function drawTrack(x, y, w, h, num, on) {
+    const la = (on === false) ? 0.16 : 1;
+    const ta = (on === false) ? 0.05 : 1;
+    sctx.globalAlpha = la; box(x, y, w, h, 14, '#05070a', C.soft, 3.2); sctx.globalAlpha = 1;
     const s = fitSize(String(num), 44, w - 26, true);
-    tMid(x + w / 2, y + h / 2 + 2, String(num), s, C.white, 1, true);
+    tMid(x + w / 2, y + h / 2 + 2, String(num), s, C.white, ta, true);
   }
 
   function drawHeader(y, label, labelEn, time, showTrack, x, w, h, on) {
