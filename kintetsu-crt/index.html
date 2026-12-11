@@ -730,7 +730,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   /* 近鉄CRTの色 */
   const C = {
-    red: '#ff5535',      /* 先発 */
+    red: '#ff6a46',      /* 先発 */
     green: '#5ce06b',    /* 次発 */
     white: '#f3f0e2',    /* 時刻・行先・のりば */
     soft: '#dfe7f5',     /* 枠線 */
@@ -1054,7 +1054,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   function drawHeader(y, label, labelEn, time, showTrack, x, w, h, on) {
     h = h || 96;
     const a = (on === false) ? 0.10 : 1;
-    tLeft(x, y + h * 0.36, label, 15, label === '先発' ? C.red : C.green, a, true);
+    tLeft(x, y + h * 0.34, label, 16, label === '先発' ? C.red : C.green, a, true);
     tLeft(x + 2, y + h * 0.82, labelEn, 5, label === '先発' ? C.red : C.green, a * 0.95, true);
     const ts = fitSize(time, 26, 300, true);
     tMid(x + w / 2, y + h * 0.50, time, ts, C.white, a, true);
