@@ -257,6 +257,11 @@ a{color:#7cc4ff}
   </div>
   <div class="pgroup"><h4>アナウンス音声</h4>
     <select id="voiceSel"></select>
+    <select id="rateSel" title="アナウンスの速さ">
+      <option value="0.88">ゆっくり</option>
+      <option value="0.96" selected>標準</option>
+      <option value="1.05">はやめ</option>
+    </select>
     <button id="fsBtn">全画面</button>
   </div>
 </section>
@@ -582,7 +587,7 @@ const KT = (() => {
 
   /* ---------- 自然な日本語音声の選択 ---------- */
   const Voice = {
-    voices: [], manual: '', onChange: null, _seq: 0, _chain: null,
+    voices: [], manual: '', rate: 0.96, onChange: null, _seq: 0, _chain: null,
     refresh() {
       if (!('speechSynthesis' in window)) return;
       try {
@@ -621,6 +626,7 @@ const KT = (() => {
       return this.voices.slice().sort((a, b) => this.score(b) - this.score(a))[0];
     },
     setManual(name) { this.manual = name || ''; },
+    setRate(r) { this.rate = r || 0.96; },
     cancel() {
       this._chain = null;
       if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) { } }
@@ -641,7 +647,7 @@ const KT = (() => {
         let u;
         try { u = new SpeechSynthesisUtterance(item.text); } catch (e) { return; }
         u.lang = 'ja-JP';
-        u.rate = opts.rate == null ? 0.96 : opts.rate;
+        u.rate = opts.rate == null ? this.rate : opts.rate;
         u.pitch = opts.pitch == null ? 1.02 : opts.pitch;
         u.volume = 1;
         if (voice) u.voice = voice;
@@ -1146,6 +1152,10 @@ const KT = (() => {
   }
   KT.Voice.onChange = fillVoices;
   fillVoices(KT.Voice.voices);
+  $('#rateSel').addEventListener('change', function (e) {
+    KT.Voice.setRate(parseFloat(e.target.value));
+    if (state.sound) KT.Voice.say('この速さでアナウンスします。', { leadIn: 200 });
+  });
   $('#voiceSel').addEventListener('change', function (e) {
     KT.Voice.setManual(e.target.value);
     if (state.sound) {
