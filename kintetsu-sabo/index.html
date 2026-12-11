@@ -220,12 +220,15 @@
   .binputs input:focus{outline:none;border-color:#e0a340;box-shadow:0 0 0 2px rgba(224,163,64,.18)}
   .binputs .mid{color:#8c96a0;font-size:13px;font-weight:800;flex:none}
   .binputs.hide{display:none}
+  .hide{display:none !important}
   .slider{display:flex;align-items:center;gap:10px}
   .slider input[type=range]{flex:1;accent-color:#e0a340;height:34px}
   .slider .val{font-size:11.5px;color:#9aa4ae;width:44px;text-align:right;font-variant-numeric:tabular-nums}
   .bactions{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
   .bactions .big{flex:1;justify-content:center;font-size:13.5px;padding:12px 12px}
   .bnote{font-size:11px;color:#6f7984;line-height:1.7;margin:10px 0 0}
+  .bhint{font-size:11px;color:#8b95a0;line-height:1.65;margin:8px 0 0}
+  .bhint code{font-family:var(--font);background:#0d1116;border:1px solid #2c343d;border-radius:5px;padding:1px 5px;color:#d8b378;font-weight:800}
 
   .bprev{
     position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;
@@ -620,6 +623,7 @@
             <span class="mid" id="bArrow">⇔</span>
             <input id="bA2" type="text" value="奈良" maxlength="12" placeholder="終着" autocomplete="off">
           </div>
+          <p class="bhint">小さい上添えの字は <code>(大阪)上本町</code> のようにカッコ、または <code>大阪/上本町</code> のように ／ で区切って指定できます（例: (近鉄)奈良、新/田辺）。何も付けなければ「大阪・大和・河内・学研」を自動で小さく組みます。</p>
         </div>
 
         <div class="brow">
@@ -628,7 +632,7 @@
           <div class="bchips hide" id="bBType" style="margin-top:9px"></div>
           <div class="binputs hide" id="bBNames" style="margin-top:8px">
             <input id="bB1" type="text" value="奈良" maxlength="12" placeholder="駅名" autocomplete="off">
-            <span class="mid">⇔</span>
+            <span class="mid" id="bBArrow">⇔</span>
             <input id="bB2" type="text" value="難波" maxlength="12" placeholder="駅名" autocomplete="off">
           </div>
         </div>
@@ -665,7 +669,7 @@
   </main>
 
   <footer>
-    <p>近鉄の前頭行先板（大型系統板・サボ）450×585mm 琺瑯鉄板。急行系は赤、準急は緑、普通は青。両駅表示の板は1枚で往復に使えたので、B面は「別種別・別区間・回送・白無地」で組みます。書体は実物の琺瑯看板の丸ゴシック（極太・角丸の看板文字。ほかに平成のフォント）。琺瑯板は経年劣化（控えめ／標準＝リアル／激渋）まで再現し、2400系の前面・向かって右の腰板に金具で掛けた姿も見られます。作ったサボはPNGで保存できます。</p>
+    <p>近鉄の前頭行先板（大型系統板・サボ）450×585mm 琺瑯鉄板。急行系は赤、準急は緑、普通は青。両駅表示の板は1枚で往復に使えたので、B面は「別種別・別区間・回送・白無地」で組みます。書体は実物の琺瑯看板の丸ゴシック（極太・角丸の看板文字。ほかに平成のフォント）。琺瑯板は経年劣化（控えめ／標準＝リアル／激渋／ボロボロ）まで再現し、2400系の前面・向かって右の腰板に金具で掛けた姿も見られます。作ったサボはPNGで保存できます。</p>
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -686,13 +690,13 @@ const SX = 1.06;                        // 1〜2文字の基本の横倍率（�
 /* 実物の看板は、字幅をほぼ一定にしたまま列の文字数ぶん縦に詰めて組む。
    そのため長い駅名ほど1字ずつが平体（横長）になり、橿原神宮前(5字)は
    実物で幅/高さ比 1.7前後（1字 約82×47）のどっしりした字形になる。 */
-const SX_BY_N = { 1:1.06, 2:1.06, 3:1.13, 4:1.34, 5:1.52, 6:1.50, 7:1.48 };
+const SX_BY_N = { 1:1.06, 2:1.06, 3:1.13, 4:1.34, 5:1.70, 6:1.64, 7:1.58 };
 function sxFor(n){ return SX_BY_N[n] || (n >= 8 ? 1.46 : SX); }
 
 const ENAMEL = "#eee7d4";
 const ENAMEL_HI = "#f8f3e3";
 const PALETTE = { red:"#b02a24", oldred:"#ab4527", green:"#1a5232", blue:"#1f3269" };
-let agingLevel = "std";   // soft / std / hard
+let agingLevel = "std";   // soft / std / hard / heavy
 
 const TYPE_DEF = {
   "快速急行":{ color:"red",   pattern:"betta",  band:"bottom", bandFill:"white" },
@@ -733,10 +737,24 @@ const PAT = {
      4文字以上は文字を縦に詰める（長い駅名ほど平たく潰れる＝実物の特徴）。
    ------------------------------------------------------------- */
 const PREFIXES = ["大阪","大和","河内","学研"];
+/* 小さい上添え（横組み）を自由に指定する記法：
+   「(大阪)上本町」「（近鉄）奈良」…括弧で囲んだ前半を小さく組む
+   「大阪/上本町」「新｜田辺」…スラッシュ・縦棒の前半を小さく組む */
+const PRE_BRACKET = /^[（(]\s*([^）)]+?)\s*[）)]\s*(.+)$/;
 
 function splitName(name, noPrefix){
   name = (name||"").trim();
   if(!name) return { pre:"", main:[] };
+  let m = name.match(PRE_BRACKET);
+  if(m){
+    const pre = m[1].trim(), rest = m[2].trim();
+    if(pre && Array.from(rest).length) return { pre:pre, main: Array.from(rest) };
+  }
+  const sep = name.split(/[\/／|｜]/);
+  if(sep.length > 1){
+    const pre = sep[0].trim(), rest = sep.slice(1).join("").trim();
+    if(pre && Array.from(rest).length) return { pre:pre, main: Array.from(rest) };
+  }
   const cs = Array.from(name);
   if(noPrefix) return { pre:"", main: cs };
   for(let i=0;i<PREFIXES.length;i++){
@@ -753,7 +771,7 @@ function layoutAt(name, sz, noPrefix){
   const sp = splitName(name, noPrefix);
   const n = sp.main.length;
   if(!n) return null;
-  const pitchF = n <= 1 ? 1 : n === 2 ? 1.36 : n === 3 ? 1.10 : n === 4 ? 0.94 : n === 5 ? 0.88 : 0.87;
+  const pitchF = n <= 1 ? 1 : n === 2 ? 1.36 : n === 3 ? 1.10 : n === 4 ? 0.94 : n === 5 ? 0.86 : 0.85;
   const preSz = sp.pre ? sz * 0.62 : 0;
   const preCell = preSz * 1.06;
   const pitch = sz * pitchF;
@@ -1079,7 +1097,8 @@ function drawPlate(cv, face, opt){
   const rnd = mulberry32(seed);
   const g = geomOf(m);
 
-  const lv = (AGING_LV[agingLevel] !== undefined) ? AGING_LV[agingLevel] : 1;
+  const lvName = opt.aging || agingLevel;
+  const lv = (AGING_LV[lvName] !== undefined) ? AGING_LV[lvName] : 1;
   drawEnamel(ctx, rnd);
   drawEdgeLine(ctx, m);
   if(m.blank){
@@ -1413,9 +1432,9 @@ function drawNames(ctx, m, g){
       ctx.save();
       ctx.fillStyle = m.ink;
       ctx.beginPath();
-      ctx.moveTo(W/2, cy - dw*1.6);
+      ctx.moveTo(W/2, cy - dw*3.4);
       ctx.lineTo(W/2 + dw, cy);
-      ctx.lineTo(W/2, cy + dw*1.6);
+      ctx.lineTo(W/2, cy + dw*3.4);
       ctx.lineTo(W/2 - dw, cy);
       ctx.closePath();
       ctx.fill();
@@ -1464,20 +1483,22 @@ function drawHardware(ctx){
   ctx.restore();
 }
 
-const AGING_LV = { soft:0.34, std:1.0, hard:1.6 };
+const AGING_LV = { soft:0.34, std:1.0, hard:1.6, heavy:2.7 };
 
 function drawAging(ctx, rnd, lv){
   if(lv === undefined) lv = 1;
   if(lv <= 0) return;
+  const hv = Math.max(0, lv - 1.6);           // ボロボロ級（heavy）の追加ぶん
+  const wv = Math.min(lv, 1.6) + hv * 0.40;   // 全体の色被りは文字が読める範囲で伸ばす
   ctx.save();
   roundRectPath(ctx,0,0,W,H,15);
   ctx.clip();
 
   /* 1) 全体の黄ばみ・くすみ（下辺ほど濃い） */
   let g = ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,   rgba(122,94,50, 0.095*lv));
-  g.addColorStop(0.45,rgba(122,92,48, 0.125*lv));
-  g.addColorStop(1,   rgba(92,64,30,  0.230*lv));
+  g.addColorStop(0,   rgba(122,94,50, 0.095*wv));
+  g.addColorStop(0.45,rgba(122,92,48, 0.125*wv));
+  g.addColorStop(1,   rgba(92,64,30,  0.230*wv));
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
 
   /* 1b) 白縁の焼け（色地の外側を重点的に） */
@@ -1487,16 +1508,16 @@ function drawAging(ctx, rnd, lv){
              : (b[4]==="bottom") ? ctx.createLinearGradient(0,H,0,H-bw)
              : (b[4]==="left") ? ctx.createLinearGradient(0,0,bw,0)
              : ctx.createLinearGradient(W,0,W-bw,0);
-    lg.addColorStop(0, rgba(110,82,42, 0.20*lv));
-    lg.addColorStop(0.45, rgba(110,82,42, 0.08*lv));
+    lg.addColorStop(0, rgba(110,82,42, 0.20*wv));
+    lg.addColorStop(0.45, rgba(110,82,42, 0.08*wv));
     lg.addColorStop(1, rgba(110,82,42, 0));
     ctx.fillStyle=lg; ctx.fillRect(b[0],b[1],b[2],b[3]);
   });
 
   /* 2) 大きなまだら汚れ */
-  for(let i=0;i<16;i++){
+  for(let i=0;i<16 + Math.round(hv*10);i++){
     const x=rnd()*W, y=rnd()*H, r=35+rnd()*145;
-    const o=(0.022+rnd()*0.052)*lv;
+    const o=(0.022+rnd()*0.052)*Math.min(lv, 2.2);
     const rg=ctx.createRadialGradient(x,y,0,x,y,r);
     rg.addColorStop(0, rgba(116,86,46, o));
     rg.addColorStop(0.62, rgba(116,86,46, o*0.42));
@@ -1505,7 +1526,7 @@ function drawAging(ctx, rnd, lv){
   }
 
   /* 3) 雨垂れの筋 */
-  for(let i=0;i<26;i++){
+  for(let i=0;i<26 + Math.round(hv*16);i++){
     const x=rnd()*W, y=rnd()*H*0.30, len=40+rnd()*H*0.55, wd=1.2+rnd()*4.2;
     const rg=ctx.createRadialGradient(x,y,0,x,y,1);
     const lg=ctx.createLinearGradient(0,y,0,y+len);
@@ -1526,9 +1547,56 @@ function drawAging(ctx, rnd, lv){
   const nSpeck = Math.round(620*lv);
   for(let i=0;i<nSpeck;i++){
     const x=rnd()*W, y=rnd()*H, r=0.35+rnd()*1.25;
-    if(rnd()<0.62) ctx.fillStyle = rgba(92,68,36, (0.03+rnd()*0.07)*lv);
+    if(rnd()<0.62) ctx.fillStyle = rgba(92,68,36, (0.03+rnd()*0.07)*Math.min(lv,2.2));
     else ctx.fillStyle = rgba(255,250,236, 0.04+rnd()*0.09);
     ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+
+  /* 5) ボロボロ級：煤・油じみ・錆汁の垂れ・鉄錆の広がり */
+  if(hv > 0){
+    // 煤（黒っぽい汚れ）— 板全体にうっすら
+    for(let i=0;i<16;i++){
+      const x=rnd()*W, y=rnd()*H, r=30+rnd()*135;
+      const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+      rg.addColorStop(0, rgba(36,32,28, 0.030+0.020*hv));
+      rg.addColorStop(0.6, rgba(36,32,28, 0.018*hv));
+      rg.addColorStop(1, rgba(36,32,28, 0));
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    // 油じみ（ふちの濃い茶のシミ）
+    for(let i=0;i<10;i++){
+      const x=rnd()*W, y=rnd()*H, r=16+rnd()*74;
+      const rg=ctx.createRadialGradient(x,y,r*0.15,x,y,r);
+      rg.addColorStop(0, rgba(98,68,30, 0.030*hv));
+      rg.addColorStop(0.72, rgba(98,68,30, 0.055*hv));
+      rg.addColorStop(0.92, rgba(112,74,32, 0.040*hv));
+      rg.addColorStop(1, rgba(112,74,32, 0));
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    // 長い雨だれ・錆汁の垂れ
+    for(let i=0;i<Math.round(12*hv);i++){
+      const x=rnd()*W, y=rnd()*H*0.30, len=110+rnd()*H*0.70, wd=1.6+rnd()*4.4;
+      const lg=ctx.createLinearGradient(0,y,0,Math.min(H,y+len));
+      lg.addColorStop(0, rgba(88,60,26, (0.06+rnd()*0.06)*hv));
+      lg.addColorStop(0.7, rgba(88,60,26, 0.020*hv));
+      lg.addColorStop(1, rgba(88,60,26, 0));
+      ctx.fillStyle=lg; ctx.fillRect(x, y, wd, Math.min(len, H-y));
+    }
+    // 細かな煤すす・点錆のつぶ
+    for(let i=0;i<Math.round(420*hv);i++){
+      const x=rnd()*W, y=rnd()*H, r=0.3+rnd()*1.5;
+      ctx.fillStyle = (rnd()<0.5) ? rgba(58,46,34, 0.03+rnd()*0.06)
+                                  : rgba(126,86,40, 0.03+rnd()*0.07);
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    // 白の場に浮く薄い黄ばみのまだら（まだら感を強める）
+    for(let i=0;i<8;i++){
+      const x=rnd()*W, y=rnd()*H, r=60+rnd()*120;
+      const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+      rg.addColorStop(0, rgba(196,168,108, 0.05*hv));
+      rg.addColorStop(1, rgba(196,168,108, 0));
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -1537,6 +1605,8 @@ function drawAging(ctx, rnd, lv){
 function drawRimWear(ctx, rnd, lv){
   if(lv === undefined) lv = 1;
   if(lv <= 0) return;
+  const hv = Math.max(0, lv - 1.6);            // ボロボロ級の追加ぶん
+  const ev = Math.min(lv, 1.6) + hv * 0.30;    // 縁の濃さは飽和させない
   ctx.save();
   roundRectPath(ctx,0,0,W,H,15);
   ctx.clip();
@@ -1579,6 +1649,50 @@ function drawRimWear(ctx, rnd, lv){
     rg2.addColorStop(1, rgba(128,84,38, 0));
     ctx.fillStyle=rg2; ctx.beginPath(); ctx.arc(x,y,r*2.6,0,Math.PI*2); ctx.fill();
   }
+  /* 琺瑯が大きく剥がれて鉄地がむき出しになった部分（ボロボロ級で使う）
+     黒錆の芯＋赤錆の縁＋欠け際の白い琺瑯断面 */
+  function ironPatch(x,y,r,ang){
+    ang = ang || 0;
+    ctx.save();
+    ctx.translate(x,y); ctx.rotate(ang);
+    const n=8+(rnd()*5|0);
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2, rr=r*(0.48+rnd()*0.82);
+      pts.push([Math.cos(a)*rr, Math.sin(a)*rr*0.76]);
+    }
+    const trace=function(scale){
+      ctx.beginPath();
+      for(let i=0;i<n;i++){
+        const px=pts[i][0]*scale, py=pts[i][1]*scale;
+        i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+      }
+      ctx.closePath();
+    };
+    // 赤錆のにじみ（外周）
+    trace(1.75);
+    ctx.fillStyle=rgba(146,72,30, 0.32);
+    ctx.fill();
+    // 鉄地：黒錆の芯から縁へ赤錆
+    trace(1.0);
+    const g=ctx.createRadialGradient(-r*0.18,-r*0.18,0,0,0,r*1.12);
+    g.addColorStop(0,   rgba(30,24,20, 0.93));
+    g.addColorStop(0.55,rgba(52,34,20, 0.90));
+    g.addColorStop(0.85,rgba(110,58,26, 0.80));
+    g.addColorStop(1,   rgba(140,78,32, 0.55));
+    ctx.fillStyle=g; ctx.fill();
+    // 欠け際の琺瑯断面（白っぽいフチ）
+    trace(1.12);
+    ctx.strokeStyle=rgba(247,240,218, 0.22);
+    ctx.lineWidth=Math.max(0.6, r*0.10);
+    ctx.stroke();
+    ctx.restore();
+    // 錆が滲む範囲
+    const rg2=ctx.createRadialGradient(x,y,r*0.7,x,y,r*3.0);
+    rg2.addColorStop(0, rgba(132,84,36, 0.22));
+    rg2.addColorStop(1, rgba(132,84,36, 0));
+    ctx.fillStyle=rg2; ctx.beginPath(); ctx.arc(x,y,r*3.0,0,Math.PI*2); ctx.fill();
+  }
 
   // 縁に沿った連続した当たり汚れ（内側へ不規則に食い込む）
   function edgeBand(x0,y0,x1,y1,nx,ny,depth,c0,alpha){
@@ -1599,15 +1713,15 @@ function drawRimWear(ctx, rnd, lv){
     g.addColorStop(1, rgba(104,76,38, 0));
     ctx.fillStyle=g; ctx.fill();
   }
-  edgeBand(0,0,W,0,0,1, 13, 0.8, 0.50*lv);
-  edgeBand(0,H,W,H,0,-1, 22, 2.2, 0.60*lv);
-  edgeBand(0,0,0,H,1,0, 14, 3.4, 0.48*lv);
-  edgeBand(W,0,W,H,-1,0, 14, 4.6, 0.50*lv);
+  edgeBand(0,0,W,0,0,1, 13, 0.8, 0.50*ev);
+  edgeBand(0,H,W,H,0,-1, 22, 2.2, 0.60*ev);
+  edgeBand(0,0,0,H,1,0, 14, 3.4, 0.48*ev);
+  edgeBand(W,0,W,H,-1,0, 14, 4.6, 0.50*ev);
   // 四隅の濃い腐食
   [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(function(c){
     const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],46);
-    g.addColorStop(0, rgba(70,44,18, 0.55*lv));
-    g.addColorStop(0.55, rgba(96,64,28, 0.28*lv));
+    g.addColorStop(0, rgba(70,44,18, 0.55*ev));
+    g.addColorStop(0.55, rgba(96,64,28, 0.28*ev));
     g.addColorStop(1, rgba(100,70,32, 0));
     ctx.fillStyle=g; ctx.fillRect(c[0]-48, c[1]-48, 96, 96);
   });
@@ -1642,8 +1756,8 @@ function drawRimWear(ctx, rnd, lv){
     rustBlob(x,y, 1.5+rnd()*5, (0.06+rnd()*0.14)*lv, horiz?0:Math.PI/2, 0.35);
   }
 
-  // 欠け（大きめのものを数個）
-  const nChip = Math.round(9*lv);
+  // 欠け（大きめのものを数個。ボロボロ級は数も大きさも増す）
+  const nChip = Math.round(9*lv) + Math.round(hv*8);
   for(let i=0;i<nChip;i++){
     const side=Math.floor(rnd()*4);
     let x,y,ang;
@@ -1651,7 +1765,51 @@ function drawRimWear(ctx, rnd, lv){
     else if(side===1){ x=20+rnd()*(W-40); y=H-rnd()*6; ang=rnd()*Math.PI; }
     else if(side===2){ x=rnd()*6; y=20+rnd()*(H-40); ang=rnd()*Math.PI; }
     else { x=W-rnd()*6; y=20+rnd()*(H-40); ang=rnd()*Math.PI; }
-    chip(x,y, 2.6+rnd()*5.5, ang);
+    chip(x,y, (2.6+rnd()*5.5)*(1+hv*0.42), ang);
+  }
+
+  /* ボロボロ級：鉄地露出の大きな欠け・層状の錆・縁を這う錆の帯 */
+  if(hv > 0){
+    // 白縁と色地の境目に沿って琺瑯が剥がれた鉄地露出
+    for(let i=0;i<Math.round(8*hv)+2;i++){
+      const t=rnd();
+      let x,y,ang;
+      if(t<0.5){ x=FX0+rnd()*(FX1-FX0); y=(rnd()<0.5)?FY0:FY1; ang=rnd()*Math.PI; }
+      else if(t<0.75){ x=(rnd()<0.5)?FX0:FX1; y=FY0+rnd()*(FY1-FY0); ang=Math.PI/2+rnd()*0.5; }
+      else { x=rnd()*W; y=(rnd()<0.5)?rnd()*14:H-rnd()*16; ang=rnd()*Math.PI; }
+      ironPatch(x,y, 3.2+rnd()*6.0, ang);
+    }
+    // 四隅・辺の中ほど：大きな剥がれが群がる
+    const bigSpots = [[W*0.02,H*0.03],[W*0.98,H*0.02],[W*0.03,H*0.97],[W*0.97,H*0.96],[W*0.5,0],[W*0.5,H],[0,H*0.62],[W,H*0.45]];
+    bigSpots.forEach(function(p){
+      for(let i=0;i<Math.round(2+hv);i++){
+        ironPatch(p[0]+(rnd()-0.5)*46, p[1]+(rnd()-0.5)*46, 4.5+rnd()*7.5, rnd()*Math.PI);
+      }
+    });
+    // 下辺の切り欠きまわり・吊り金具まわり：最も錆が進むところ
+    for(let i=0;i<Math.round(2+hv);i++){
+      ironPatch(W/2+(rnd()-0.5)*70, H-4-rnd()*10, 3.5+rnd()*6, rnd()*Math.PI);
+      ironPatch(W/2+(rnd()-0.5)*80, 6+rnd()*16, 3.0+rnd()*5.5, rnd()*Math.PI);
+    }
+    // 下辺と縁から内側へ錆が滲む幅広の帯
+    edgeBand(0,0,W,0,0,1, 16+hv*4, 1.4, 0.20*hv);
+    edgeBand(0,H,W,H,0,-1, 26+hv*6, 2.8, 0.24*hv);
+    edgeBand(0,0,0,H,1,0, 17+hv*4, 4.0, 0.20*hv);
+    edgeBand(W,0,W,H,-1,0, 17+hv*4, 5.2, 0.21*hv);
+    // 錆のしずくが内側へ垂れる跡
+    for(let i=0;i<Math.round(10*hv);i++){
+      const fromBottom = rnd() < 0.55;
+      const x = fromBottom ? rnd()*W : (rnd()<0.5? rnd()*10 : W-rnd()*10);
+      const y0 = fromBottom ? H-6 : rnd()*H*0.5;
+      const len = 40+rnd()*150, wd = 1.5+rnd()*4.5;
+      const g = fromBottom ? ctx.createLinearGradient(0,H-6-len,0,H-6)
+                           : ctx.createLinearGradient(0,y0,0,y0+len);
+      const a = (0.06+rnd()*0.09)*hv;
+      if(fromBottom){ g.addColorStop(0, rgba(120,78,34,0)); g.addColorStop(1, rgba(120,78,34,a)); }
+      else { g.addColorStop(0, rgba(120,78,34,a)); g.addColorStop(1, rgba(120,78,34,0)); }
+      ctx.fillStyle=g;
+      ctx.fillRect(x, fromBottom? H-6-len : y0, wd, len);
+    }
   }
 
   // 吊り金具まわり（上中央）：錆と垂れ
@@ -1682,7 +1840,7 @@ function drawRimWear(ctx, rnd, lv){
   }
 
   // 傷（細い擦り傷と、濃い線傷）
-  for(let i=0;i<Math.round(34*lv);i++){
+  for(let i=0;i<Math.round(34*lv)+Math.round(hv*40);i++){
     const x=rnd()*W, y=rnd()*H, a=(rnd()-0.5)*0.5 + (rnd()<0.3?Math.PI/2:0), len=6+rnd()*45;
     ctx.strokeStyle = (rnd()<0.55) ? rgba(255,252,242, 0.05+rnd()*0.10)
                                    : rgba(78,58,32, 0.04+rnd()*0.09);
@@ -2282,7 +2440,7 @@ function buildBuilder(){
   });
 
   const bag = $("bAging");
-  [["soft","控えめ"],["std","標準（リアル）"],["hard","激渋"]].forEach(function(o){
+  [["soft","控えめ"],["std","標準（リアル）"],["hard","激渋"],["heavy","ボロボロ"]].forEach(function(o){
     const b = document.createElement("button");
     b.type = "button"; b.className = "bchip"; b.dataset.aging = o[0]; b.textContent = o[1];
     b.onclick = function(){
@@ -2293,8 +2451,8 @@ function buildBuilder(){
   });
   $("bA1").addEventListener("input", function(){ builder.a1 = this.value; applyBuilder(true); });
   $("bA2").addEventListener("input", function(){ builder.a2 = this.value; applyBuilder(true); });
-  $("bB1").addEventListener("input", function(){ builder.b1 = this.value; builder.bMode = "other"; applyBuilder(); });
-  $("bB2").addEventListener("input", function(){ builder.b2 = this.value; builder.bMode = "other"; applyBuilder(); });
+  $("bB1").addEventListener("input", function(){ builder.b1 = this.value; applyBuilder(); });
+  $("bB2").addEventListener("input", function(){ builder.b2 = this.value; applyBuilder(); });
   $("bScale").addEventListener("input", function(){
     builder.scale = parseInt(this.value,10)/100;
     $("bScaleVal").textContent = this.value + "%";
@@ -2337,14 +2495,32 @@ function facesFromBuilder(){
         B.color = d.color || A.color;
         B.pattern = d.pattern || "maru";
         B.band = d.band || "none"; B.bandFill = d.bandFill || "white";
-        B.single = !!A.single;
-        B.names = A.names.slice();
+        const nb1 = (builder.b1 || "").trim();
+        const nb2 = (builder.b2 || "").trim();
+        if(builder.single || !nb1 || !nb2){
+          B.single = true;
+          B.names = [nb1 || nb2 || builder.a1];
+        } else {
+          B.single = false;
+          B.names = [nb1, nb2];
+        }
       }
       break;
     }
     case "section":
       B = clone(A);
-      B.single = false; B.names = [builder.b1, builder.b2]; delete B.invert;
+      {
+        const nb1 = (builder.b1 || "").trim();
+        const nb2 = (builder.b2 || "").trim();
+        if(builder.single || !nb1 || !nb2){
+          B.single = true;
+          B.names = [nb1 || nb2 || builder.a1];
+        } else {
+          B.single = false;
+          B.names = [nb1, nb2];
+        }
+      }
+      delete B.invert;
       break;
     case "kai":
       B = { type:"回送", color:"red", pattern:"maru", band:"none", names:["回送"], single:true, font:builder.font, scale:builder.scale, shift:builder.shift };
@@ -2397,7 +2573,13 @@ function updateBuilderUI(){
   $("bB2").value = builder.b2;
   $("bA2").parentElement.classList.toggle("hide", builder.single);
   $("bArrow").classList.toggle("hide", builder.single);
-  $("bBNames").classList.toggle("hide", builder.bMode !== "section");
+  // B面の駅名は「別区間」だけでなく「別種別」でも編集できる（同じ・回送・白無地では隱す）
+  const bNamesOpen = (builder.bMode === "section" ||
+                      (builder.bMode === "type" && !(TYPE_DEF[builder.bType || "普通"] || {}).special));
+  $("bBNames").classList.toggle("hide", !bNamesOpen);
+  const bB2El = $("bB2");
+  bB2El.classList.toggle("hide", builder.single);
+  $("bBArrow").classList.toggle("hide", builder.single);
   patCvs.forEach(function(o){
     drawPlate(o.cv, { type:"普通", color: builder.color, pattern:o.pattern, names:["難波","奈良"], single:false, band:"none" }, { px: 80 });
   });
