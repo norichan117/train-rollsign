@@ -894,12 +894,15 @@ const KT = (() => {
     return svg;
   }
   function setDigit(svg, ch) {
-    const on = DIGSEG[+ch] || '';
+    const on = /^[0-9]$/.test(ch) ? DIGSEG[+ch] : '';
     const ps = svg.childNodes;
     for (let i = 0; i < ps.length; i++) {
       ps[i].classList.toggle('on', on.indexOf(ps[i].getAttribute('data-s')) >= 0);
     }
   }
+  /* フラップの時計：1桁の時は先頭を空欄にして右揃え（07:09 →「 7:09」） */
+  function clockPad(h) { return (h < 10 ? ' ' : '') + h; }
+
   function makeClock(host) {
     const el = document.createElement('div');
     el.className = 'led';
@@ -1642,7 +1645,7 @@ const KT = (() => {
       const t = list[i];
       const base = animate ? i * 170 : 0;
       const spin = !!animate;
-      r.clock.set(t ? pad2(t.h % 24) + ':' + pad2(t.m) : '');
+      r.clock.set(t ? clockPad(t.h % 24) + ':' + pad2(t.m) : '');
       r.pr.set(t ? pairHTML(t) : '', {
         delay: base + 0, frames: spin ? 6 + Math.floor(Math.random() * 6) : 0,
         dummy: spin ? () => dummyFrame('pr', t && t.id) : null, dur: 31, finalDur: 105
@@ -1679,7 +1682,7 @@ const KT = (() => {
      ========================================================= */
   function updateClocks(service) {
     const p = KT.tokyoParts(now());
-    const t = pad2(p.H) + ':' + pad2(p.M) + ':' + pad2(p.S);
+    const t = p.H + ':' + pad2(p.M) + ':' + pad2(p.S);
     $('#topClock').textContent = t;
     $('#headClock').textContent = t;
     const dayName = dayLabel(service);
@@ -1698,7 +1701,7 @@ const KT = (() => {
     const left = mm >= 60
       ? Math.floor(mm / 60) + '時間' + pad2(mm % 60) + '分' + pad2(ss) + '秒'
       : mm + '分' + pad2(ss) + '秒';
-    return '次の発車 ' + pad2(t.h % 24) + ':' + pad2(t.m) + '　' + t.type + ' ' + t.dest +
+    return '次の発車 ' + (t.h % 24) + ':' + pad2(t.m) + '　' + t.type + ' ' + t.dest +
       '　あと ' + left;
   }
 
@@ -1753,7 +1756,7 @@ const KT = (() => {
     if (state.departing) {
       const t = state.departing.train;
       cd.className = 'countdown flash';
-      cd.textContent = pad2(t.h % 24) + ':' + pad2(t.m) + '発 ' + t.type + ' ' + t.dest + '　発車しました';
+      cd.textContent = (t.h % 24) + ':' + pad2(t.m) + '発 ' + t.type + ' ' + t.dest + '　発車しました';
     } else {
       cd.className = 'countdown';
     }
