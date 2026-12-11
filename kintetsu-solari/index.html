@@ -10,13 +10,12 @@
 html,body{margin:0;min-height:100%}
 body{
   background:radial-gradient(1200px 700px at 50% -15%,#1b2430 0%,#0b0e13 55%,#06070a 100%);
-  color:#e9eef6;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;
+  color:#e9eef6;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
   padding:18px 14px 40px;
 }
 a{color:#7cc4ff}
-.top{
-  max-width:1120px;margin:0 auto 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-}
+.top{max-width:1120px;margin:0 auto 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .mark{background:#c8102e;color:#fff;font-weight:900;font-size:17px;padding:5px 9px;border-radius:4px;letter-spacing:.05em}
 .ttl{font-size:15px;font-weight:800;letter-spacing:.14em;color:#c7d2de}
@@ -39,111 +38,188 @@ a{color:#7cc4ff}
 #soundBtn.on{border-color:#7a5a16;background:linear-gradient(180deg,#3b2c0b,#241a06);color:#ffd66b;animation:none}
 #soundBtn:active{transform:translateY(1px)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(90,255,150,.35)}70%{box-shadow:0 0 0 12px rgba(90,255,150,0)}100%{box-shadow:0 0 0 0 rgba(90,255,150,0)}}
+.xnav{display:flex;gap:6px;margin-left:6px}
+.xnav a{font-size:11px;color:#a9bacd;text-decoration:none;border:1px solid #2b333d;padding:6px 10px;border-radius:999px;background:#12171d;white-space:nowrap}
+.xnav a:hover{border-color:#3f5a75;color:#cfe6ff}
 
-.stage{max-width:1120px;margin:0 auto;position:relative}
-.cabinet{
-  width:1080px;transform-origin:top center;position:relative;
-  background:linear-gradient(180deg,#dcdfe2 0%,#b6bcc2 6%,#8d939a 42%,#6d737a 50%,#959ba1 56%,#c9ced3 96%,#7e848a 100%);
-  border-radius:16px;padding:11px;
-  box-shadow:0 30px 70px rgba(0,0,0,.7),0 2px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.45) inset;
+/* ============ 筐体 ============ */
+.stage{max-width:1120px;margin:0 auto;overflow:hidden;padding-bottom:2px}
+.wrap{margin:0 auto;position:relative}
+.case{
+  position:relative;width:1120px;transform-origin:top left;
+  padding:13px 13px 24px;border-radius:8px;
+  background:
+    linear-gradient(180deg,#efe9d6 0%,#e0d9c3 3%,#cdc6af 42%,#c3bca4 55%,#d9d2bc 90%,#bab39a 100%);
+  box-shadow:
+    0 26px 60px rgba(0,0,0,.72),
+    0 1px 0 rgba(255,255,255,.5) inset,
+    0 -2px 0 rgba(0,0,0,.14) inset;
 }
-.cabinet::before,.cabinet::after{
-  content:"";position:absolute;width:9px;height:9px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#f2f4f6,#8b9096 55%,#4a4f54);
-  box-shadow:0 1px 2px rgba(0,0,0,.6);
+.case::before{
+  content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,rgba(90,80,55,.035) 1px 2px);
+  opacity:.55;
 }
-.cabinet::before{left:5px;top:5px}
-.cabinet::after{right:5px;bottom:5px}
-.cabinet-inner{
-  background:#080a0d;border-radius:9px;overflow:hidden;
-  border:1px solid #262b31;
-  box-shadow:inset 0 0 60px rgba(0,0,0,.9),inset 0 2px 6px rgba(0,0,0,.9);
-  position:relative;
+.case .bolt{
+  position:absolute;width:9px;height:9px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 34% 30%,#fbf8ee,#c4bda6 52%,#8b846e 100%);
+  box-shadow:0 1px 2px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.25);
 }
-.cabinet-inner::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 35%,transparent 60%);
+.bolt.b1{left:5px;top:5px}.bolt.b2{right:5px;top:5px}
+.bolt.b3{left:5px;bottom:9px}.bolt.b4{right:5px;bottom:9px}
+.bolt.b5{left:50%;bottom:8px;margin-left:-4.5px}
+.screen{
+  position:relative;background:#b3ac94;border-radius:2px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(60,52,36,.55),0 2px 7px rgba(0,0,0,.45) inset;
 }
-.board-head{
-  display:flex;align-items:center;gap:14px;padding:12px 16px;
-  background:linear-gradient(180deg,#16202e 0%,#0b1119 100%);
-  border-bottom:2px solid #000;
-  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+.screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:9;
+  background:linear-gradient(118deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 18%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 74%,rgba(255,255,255,.05) 100%);
 }
-.kt-logo{background:#c8102e;color:#fff;font-weight:900;font-size:20px;padding:4px 9px;border-radius:3px;letter-spacing:.04em;box-shadow:0 2px 0 #6d0717}
-.st-name{font-size:25px;font-weight:900;color:#f3f6f9;letter-spacing:.1em;text-shadow:0 1px 0 #000}
-.st-sub{font-size:12px;color:#93a6bb;letter-spacing:.08em;margin-top:3px}
-.head-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.clock{font-size:20px;font-weight:800;color:#ffd25e;font-variant-numeric:tabular-nums;letter-spacing:.08em}
-.daybadge{font-size:10.5px;background:#243040;color:#cfdae7;padding:2px 8px;border-radius:3px;letter-spacing:.12em}
 
-.col-head{
-  display:grid;grid-template-columns:62px 160px 172px 264px 58px 46px 216px;gap:8px;
-  padding:9px 16px 7px;background:#050608;color:#b9c4cf;font-size:11px;letter-spacing:.18em;font-weight:700;white-space:nowrap;
+/* ---- 上部行灯 ---- */
+.head{
+  position:relative;display:flex;align-items:center;gap:20px;
+  height:104px;padding:0 24px 0 26px;
+  background:linear-gradient(180deg,#453629 0%,#33251c 30%,#241913 62%,#150e0a 100%);
+  border-bottom:2px solid #0b0806;
 }
-.col-head>div{text-align:left}
-.col-head .c-cars{text-align:center;letter-spacing:.05em}
-.col-head .c-plat{text-align:center;letter-spacing:.05em}
-.col-head .c-time{text-align:center}
+.head::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(180deg,rgba(255,246,225,.18),rgba(255,246,225,0));
+}
+.hd-st{display:flex;flex-direction:column;gap:6px;min-width:0;flex:none}
+.hd-name{font-size:29px;font-weight:900;color:#f8f4e8;letter-spacing:.12em;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.hd-sub{font-size:11.5px;color:#d3c9b4;letter-spacing:.05em;white-space:nowrap;line-height:1}
+.hd-title{
+  margin:0 auto;font-size:46px;font-weight:900;color:#fffdf5;letter-spacing:.2em;
+  line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 22px rgba(255,246,220,.12);
+}
+.hd-track{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.hd-track .lb{font-size:14px;font-weight:900;color:#f5efdf;letter-spacing:.1em;line-height:1.1;text-align:right}
+.hd-track .lb i{display:block;font-style:normal;font-size:8px;letter-spacing:.16em;color:#c8bfa9;margin-top:2px}
+.tracknum{
+  width:54px;height:54px;border-radius:5px;background:linear-gradient(180deg,#fdfcf7,#e9e5d8);
+  color:#1b2a6b;font-size:37px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 5px rgba(0,0,0,.5);letter-spacing:0;
+}
 
-.rows{padding:0 16px 12px;background:#050608}
-.row{
-  display:grid;grid-template-columns:62px 160px 172px 264px 58px 46px 216px;gap:8px;
-  align-items:center;height:78px;border-top:1px solid #191d22;position:relative;
+/* ---- フラップ窓（金属の桟） ---- */
+.ap{
+  display:flex;flex-direction:column;gap:7px;padding:7px;
+  background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row.first{background:linear-gradient(90deg,rgba(255,255,255,.035),transparent 40%)}
-.rlab{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#dfe6ee;letter-spacing:.04em;white-space:nowrap}
-.rlab .led{width:7px;height:7px;border-radius:50%;background:#22303c;box-shadow:inset 0 0 3px #000}
-.row.first .rlab .led{background:#43ff86;box-shadow:0 0 9px #43ff86}
-.time{display:flex;align-items:center;gap:2px;justify-content:center}
-.time b{font-size:34px;color:#cfd6de;font-weight:800;padding:0 1px;margin-top:-3px}
-.fld{display:flex;gap:2px;height:58px;align-items:center}
-.fc{
-  position:relative;width:var(--w);height:58px;flex:none;border-radius:2px;overflow:hidden;
-  background:#0e1014;perspective:180px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.7);
+.row{display:grid;grid-template-columns:158px 380px 1fr 74px;gap:7px;height:96px}
+.win{
+  position:relative;overflow:hidden;background:#0a0a0b;border-radius:1px;
+  box-shadow:0 0 0 1px rgba(30,25,15,.65),0 2px 7px rgba(0,0,0,.55) inset;
+  perspective:900px;perspective-origin:50% 50%;
 }
-.fc .half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;
-  background-color:var(--bg,#15181d);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.16));
-}
-.fc .half.top{top:0;border-bottom:1px solid rgba(0,0,0,.85)}
-.fc .half.bot{bottom:0;background-image:linear-gradient(180deg,rgba(0,0,0,.18),rgba(255,255,255,.03))}
-.fc .ch{
-  position:absolute;left:0;width:100%;height:58px;display:flex;align-items:center;justify-content:center;
-  line-height:1;font-weight:800;font-size:var(--fs,30px);color:var(--fg,#f2f5f8);
-  text-shadow:0 1px 0 rgba(0,0,0,.6);
-}
-.fc .top .ch{top:0}
-.fc .bot .ch{bottom:0}
-.fc .fold{position:absolute;left:0;width:100%;height:50%;overflow:hidden;display:none;z-index:2;
-  background-color:var(--bg,#15181d);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.3));}
-.fc .fold .ch{font-size:var(--fs,30px);color:var(--fg,#f2f5f8)}
-.fc .fold.up{top:0;transform-origin:bottom center}
-.fc .fold.dn{bottom:0;transform-origin:top center}
-.fc .fold.up .ch{top:0}
-.fc .fold.dn .ch{bottom:0}
+.win.clock{background:#040404}
 
-.type{display:flex;flex-direction:column;gap:3px}
-.tp-en{font-size:8.5px;letter-spacing:.14em;color:#7d8b99;height:10px;text-align:center;transition:color .2s}
-.dest .fld{justify-content:flex-start}
-.cars .fld,.plat .fld{justify-content:center}
-.note .fld{justify-content:flex-start}
+/* ---- フラップ本体 ---- */
+.flap{position:absolute;inset:0;--bg:#191a1c;--fg:#f5f1e4}
+.flap .half,.flap .fold{
+  position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:var(--bg);
+}
+.flap .half.top{top:0}
+.flap .half.bot{bottom:0}
+.flap .fold{display:none;z-index:4;backface-visibility:hidden}
+.flap .fold.up{top:0;transform-origin:50% 100%}
+.flap .fold.dn{bottom:0;transform-origin:50% 0}
+.flap .face{position:absolute;left:0;top:0;width:100%;height:200%;display:block}
+.flap .bot .face,.flap .dn .face{top:auto;bottom:0}
+.flap .seam{
+  position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.45));
+  box-shadow:0 1px 0 rgba(255,255,255,.07);
+}
+.flap .pins{position:absolute;inset:0;z-index:6;pointer-events:none}
+.flap .pins i{
+  position:absolute;top:50%;width:4px;height:11px;margin-top:-5.5px;border-radius:.5px;
+  background:linear-gradient(180deg,#1d1a16,#070605 40%,#14110e);
+  box-shadow:0 0 0 .6px rgba(255,246,225,.18),0 1px 1px rgba(0,0,0,.6);
+}
+.flap .pins i:nth-child(1){left:7%}
+.flap .pins i:nth-child(2){left:28%}
+.flap .pins i:nth-child(3){left:50%;margin-left:-2.5px}
+.flap .pins i:nth-child(4){left:71%}
+.flap .pins i:nth-child(5){left:92%}
 
-.board-foot{
-  display:flex;align-items:center;gap:18px;padding:9px 16px;
-  background:linear-gradient(180deg,#0b1017,#07090c);border-top:2px solid #000;
+/* ---- 各面の中身 ---- */
+.cn{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  background:var(--bg,#191a1c);color:var(--fg,#f5f1e4);
+  font-weight:900;line-height:1;
+}
+/* 種別＋行先：1枚の横長フラップ（左に白地の種別板） */
+.cn.pr{display:flex;align-items:center}
+.cn.pr .bdg{
+  position:relative;flex:none;width:128px;height:80px;margin-left:9px;border-radius:1px;
+  background:#f6f2e6;color:var(--ink);border:2px solid var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;
+}
+.cn.pr .bdg .r1{display:flex;align-items:flex-start;gap:4px;line-height:1;max-width:100%}
+.cn.pr .bdg .pre{display:flex;flex-direction:column;align-items:center;letter-spacing:0;line-height:.96;margin-top:3px}
+.cn.pr .bdg .pre i{font-style:normal;display:block}
+.cn.pr .bdg .main{font-size:40px;letter-spacing:-.05em}
+.cn.pr .bdg .sub{font-size:11px;letter-spacing:0;margin-left:2px;margin-top:6px;white-space:nowrap}
+.cn.pr .bdg .en{font-size:9.5px;letter-spacing:.07em;opacity:.95;margin-top:1px}
+/* 行先（種別板の右） */
+.cn.pr .dbox{position:relative;flex:1 1 auto;height:100%;min-width:0;margin-left:8px}
+.cn.pr .drow{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  display:flex;align-items:baseline;justify-content:center;line-height:1;
+  padding:0 4px;white-space:nowrap;
+}
+.cn.pr .pre{font-size:22px;opacity:.98;letter-spacing:.02em}
+.cn.pr .main{display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.cn.pr .main i{font-style:normal;display:block;line-height:1}
+.cn.pr .den{
+  position:absolute;left:0;right:0;bottom:7px;text-align:center;
+  font-size:11.5px;letter-spacing:.14em;color:rgba(245,241,228,.94);font-weight:900;
+}
+/* 停車駅・備考 */
+.cn.nt{display:flex;align-items:center;gap:11px;padding:0 12px 0 13px}
+.cn.nt .lb{font-size:19px;letter-spacing:.01em;flex:none;line-height:1.1;margin-top:-1px}
+.cn.nt .body{display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:17px;letter-spacing:.01em;line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
+.cn.nt .body span{white-space:nowrap}
+.cn.nt.all{justify-content:flex-start}
+.cn.nt .alltxt{font-size:24px;letter-spacing:.06em;margin-left:2px}
+/* 両数・のりば */
+.cn.ex{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cn.ex .n{font-size:22px;letter-spacing:.02em}
+.cn.ex .p{font-size:19px;letter-spacing:.02em;color:#ded8c6}
+.cn.ex small{font-size:10px;font-weight:800;opacity:.85;margin-left:1px}
+
+/* ---- 7セグ時計 ---- */
+.led{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#050505}
+.led .dg{height:66px;width:30.6px;display:block;filter:drop-shadow(0 0 2.5px rgba(255,146,32,.55))}
+.led .sg{fill:#3a2108;opacity:.5;transition:fill .05s}
+.led .sg.on{fill:#ff9a2c;opacity:1}
+.led .colon{display:flex;flex-direction:column;justify-content:center;gap:12px;width:9px;height:66px}
+.led .colon b{display:block;width:7px;height:7px;border-radius:1px;background:#ff9a2c;box-shadow:0 0 6px rgba(255,150,40,.8)}
+
+/* ---- 下部ステータス ---- */
+.footwrap{max-width:1120px;margin:10px auto 0}
+.foot{
+  display:flex;align-items:center;gap:16px;padding:9px 14px;border-radius:9px;
+  background:linear-gradient(180deg,#141a22,#0c1015);border:1px solid #232b34;
 }
 .lamp{display:flex;align-items:center;gap:6px;font-size:11px;color:#6f7b88;letter-spacing:.1em}
 .lamp span{width:9px;height:9px;border-radius:50%;background:#2a1416;box-shadow:inset 0 0 3px #000}
 .lamp.on span{background:#ff2d2d;box-shadow:0 0 12px #ff2d2d}
+.lamp.blink span{background:#ff2d2d;box-shadow:0 0 12px #ff2d2d;animation:lampblink .55s steps(1) infinite}
+.lamp.blink{color:#ff8a80}
+@keyframes lampblink{50%{opacity:.15}}
 .countdown{font-size:14px;font-weight:800;color:#dfe7f0;letter-spacing:.02em}
 .countdown.hot{color:#ff6a5c}
 .countdown.flash{color:#ff4a3d;animation:blink .5s steps(1) infinite}
-.foot-note{margin-left:auto;font-size:10px;color:#5d6874;letter-spacing:.1em}
+.foot-note{margin-left:auto;font-size:11px;color:#7c8896;letter-spacing:.08em}
 @keyframes blink{50%{opacity:0}}
 
-.panel{max-width:1080px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:12px}
+/* ---- 操作パネル ---- */
+.panel{max-width:1120px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:12px}
 .pgroup{
   background:linear-gradient(180deg,#11161d,#0c1015);border:1px solid #232b34;border-radius:12px;
   padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -157,29 +233,29 @@ a{color:#7cc4ff}
 .pgroup button.sel{background:#1d3a55;border-color:#3f7fae;color:#bfe3ff}
 .pgroup button:active{transform:translateY(1px)}
 .pgroup select{background:#1a222c;color:#dfe7f0;border:1px solid #2c3743;border-radius:8px;padding:8px 9px;font-size:12.5px;font-family:inherit;max-width:230px}
-.hint{max-width:1080px;margin:14px auto 0;font-size:11.5px;line-height:1.8;color:#74808e}
+.hint{max-width:1120px;margin:14px auto 0;font-size:11.5px;line-height:1.8;color:#74808e}
 .hint b{color:#9fb0c2}
-.srcbox{max-width:1080px;margin:10px auto 0;font-size:10.5px;color:#5f6b78;line-height:1.7}
+.srcbox{max-width:1120px;margin:10px auto 0;font-size:10.5px;color:#5f6b78;line-height:1.7}
 .srcbox a{color:#4e83b8;text-decoration:none}
-
-.stage{overflow-x:auto;overflow-y:hidden;padding-bottom:2px;-webkit-overflow-scrolling:touch}
-.wrap{margin:0 auto;position:relative}
+.srcbox details{margin-top:4px}
+.srcbox div{word-break:break-all}
+.mobhint{display:none}
 @media (max-width:700px){
+  body{padding:12px 10px 30px}
   .top{gap:10px}
   .pickers{width:100%;margin-left:0}
   .pickers label{flex:1 1 140px}
   .pickers select{width:100%;min-width:0}
   .topright{width:100%;justify-content:space-between}
+  .xnav{width:100%;margin-left:0}
+  .xnav a{flex:1;text-align:center}
   .panel{gap:7px}
   .pgroup{width:100%}
+  .foot{flex-wrap:wrap;gap:8px}
+  .foot-note{margin-left:0}
+  .foot-note .sim{display:none}
+  .mobhint{display:block;max-width:1120px;margin:6px auto 0;font-size:10.5px;color:#7c8896;text-align:center;letter-spacing:.06em}
 }
-
-.xnav{display:flex;gap:6px;margin-left:6px}
-.xnav a{font-size:11px;color:#a9bacd;text-decoration:none;border:1px solid #2b333d;padding:6px 10px;border-radius:999px;background:#12171d;white-space:nowrap}
-.xnav a:hover{border-color:#3f5a75;color:#cfe6ff}
-.swipe{display:none;text-align:center;font-size:10px;color:#6f7c8b;letter-spacing:.1em;margin-top:4px}
-@media (max-width:700px){.xnav{width:100%;margin-left:0}.xnav a{flex:1;text-align:center}.swipe{display:block}}
-
 </style>
 </head>
 <body>
@@ -198,34 +274,34 @@ a{color:#7cc4ff}
 
 <main class="stage">
   <div class="wrap" id="wrap">
-  <div class="cabinet" id="cabinet">
-    <div class="cabinet-inner">
-      <div class="board-head">
-        <div class="kt-logo">近鉄</div>
-        <div>
-          <div class="st-name" id="stName">大阪難波</div>
-          <div class="st-sub" id="stSub">1・2番のりば</div>
+    <div class="case" id="cabinet">
+      <i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i><i class="bolt b5"></i>
+      <div class="screen">
+        <div class="head">
+          <div class="hd-st">
+            <div class="hd-name" id="stName">大阪難波</div>
+            <div class="hd-sub" id="stSub">1・2番のりば　近鉄奈良・名古屋・賢島方面</div>
+          </div>
+          <div class="hd-title">発車ご案内</div>
+          <div class="hd-track">
+            <div class="lb">のりば<i>TRACK</i></div>
+            <div class="tracknum" id="trackNum">2</div>
+          </div>
         </div>
-        <div class="head-right">
-          <div class="daybadge" id="dayBadge">平日ダイヤ</div>
-          <div class="clock" id="headClock">--:--:--</div>
-        </div>
-      </div>
-      <div class="col-head">
-        <div></div><div class="c-time">時刻</div><div>種別</div><div>行先</div>
-        <div class="c-cars">両数</div><div class="c-plat">のりば</div><div>備考</div>
-      </div>
-      <div class="rows" id="rows"></div>
-      <div class="board-foot">
-        <div class="lamp" id="depLamp"><span></span>発車</div>
-        <div class="countdown" id="countdown">次の発車 −</div>
-        <div class="foot-note">近鉄 駅発車標 シミュレーター</div>
+        <div class="ap" id="rows"></div>
       </div>
     </div>
   </div>
-  </div>
 </main>
-<div class="swipe">← 横にスクロールできます →</div>
+<div class="mobhint">端末を横向きにすると、文字が大きく表示されます</div>
+
+<div class="footwrap">
+  <div class="foot">
+    <div class="lamp" id="depLamp"><span></span>発車</div>
+    <div class="countdown" id="countdown">次の発車 −</div>
+    <div class="foot-note"><span id="dayBadge">平日ダイヤ</span>　<span id="headClock">--:--:--</span><span class="sim">　近鉄 駅発車標 シミュレーター</span></div>
+  </div>
+</div>
 
 <section class="panel">
   <div class="pgroup"><h4>テスト</h4>
@@ -269,7 +345,8 @@ a{color:#7cc4ff}
 <p class="hint">
   <b>音声を鳴らすには右上の「🔇 音声 OFF」を1回タップしてください。</b>
   実際の近鉄ダイヤ（平日・土休日／祝日自動判定）に連動し、発車の約40秒前にチャイムと接近放送、
-  直前に扉の電子音、発車時にブザーと発車放送が流れます。パタパタは発車・繰り上がりのたびに実際にめくれます。
+  直前に扉の電子音、発車時にブザーと発車放送が流れます。パタパタは発車・繰り上がりのたびに、
+  本物と同じく途中のコマを何枚も続けてめくってから目的のコマで止まります。
 </p>
 
 <div class="srcbox">
@@ -705,244 +782,554 @@ const KT = (() => {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
   const pad2 = n => String(n).padStart(2, '0');
-  const DIGITS = '0123456789';
-  const TYPE_CHARS = '特急快速行区間準普通　';
-  const DEST_CHARS = '近鉄奈良東駒生大和西寺橿原神宮前阪神戸三宮新開地尼崎須磨阿部野橋上本町名古屋賢島伊勢志摩張青山戸松高安五位堂河内国分八木京都天理吉野下市口古藤井寺長野津江戸橋新町蟹富田林御所尺土六田国際会館辺倉四日市塩浜';
-  const NOTE_CHARS = '各駅にとまります西大寺から阪神直通全車指定席伊勢方面連絡京都天理吉野入庫ひのとりアーバンライナービスタカーしまかぜあをによし';
 
   const state = {
     station: '', board: '', dayOverride: null, rows: 3,
     sound: false, bell: 'auto', offset: 0,
-    test: null, departing: null, fired: new Set(), suppressed: new Set(), lastIds: ''
+    test: null, departing: null, fired: new Set(), suppressed: new Set(),
+    lastIds: '', holdUntil: 0
   };
 
   function now() { return Date.now() + state.offset; }
 
-  /* ---------------- フラップ ---------------- */
+  /* =========================================================
+     7セグメントLED（時刻表示）
+     ========================================================= */
+  const T = 9.5, DH = 95, L = 5, R = 47;
+  const hx = (x1, x2, y) => {
+    const h = T / 2;
+    return [x1 + h, y, x2 - h, y, x2, y + h, x2 - h, y + T, x1 + h, y + T, x1, y + h].join(' ');
+  };
+  const vy = (x, y1, y2) => {
+    const h = T / 2;
+    return [x, y1 + h, x, y2 - h, x + h, y2, x + T, y2 - h, x + T, y1 + h, x + h, y1].join(' ');
+  };
+  const SEG = {
+    a: hx(L, R, 0), f: vy(L, 5, 42), b: vy(R - T, 5, 42),
+    g: hx(L, R, 42.5), e: vy(L, 51, 87), c: vy(R - T, 51, 87), d: hx(L, R, 85.5)
+  };
+  const DIGSEG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  function makeDigit() {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'dg');
+    svg.setAttribute('viewBox', '2 0 44 ' + DH);
+    ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach(function (k) {
+      const p = document.createElementNS(SVGNS, 'polygon');
+      p.setAttribute('points', SEG[k]);
+      p.setAttribute('class', 'sg');
+      p.setAttribute('data-s', k);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function setDigit(svg, ch) {
+    const on = DIGSEG[+ch] || '';
+    const ps = svg.childNodes;
+    for (let i = 0; i < ps.length; i++) {
+      ps[i].classList.toggle('on', on.indexOf(ps[i].getAttribute('data-s')) >= 0);
+    }
+  }
+  function makeClock(host) {
+    const el = document.createElement('div');
+    el.className = 'led';
+    const d = [makeDigit(), makeDigit(), makeDigit(), makeDigit()];
+    const colon = document.createElement('i');
+    colon.className = 'colon';
+    colon.innerHTML = '<b></b><b></b>';
+    el.appendChild(d[0]); el.appendChild(d[1]); el.appendChild(colon);
+    el.appendChild(d[2]); el.appendChild(d[3]);
+    host.appendChild(el);
+
+    let cur = '', tok = 0;
+    function paint(t) { for (let i = 0; i < 4; i++) setDigit(d[i], t.charAt(i)); }
+    return {
+      set: function (s) {
+        if (s === cur) return;
+        const first = (cur === '');
+        cur = s;
+        const t = String(s || '').replace(':', '');
+        const my = ++tok;
+        if (first) { paint(t); return; }
+        for (let i = 0; i < 4; i++) setDigit(d[i], '');       /* 一瞬消灯 */
+        setTimeout(function () { if (my === tok) paint(t); }, 170);
+      }
+    };
+  }
+
+  /* =========================================================
+     パタパタ（反転フラップ）— 横長1枚のユニットを連続回転
+     ========================================================= */
   let clacks = [];
   function clack() {
     if (!state.sound) return;
     const t = performance.now();
-    while (clacks.length && t - clacks[0] > 95) clacks.shift();
-    if (clacks.length >= 7) return;
+    while (clacks.length && t - clacks[0] > 90) clacks.shift();
+    if (clacks.length >= 8) return;
     clacks.push(t);
     KT.AudioSys.clack();
   }
 
-  function pad(str, n, align) {
-    str = String(str == null ? '' : str);
-    if (str.length >= n) return str.slice(0, n);
-    const s = n - str.length;
-    if (align === 'left') return str + ' '.repeat(s);
-    if (align === 'right') return ' '.repeat(s) + str;
-    const l = Math.floor(s / 2);
-    return ' '.repeat(l) + str + ' '.repeat(s - l);
-  }
-
-  function makeField(count, opt) {
+  function makeFlap(host) {
     const el = document.createElement('div');
-    el.className = 'fld';
-    const cells = [];
-    for (let i = 0; i < count; i++) {
-      const fc = document.createElement('div');
-      fc.className = 'fc';
-      fc.style.setProperty('--w', opt.w + 'px');
-      fc.style.setProperty('--fs', opt.fs + 'px');
-      fc.innerHTML =
-        '<div class="half top"><span class="ch"></span></div>' +
-        '<div class="half bot"><span class="ch"></span></div>' +
-        '<div class="fold up"><span class="ch"></span></div>' +
-        '<div class="fold dn"><span class="ch"></span></div>';
-      el.appendChild(fc);
-      cells.push({
-        el: fc, cur: '', token: 0,
-        top: fc.querySelector('.top .ch'), bot: fc.querySelector('.bot .ch'),
-        up: fc.querySelector('.fold.up'), dn: fc.querySelector('.fold.dn'),
-        upCh: fc.querySelector('.fold.up .ch'), dnCh: fc.querySelector('.fold.dn .ch')
-      });
-    }
+    el.className = 'flap';
+    el.innerHTML =
+      '<div class="half top"><div class="face"></div></div>' +
+      '<div class="half bot"><div class="face"></div></div>' +
+      '<div class="fold up"><div class="face"></div></div>' +
+      '<div class="fold dn"><div class="face"></div></div>' +
+      '<div class="seam"></div>' +
+      '<div class="pins"><i></i><i></i><i></i><i></i><i></i></div>';
+    host.appendChild(el);
+    const q = s => el.querySelector(s);
+    const f = {
+      el: el, cur: null, token: 0,
+      top: q('.top .face'), bot: q('.bot .face'),
+      up: q('.fold.up'), upF: q('.fold.up .face'),
+      dn: q('.fold.dn'), dnF: q('.fold.dn .face')
+    };
 
-    function flipStep(cell, target, dur, fence, done) {
-      if (fence !== field.token) return;
-      if (cell.cur === target) { if (done) done(); return; }
-      const token = ++cell.token;
-      const old = cell.cur;
-      cell.upCh.textContent = old;
-      cell.up.style.display = 'block';
-      cell.up.style.transition = 'none';
-      cell.up.style.transform = 'rotateX(0deg)';
-      void cell.up.offsetWidth;
-      cell.up.style.transition = 'transform ' + dur + 'ms cubic-bezier(.4,0,.75,1)';
-      cell.up.style.transform = 'rotateX(-90deg)';
-      clack();
-      setTimeout(function () {
-        if (token !== cell.token || fence !== field.token) return;
-        cell.up.style.display = 'none';
-        cell.up.style.transform = 'rotateX(0deg)';
-        cell.top.textContent = target;
-        cell.dnCh.textContent = target;
-        cell.dn.style.display = 'block';
-        cell.dn.style.transition = 'none';
-        cell.dn.style.transform = 'rotateX(90deg)';
-        void cell.dn.offsetWidth;
-        cell.dn.style.transition = 'transform ' + dur + 'ms cubic-bezier(.5,0,.6,1)';
-        cell.dn.style.transform = 'rotateX(0deg)';
-        setTimeout(function () {
-          if (token !== cell.token || fence !== field.token) return;
-          cell.dn.style.display = 'none';
-          cell.dn.style.transform = 'rotateX(0deg)';
-          cell.bot.textContent = target;
-          cell.cur = target;
-          if (done) done();
-        }, dur + 10);
-      }, dur + 10);
-    }
-
-    function runCell(cell, target, nSteps, dur, fence, done) {
-      if (fence !== field.token) return;
-      if (nSteps <= 0) {
-        flipStep(cell, target, dur, fence, done);
+    function flip(html, dur, done) {
+      if (html === f.cur) { if (done) done(); return; }
+      const token = ++f.token;
+      if (f.cur === null) {
+        f.top.innerHTML = html; f.bot.innerHTML = html;
+        f.cur = html;
+        if (done) done();
         return;
       }
-      const ch = opt.charset.charAt(Math.floor(Math.random() * opt.charset.length));
-      flipStep(cell, ch, dur, fence, function () {
-        setTimeout(function () { runCell(cell, target, nSteps - 1, dur, fence, done); }, 16);
-      });
+      const d = Math.max(6, dur);
+      f.upF.innerHTML = f.cur;
+      f.up.style.display = 'block';
+      f.up.style.transition = 'none';
+      f.up.style.transform = 'rotateX(0deg)';
+      void f.up.offsetWidth;
+      f.up.style.transition = 'transform ' + d + 'ms cubic-bezier(.42,0,.80,1)';
+      f.up.style.transform = 'rotateX(-90deg)';
+      clack();
+      setTimeout(function () {
+        if (token !== f.token) return;
+        f.up.style.display = 'none';
+        f.up.style.transform = 'rotateX(0deg)';
+        f.top.innerHTML = html;
+        f.dnF.innerHTML = html;
+        f.dn.style.display = 'block';
+        f.dn.style.transition = 'none';
+        f.dn.style.transform = 'rotateX(90deg)';
+        void f.dn.offsetWidth;
+        f.dn.style.transition = 'transform ' + d + 'ms cubic-bezier(.20,0,.58,1)';
+        f.dn.style.transform = 'rotateX(0deg)';
+        setTimeout(function () {
+          if (token !== f.token) return;
+          f.dn.style.display = 'none';
+          f.dn.style.transform = 'rotateX(0deg)';
+          f.bot.innerHTML = html;
+          f.cur = html;
+          if (done) done();
+        }, d + 6);
+      }, d + 6);
     }
 
-    const field = {
-      el: el, cells: cells, token: 0,
-      set: function (value, o) {
-        o = o || {};
-        const chars = pad(value, count, opt.align);
-        const fence = ++this.token;
-        const self = this;
-        cells.forEach(function (cell) {
-          cell.up.style.display = 'none';
-          cell.dn.style.display = 'none';
-          cell.up.style.transform = 'rotateX(0deg)';
-          cell.dn.style.transform = 'rotateX(0deg)';
-          cell.top.textContent = cell.cur || ' ';
-          cell.bot.textContent = cell.cur || ' ';
-        });
-        cells.forEach(function (cell, i) {
-          const target = chars[i] || ' ';
-          if (cell.cur === target) return;
-          const start = (o.delay || 0) + i * (o.stagger == null ? 14 : o.stagger) + Math.random() * 26;
-          const steps = o.steps == null ? 2 + Math.floor(Math.random() * 4) : o.steps;
-          const dur = o.dur || 46;
-          setTimeout(function () {
-            runCell(cell, target, steps, dur, fence, o.onCellDone);
-          }, start);
-        });
-      },
-      setColor: function (bg, fg) {
-        cells.forEach(function (c) {
-          if (bg) c.el.style.setProperty('--bg', bg); else c.el.style.removeProperty('--bg');
-          if (fg) c.el.style.setProperty('--fg', fg); else c.el.style.removeProperty('--fg');
-        });
-      }
+    f.set = function (html, o) {
+      o = o || {};
+      if (html === this.cur) return;
+      const self = this;
+      const go = function () {
+        if (self.cur === null) { flip(html, 40); return; }
+        const n = o.frames == null ? 1 : o.frames;
+        const seq = [];
+        for (let i = 0; i < n; i++) seq.push(o.dummy ? o.dummy() : '');
+        seq.push(html);
+        let i = 0;
+        const step = function () {
+          if (i >= seq.length) { if (o.done) o.done(); return; }
+          const last = (i === seq.length - 1);
+          flip(seq[i], last ? (o.finalDur || 92) : (o.dur || 32), function () {
+            i++;
+            if (i >= seq.length) { if (o.done) o.done(); return; }
+            setTimeout(step, 2);
+          });
+        };
+        step();
+      };
+      if (o.delay) setTimeout(go, o.delay); else go();
     };
-    return field;
+    return f;
   }
 
-  /* ---------------- 表示器の組み立て ---------------- */
+  /* =========================================================
+     表示内容の定義
+     ========================================================= */
+  const TDISP = {
+    '特急':     { pre: '',   main: '特急', en: 'LIMITED EXP.',  ink: '#c01a28' },
+    '快速急行': { pre: '快速', main: '急行', en: 'RAPID EXPRESS', ink: '#d33a2c' },
+    '急行':     { pre: '',   main: '急行', en: 'EXPRESS',       ink: '#d9701a' },
+    '区間急行': { pre: '区間', main: '急行', en: 'S. EXPRESS',    ink: '#e08a18' },
+    '準急':     { pre: '',   main: '準急', en: 'SEMI-EXPRESS',  ink: '#0f7b4c' },
+    '区間準急': { pre: '区間', main: '準急', en: 'SUB. SEMI-EXP.', ink: '#18965c' },
+    '普通':     { pre: '',   main: '普通', en: 'LOCAL',         ink: '#0b5aa2' },
+    '回送':     { pre: '',   main: '回送', en: 'OUT OF SERVICE', ink: '#8a1a12' }
+  };
+
+  const DEST_EN = {
+    '五十鈴川': 'ISUZUGAWA', '京都': 'KYOTO', '名古屋': 'NAGOYA', '名張': 'NABARI',
+    '大和西大寺': 'YAMATO-SAIDAIJI', '天理': 'TENRI', '奈良': 'NARA', '宇治山田': 'UJIYAMADA',
+    '東生駒': 'HIGASHI-IKOMA', '東花園': 'HIGASHI-HANAZONO', '松阪': 'MATSUSAKA',
+    '石切': 'ISHIKIRI', '賢島': 'KASHIKOJIMA', '鳥羽': 'TOBA', '尼崎': 'AMAGASAKI',
+    '神戸三宮': 'KOBE-SANNOMIYA', '五位堂': 'GOIDO', '伊勢中川': 'ISE-NAKAGAWA',
+    '大和八木': 'YAMATO-YAGI', '大和朝倉': 'YAMATO-ASAKURA', '榛原': 'HAIBARA',
+    '河内国分': 'KAWACHI-KOKUBU', '青山町': 'AOYAMACHO', '高安': 'TAKAYASU',
+    '大阪難波': 'ŌSAKA-NAMBA', '大阪上本町': 'ŌSAKA-UEHOMMACHI', '国際会館': 'KOKUSAI-KAIKAN',
+    '新田辺': 'SHINTANABE', '橿原神宮前': 'KASHIHARAJINGŪ-MAE', '古市': 'FURUICHI',
+    '吉野': 'YOSHINO', '富田林': 'TONDABAYASHI', '御所': 'GOSE', '河内長野': 'KAWACHI-NAGANO',
+    '藤井寺': 'FUJIIDERA', '大阪阿部野橋': 'ŌSAKA-ABENOBASHI', '尺土': 'SHAKKUDO',
+    '六田': 'MUDEN', '吉野口': 'YOSHINOGUCHI', '壺阪山': 'TSUBOZAKAYAMA',
+    '四日市': 'YOKKAICHI', '塩浜': 'SHIOHAMA', '富吉': 'TOMIYOSHI', '桑名': 'KUWANA',
+    '津': 'TSU', '津新町': 'TSUSHINMACHI', '白塚': 'SHIROZUKA'
+  };
+
+  /* 停車駅（普通以外）。行先が含まれていれば、その手前までを表示する。 */
+  const STOPS = {
+    'namba-nara': {
+      '準急': '近鉄日本橋 大阪上本町 谷町九丁目 鶴橋 今里 布施 河内小阪 八戸ノ里 若江岩田 河内花園 東花園 瓢箪山 枚岡 額田 石切 生駒 東生駒 富雄 学園前 菖蒲池 大和西大寺 新大宮 近鉄奈良',
+      '区間準急': '近鉄日本橋 大阪上本町 谷町九丁目 鶴橋 今里 布施 河内永和 河内小阪 八戸ノ里 若江岩田 河内花園 東花園',
+      '急行': { '*': '近鉄日本橋 大阪上本町 鶴橋 生駒 学園前 大和西大寺 新大宮 近鉄奈良', '天理': '近鉄日本橋 大阪上本町 鶴橋 生駒 学園前 大和西大寺 西ノ京 天理' },
+      '快速急行': '近鉄日本橋 大阪上本町 鶴橋 生駒 学園前 大和西大寺 新大宮 近鉄奈良',
+      '特急': {
+        '*': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 近鉄郡山 橿原神宮前 大和八木 桜井 名張 伊賀神戸 津 白子 近鉄四日市 桑名 近鉄名古屋',
+        '賢島': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+        '鳥羽': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 鳥羽',
+        '宇治山田': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田',
+        '五十鈴川': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 五十鈴川',
+        '松阪': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪',
+        '京都': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 高の原 近鉄丹波橋 京都',
+        '奈良': '大阪上本町 鶴橋 生駒 学園前 大和西大寺 近鉄奈良'
+      }
+    },
+    'namba-hanshin': {
+      '快速急行': '桜川 西九条 尼崎 甲子園 西宮 芦屋 魚崎 神戸三宮',
+      '準急': '桜川 西九条 尼崎 出屋敷 武庫川 鳴尾 甲子園 今津 西宮 芦屋 魚崎 住吉 御影 岩屋 春日野道 神戸三宮',
+      '区間準急': '桜川 西九条 尼崎 出屋敷 武庫川 鳴尾 甲子園 今津 西宮 芦屋 魚崎 住吉 御影 岩屋 春日野道 神戸三宮'
+    },
+    'uehommachi-osaka': {
+      '準急': '大阪教育大前 関屋 二上 近鉄下田 五位堂 築山 大和高田 松塚 真菅 大和八木 耳成 大福 桜井 大和朝倉 長谷寺 榛原 室生口大野 三本松 赤目口 名張 桔梗が丘 美旗 伊賀神戸 青山町 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '区間準急': '大阪教育大前 関屋 二上 近鉄下田 五位堂 築山 大和高田 松塚 真菅 大和八木 耳成 大福 桜井 大和朝倉 長谷寺 榛原 室生口大野 赤目口 名張 伊賀神戸 青山町 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '区間急行': '大阪教育大前 五位堂 築山 大和高田 大和八木 耳成 大福 桜井 大和朝倉 榛原 名張 伊賀神戸 青山町 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '急行': '五位堂 大和高田 大和八木 桜井 大和朝倉 榛原 名張 伊賀神戸 青山町 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '快速急行': '五位堂 大和高田 大和八木 桜井 榛原 名張 伊賀神戸 青山町 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '特急': '大和八木 名張 伊賀神戸 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島'
+    },
+    'uehommachi-chika': {
+      '準急': { '*': '鶴橋 今里 布施 河内小阪 八戸ノ里 若江岩田 河内花園 東花園 瓢箪山 枚岡 額田 石切 生駒 東生駒 富雄 学園前 菖蒲池 大和西大寺 新大宮 近鉄奈良', '大阪難波': '大阪難波', '尼崎': '大阪難波 桜川 西九条 尼崎', '神戸三宮': '大阪難波 桜川 西九条 尼崎 甲子園 西宮 芦屋 魚崎 神戸三宮' },
+      '区間準急': { '*': '鶴橋 今里 布施 河内永和 河内小阪 八戸ノ里 若江岩田 河内花園 東花園', '大阪難波': '大阪難波', '尼崎': '大阪難波 桜川 西九条 尼崎', '神戸三宮': '大阪難波 桜川 西九条 尼崎 甲子園 西宮 芦屋 魚崎 神戸三宮' },
+      '急行': { '*': '鶴橋 生駒 学園前 大和西大寺 新大宮 近鉄奈良', '大阪難波': '大阪難波' },
+      '快速急行': { '*': '鶴橋 生駒 学園前 大和西大寺 新大宮 近鉄奈良', '大阪難波': '大阪難波', '尼崎': '大阪難波 桜川 西九条 尼崎', '神戸三宮': '大阪難波 桜川 西九条 尼崎 甲子園 西宮 芦屋 魚崎 神戸三宮' },
+      '特急': {
+        '*': '大阪難波',
+        '名古屋': '鶴橋 生駒 学園前 大和西大寺 近鉄郡山 橿原神宮前 大和八木 桜井 名張 伊賀神戸 津 白子 近鉄四日市 桑名 近鉄名古屋',
+        '賢島': '鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+        '鳥羽': '鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 鳥羽',
+        '宇治山田': '鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田',
+        '松阪': '鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪',
+        '五十鈴川': '鶴橋 生駒 学園前 大和西大寺 大和八木 桜井 名張 伊賀神戸 津 伊勢中川 松阪 伊勢市 宇治山田 五十鈴川',
+        '京都': '鶴橋 生駒 学園前 大和西大寺 高の原 近鉄丹波橋 京都',
+        '奈良': '鶴橋 生駒 学園前 大和西大寺 近鉄奈良'
+      }
+    },
+    'saidaiji-nara': {
+      '準急': '新大宮 近鉄奈良', '区間準急': '新大宮 近鉄奈良',
+      '急行': '新大宮 近鉄奈良', '快速急行': '新大宮 近鉄奈良', '特急': '近鉄奈良'
+    },
+    'saidaiji-kyoto': {
+      '急行': { '*': '高の原 近鉄丹波橋 京都', '新田辺': '高の原 新祝園 新田辺', '国際会館': '高の原 近鉄丹波橋 京都 竹田 国際会館' },
+      '特急': { '*': '高の原 近鉄丹波橋 京都', '新田辺': '高の原 新祝園 新田辺', '国際会館': '高の原 近鉄丹波橋 京都 竹田 国際会館' }
+    },
+    'saidaiji-kashihara': {
+      '急行': { '*': '西ノ京 近鉄郡山 平端 田原本 橿原神宮前', '天理': '西ノ京 天理' },
+      '特急': { '*': '田原本 近鉄郡山 大和西大寺', '橿原神宮前': '田原本 近鉄郡山 橿原神宮前', '賢島': '大和八木 名張 伊賀神戸 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島', '鳥羽': '大和八木 名張 伊賀神戸 伊勢中川 松阪 伊勢市 宇治山田 鳥羽' }
+    },
+    'abeno': {
+      '準急': { '*': '北田辺 河内天美 河内松原 藤井寺 古市 尺土 高田市 橿原神宮前', '河内長野': '北田辺 河内天美 河内松原 藤井寺 古市 喜志 富田林 河内長野', '富田林': '北田辺 河内天美 河内松原 藤井寺 古市 喜志 富田林' },
+      '区間急行': { '*': '藤井寺 古市 駒ヶ谷 上ノ太子 二上山 当麻寺 磐城 尺土 高田市 橿原神宮前', '古市': '藤井寺 古市' },
+      '急行': { '*': '藤井寺 古市 尺土 高田市 橿原神宮前', '古市': '藤井寺 古市', '御所': '藤井寺 古市 尺土 近鉄御所' },
+      '特急': {
+        '*': '古市 尺土 高田市 橿原神宮前 飛鳥 壺阪山 吉野口 福神 下市口 六田 大和上市 吉野神宮 吉野',
+        '河内長野': '古市 喜志 富田林 河内長野',
+        '富田林': '古市 喜志 富田林',
+        '御所': '古市 尺土 近鉄御所',
+        '橿原神宮前': '古市 尺土 高田市 橿原神宮前',
+        '古市': '古市'
+      }
+    },
+    'kashihara-abeno': {
+      '準急': '高田市 尺土 古市 藤井寺 河内松原 河内天美 北田辺 大阪阿部野橋',
+      '区間急行': '高田市 尺土 磐城 当麻寺 二上山 上ノ太子 駒ヶ谷 古市 藤井寺 大阪阿部野橋',
+      '急行': '高田市 尺土 古市 藤井寺 大阪阿部野橋',
+      '特急': '高田市 尺土 古市 大阪阿部野橋'
+    },
+    'kashihara-yoshino': {
+      '準急': '岡寺 飛鳥 壺阪山 吉野口 福神 下市口 六田 大和上市 吉野神宮 吉野',
+      '急行': '飛鳥 壺阪山 吉野口 下市口 六田 大和上市 吉野',
+      '特急': '飛鳥 壺阪山 吉野口 福神 下市口 六田 大和上市 吉野神宮 吉野'
+    },
+    'kashihara-yamato': {
+      '急行': { '*': '田原本 平端 近鉄郡山 大和西大寺', '京都': '田原本 近鉄郡山 大和西大寺 高の原 近鉄丹波橋 京都', '新田辺': '田原本 近鉄郡山 大和西大寺 高の原 新祝園 新田辺' },
+      '特急': { '*': '田原本 近鉄郡山 大和西大寺', '京都': '田原本 近鉄郡山 大和西大寺 高の原 近鉄丹波橋 京都', '新田辺': '田原本 近鉄郡山 大和西大寺 高の原 新祝園 新田辺' }
+    },
+    'nagoya': {
+      '準急': '伏屋 近鉄蟹江 富吉 佐古木 近鉄弥富 近鉄長島 桑名 益生 伊勢朝日 川越富洲原 近鉄富田 霞ヶ浦 阿倉川 川原町 近鉄四日市 新正 海山道 塩浜 北楠 楠 長太ノ浦 箕田 伊勢若松 千代崎 鼓ヶ浦 白塚 豊津上野 千里 磯山 伊勢中川',
+      '急行': '近鉄蟹江 近鉄弥富 桑名 近鉄富田 近鉄四日市 塩浜 伊勢若松 白塚 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+      '特急': {
+        '*': '桑名 近鉄四日市 津 伊勢中川 松阪 伊勢市 宇治山田 鳥羽 賢島',
+        '津新町': '桑名 近鉄四日市 津 津新町',
+        '五十鈴川': '桑名 近鉄四日市 津 伊勢中川 松阪 伊勢市 宇治山田 五十鈴川',
+        '大阪難波': '桑名 近鉄四日市 津 名張 大和八木 橿原神宮前 大和西大寺 学園前 生駒 鶴橋 大阪上本町 大阪難波',
+        '大阪上本町': '桑名 近鉄四日市 津 名張 大和八木 橿原神宮前 大和西大寺 学園前 生駒 鶴橋 大阪上本町'
+      }
+    }
+  };
+
+  const ALIAS = { '四日市': '近鉄四日市', '奈良': '近鉄奈良' };
+
+  function stopsFor(bk, t) {
+    const tab = STOPS[bk];
+    if (!tab) return null;
+    let v = tab[t.type];
+    if (!v) return null;
+    if (typeof v === 'object') v = v[t.dest] || v['*'];
+    if (!v) return null;
+    let arr = String(v).split(/\s+/).filter(Boolean);
+    const key = ALIAS[t.dest] || t.dest;
+    const i = arr.indexOf(key);
+    if (i >= 0) arr = arr.slice(0, i);
+    return arr;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  const FONTSTACK = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif';
+  const _mc = document.createElement('canvas').getContext('2d');
+  function measure(txt, fs) {
+    _mc.font = '900 ' + fs + 'px ' + FONTSTACK;
+    return _mc.measureText(String(txt)).width;
+  }
+
+  function trainName(t) {
+    const n = t.name || '';
+    if (/ひのとり/.test(n)) return 'ひのとり';
+    if (/^UL/.test(n)) return 'アーバンライナー';
+    if (/^ISL/.test(n)) return '伊勢志摩ライナー';
+    if (/^SL/.test(n)) return 'さくらライナー';
+    if (/^V/.test(n)) return 'ビスタカー';
+    if (/しまかぜ/.test(n)) return 'しまかぜ';
+    if (/あをによし/.test(n)) return 'あをによし';
+    return '';
+  }
+
+  const PREFIX = ['大阪', '大和', '河内', '近鉄', '神戸'];
+  const BADGE_W = 128;
+
+  function badgeHTML(t) {
+    const d = TDISP[t.type] || TDISP['普通'];
+    const nm = (t.type === '特急') ? trainName(t) : '';
+    const inner = BADGE_W - 16;
+    const preArr = d.pre ? d.pre.split('') : [];
+    let mainFs = 40, preFs = 20, nameFs = 0;
+    const preW = preArr.length ? measure(preArr[0], preFs) + 4 : 0;
+    const fits = (m) => measure(d.main, m) + preW + 4 + (nm && nameFs ? measure(nm, nameFs) : 0);
+    if (measure(d.main, mainFs) + preW + 4 > inner) { mainFs = 36; preFs = 18; }
+    if (nm) {
+      nameFs = 9.5;
+      if (fits(mainFs) > inner) { mainFs = 34; if (fits(mainFs) > inner) mainFs = 30; }
+      if (fits(mainFs) > inner) nameFs = Math.max(0, (inner - measure(d.main, mainFs) - preW - 4) / nm.length);
+      if (nameFs < 8) nameFs = 0;
+    }
+    const preHTML = preArr.length
+      ? '<span class="pre" style="font-size:' + preFs + 'px">' + preArr.map(c => '<i>' + c + '</i>').join('') + '</span>'
+      : '';
+    return '<span class="bdg" style="--ink:' + d.ink + '">' +
+      '<span class="r1">' + preHTML +
+      '<span class="main" style="font-size:' + mainFs + 'px">' + d.main + '</span>' +
+      (nameFs ? '<span class="sub" style="font-size:' + nameFs.toFixed(1) + 'px">' + esc(nm) + '</span>' : '') +
+      '</span><span class="en">' + d.en + '</span></span>';
+  }
+
+  function destBoxHTML(t) {
+    const full = t.dest || '';
+    let name = full, pre = '';
+    for (let i = 0; i < PREFIX.length; i++) {
+      const p = PREFIX[i];
+      if (full.length > p.length && full.indexOf(p) === 0) { pre = p; name = full.slice(p.length); break; }
+    }
+    const n = name.length;
+    const fs = n <= 1 ? 62 : n === 2 ? 56 : n === 3 ? 47 : n === 4 ? 38 : 32;
+    const gap = n === 2 ? Math.round(fs * .85) : n === 3 ? Math.round(fs * .22) : n === 4 ? Math.round(fs * .04) : 0;
+    const preFs = Math.round(fs * .44);
+    const chars = name.split('').map(c => '<i>' + esc(c) + '</i>').join('');
+    return '<span class="dbox">' +
+      '<span class="drow">' + (pre ? '<span class="pre" style="font-size:' + preFs + 'px">' + pre + '</span>' : '') +
+      '<span class="main" style="font-size:' + fs + 'px;gap:' + gap + 'px">' + chars + '</span></span>' +
+      '<span class="den">' + (DEST_EN[full] || '') + '</span>' +
+      '</span>';
+  }
+
+  function pairHTML(t) {
+    const d = TDISP[t.type] || TDISP['普通'];
+    return '<div class="cn pr" style="--bg:#17181a;--fg:#f6f2e6;--ink:' + d.ink + '">' +
+      badgeHTML(t) + destBoxHTML(t) + '</div>';
+  }
+
+  function wrapPx(stops, avail, fs) {
+    const dot = measure('.', fs);
+    const lines = [];
+    let cur = '', curW = 0;
+    for (let i = 0; i < stops.length; i++) {
+      const w = measure(stops[i], fs);
+      const addW = cur ? dot + w : w;
+      if (cur && curW + addW > avail) { lines.push(cur); cur = stops[i]; curW = w; }
+      else { cur += (cur ? '.' : '') + stops[i]; curW += addW; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function noteHTML(t) {
+    const bg = '--bg:#17181a;--fg:#f6f2e6;';
+    if (t.type === '普通') {
+      return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">各駅にとまります</span></div>';
+    }
+    const st = stopsFor(state.board, t);
+    if (!st || !st.length) {
+      const txt = (t.type === '特急') ? '全車指定席' : '各駅にとまります';
+      return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">' + txt + '</span></div>';
+    }
+    const nw = ROWS.length ? ROWS[0].nt.el.clientWidth : 424;
+    const avail = nw - 13 - 12 - measure('停車駅', 19) - 11 - 9;
+    let fs = 18.5, lines = wrapPx(st, avail, fs);
+    if (lines.length > 3) { fs = 16.5; lines = wrapPx(st, avail, fs); }
+    if (lines.length > 3) { fs = 15; lines = wrapPx(st, avail, fs); }
+    if (lines.length > 4) { fs = 13.5; lines = wrapPx(st, avail, fs); }
+    const lh = lines.length >= 4 ? 1.1 : 1.2;
+    const body = lines.map(l => '<span>' + esc(l) + '</span>').join('');
+    return '<div class="cn nt" style="' + bg + '">' +
+      '<span class="lb">停車駅</span>' +
+      '<div class="body" style="font-size:' + fs + 'px;line-height:' + lh + '">' + body + '</div>' +
+      '</div>';
+  }
+
+  function extraHTML(t) {
+    return '<div class="cn ex" style="--bg:#17181a;--fg:#f6f2e6">' +
+      '<span class="n">' + esc(t.cars) + '<small>両</small></span>' +
+      '<span class="p">' + esc(t.platform) + '<small>番</small></span>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     行の組み立て
+     ========================================================= */
   const rowsEl = $('#rows');
   const ROWS = [];
+  const TYPES_ALL = ['特急', '快速急行', '急行', '区間急行', '準急', '区間準急', '普通', '回送'];
+
+  let POOL = { key: '', list: [] };
+  function boardPool() {
+    const key = state.board + '|' + (state.dayOverride || 'auto');
+    if (POOL.key === key && POOL.list.length) return POOL.list;
+    const b = KT.byBoard[state.board];
+    if (!b) return [];
+    const sd = KT.serviceDay(now(), state.dayOverride);
+    const list = KT.schedule(b, sd.dayType);
+    POOL = { key: key, list: list };
+    return list;
+  }
 
   function buildRows() {
     rowsEl.innerHTML = '';
     ROWS.length = 0;
     for (let i = 0; i < state.rows; i++) {
       const row = document.createElement('div');
-      row.className = 'row' + (i === 0 ? ' first' : '');
-      const lab = document.createElement('div');
-      lab.className = 'rlab';
-      lab.innerHTML = '<i class="led"></i><span>' + (i === 0 ? '先発' : i === 1 ? '次発' : '次々発') + '</span>';
-      row.appendChild(lab);
+      row.className = 'row';
 
-      const time = document.createElement('div');
-      time.className = 'time';
-      const th = makeField(2, { w: 34, fs: 40, charset: DIGITS, align: 'left' });
-      const colon = document.createElement('b');
-      colon.textContent = ':';
-      const tm = makeField(2, { w: 34, fs: 40, charset: DIGITS, align: 'left' });
-      time.appendChild(th.el); time.appendChild(colon); time.appendChild(tm.el);
-      row.appendChild(time);
+      const cw = document.createElement('div'); cw.className = 'win clock';
+      const clock = makeClock(cw); row.appendChild(cw);
 
-      const type = document.createElement('div');
-      type.className = 'type';
-      const tp = makeField(4, { w: 41, fs: 28, charset: TYPE_CHARS, align: 'center' });
-      const en = document.createElement('div');
-      en.className = 'tp-en';
-      type.appendChild(tp.el); type.appendChild(en);
-      row.appendChild(type);
+      const pw = document.createElement('div'); pw.className = 'win pair';
+      const pr = makeFlap(pw); row.appendChild(pw);
 
-      const dest = document.createElement('div');
-      dest.className = 'dest';
-      const ds = makeField(6, { w: 42, fs: 29, charset: DEST_CHARS, align: 'left' });
-      dest.appendChild(ds.el);
-      row.appendChild(dest);
+      const nw = document.createElement('div'); nw.className = 'win note';
+      const nt = makeFlap(nw); row.appendChild(nw);
 
-      const cars = document.createElement('div');
-      cars.className = 'cars';
-      const cr = makeField(2, { w: 28, fs: 28, charset: DIGITS, align: 'right' });
-      cars.appendChild(cr.el);
-      row.appendChild(cars);
-
-      const plat = document.createElement('div');
-      plat.className = 'plat';
-      const pl = makeField(1, { w: 32, fs: 28, charset: DIGITS, align: 'center' });
-      plat.appendChild(pl.el);
-      row.appendChild(plat);
-
-      const note = document.createElement('div');
-      note.className = 'note';
-      const nt = makeField(8, { w: 25, fs: 16, charset: NOTE_CHARS, align: 'left' });
-      note.appendChild(nt.el);
-      row.appendChild(note);
+      const ew = document.createElement('div'); ew.className = 'win extra';
+      const ex = makeFlap(ew); row.appendChild(ew);
 
       rowsEl.appendChild(row);
-      ROWS.push({ row: row, th: th, tm: tm, tp: tp, en: en, ds: ds, cr: cr, pl: pl, nt: nt });
+      ROWS.push({ clock: clock, pr: pr, nt: nt, ex: ex });
     }
     fit();
+  }
+
+  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function dummyTrain(excludeId) {
+    const pool = boardPool();
+    if (!pool.length) return null;
+    for (let k = 0; k < 6; k++) {
+      const t = pool[Math.floor(Math.random() * pool.length)];
+      if (t.id !== excludeId) return t;
+    }
+    return pool[0];
+  }
+  function dummyFrame(kind, excludeId) {
+    const t = dummyTrain(excludeId) || { type: rnd(TYPES_ALL), dest: '奈良', cars: '4', platform: '1' };
+    if (kind === 'pr') return pairHTML(t);
+    if (kind === 'nt') return noteHTML(t);
+    return extraHTML(t);
   }
 
   function renderRows(list, animate) {
     for (let i = 0; i < ROWS.length; i++) {
       const r = ROWS[i];
       const t = list[i];
-      const base = animate ? i * 150 : 0;
-      const jitter = animate ? 1 : 0;
-      r.th.set(t ? pad2(t.h % 24) : '', { delay: base + 0, steps: jitter ? undefined : 0 });
-      r.tm.set(t ? pad2(t.m) : '', { delay: base + 20, steps: jitter ? undefined : 0 });
-      r.tp.set(t ? pad(t.type, 4, 'center') : '', { delay: base + 90, steps: jitter ? undefined : 0 });
-      r.tp.setColor(t ? KT.TYPES[t.type].color : null, t ? '#fff' : null);
-      r.en.textContent = t ? KT.TYPES[t.type].en : '';
-      r.ds.set(t ? t.dest : '', { delay: base + 210, stagger: 18, steps: jitter ? undefined : 0 });
-      r.cr.set(t ? t.cars : '', { delay: base + 330, steps: jitter ? undefined : 0 });
-      r.pl.set(t ? t.platform : '', { delay: base + 380, steps: jitter ? undefined : 0 });
-      r.nt.set(t ? t.note : '', { delay: base + 460, stagger: 12, steps: jitter ? undefined : 0 });
-      r.row.classList.toggle('first', i === 0 && !!t);
+      const base = animate ? i * 170 : 0;
+      const spin = !!animate;
+      r.clock.set(t ? pad2(t.h % 24) + ':' + pad2(t.m) : '');
+      r.pr.set(t ? pairHTML(t) : '', {
+        delay: base + 0, frames: spin ? 6 + Math.floor(Math.random() * 6) : 0,
+        dummy: spin ? () => dummyFrame('pr', t && t.id) : null, dur: 31, finalDur: 105
+      });
+      r.nt.set(t ? noteHTML(t) : '', {
+        delay: base + 90, frames: spin ? 8 + Math.floor(Math.random() * 5) : 0,
+        dummy: spin ? () => dummyFrame('nt', t && t.id) : null, dur: 32, finalDur: 110
+      });
+      r.ex.set(t ? extraHTML(t) : '', {
+        delay: base + 180, frames: spin ? 3 + Math.floor(Math.random() * 3) : 0,
+        dummy: spin ? () => dummyFrame('ex', t && t.id) : null, dur: 28, finalDur: 70
+      });
     }
+    $('#trackNum').textContent = list[0] ? list[0].platform : '−';
   }
 
-  /* ---------------- 画面のフィット ---------------- */
+  /* =========================================================
+     画面のフィット
+     ========================================================= */
   function fit() {
     const stage = $('.stage');
     const cab = $('#cabinet');
     if (!stage || !cab) return;
-    const s = Math.min(1, Math.max(0.5, stage.clientWidth / 1080));
+    const s = Math.min(1, stage.clientWidth / 1120);
     cab.style.transformOrigin = 'top left';
     cab.style.transform = 'scale(' + s + ')';
     const wrap = $('#wrap');
-    wrap.style.width = (1080 * s) + 'px';
+    wrap.style.width = (1120 * s) + 'px';
     wrap.style.height = (cab.offsetHeight * s) + 'px';
-    stage.style.height = '';
   }
   window.addEventListener('resize', fit);
 
-  /* ---------------- 時計・ダイヤ ---------------- */
+  /* =========================================================
+     時計・ダイヤ
+     ========================================================= */
   function updateClocks(service) {
     const p = KT.tokyoParts(now());
     const t = pad2(p.H) + ':' + pad2(p.M) + ':' + pad2(p.S);
@@ -965,7 +1352,9 @@ const KT = (() => {
       '　あと ' + mm + '分' + pad2(ss) + '秒';
   }
 
-  /* ---------------- 発車処理 ---------------- */
+  /* =========================================================
+     発車処理
+     ========================================================= */
   function autoBell() {
     return /^(namba|uehommachi|abeno|nagoya)/.test(state.board) ? 'urban' : 'suburban';
   }
@@ -984,7 +1373,9 @@ const KT = (() => {
     KT.playBell(mode);
     KT.Voice.say(KT.announceDeparture(t), { leadIn: 620 });
     state.departing = { train: t, until: now() + 4200 };
+    state.holdUntil = now() + 2600;      /* 発車後もしばらく先発を表示 → それから繰り上がり */
     const lamp = $('#depLamp');
+    lamp.classList.remove('blink');
     lamp.classList.add('on');
     setTimeout(function () { lamp.classList.remove('on'); }, 3800);
     updateFooter();
@@ -1021,7 +1412,9 @@ const KT = (() => {
     }
   }
 
-  /* ---------------- メインループ ---------------- */
+  /* =========================================================
+     メインループ
+     ========================================================= */
   let lastCountdown = '';
   function tick() {
     const nowMs = now();
@@ -1031,13 +1424,20 @@ const KT = (() => {
     const list = res.list.filter(function (t) { return !state.suppressed.has(t.id); }).slice(0, state.rows);
     if (state.test && list.length && list[0].id === state.test.id) list[0].dep = state.test.dep;
     const ids = list.map(t => t.id).join(',');
-    if (ids !== state.lastIds) {
+    if (ids !== state.lastIds && nowMs >= state.holdUntil) {
       renderRows(list, true);
       state.lastIds = ids;
     }
     updateClocks(res.service);
     updateFooter();
+
     const lead = list[0];
+    const lamp = $('#depLamp');
+    if (!state.departing) {
+      const left = lead ? (lead.dep - nowMs) : 1e9;
+      lamp.classList.toggle('blink', left < 11000 && left > 0);
+    }
+
     if (!state.departing) {
       const txt = countdownText(lead, nowMs);
       const cd = $('#countdown');
@@ -1055,7 +1455,9 @@ const KT = (() => {
   }
   setInterval(tick, 200);
 
-  /* ---------------- 駅・のりば・設定 ---------------- */
+  /* =========================================================
+     駅・のりば・設定
+     ========================================================= */
   function fillStations() {
     const sel = $('#stSel');
     sel.innerHTML = '';
@@ -1084,6 +1486,7 @@ const KT = (() => {
     state.suppressed = new Set();
     state.fired = new Set();
     state.lastIds = '';
+    state.holdUntil = 0;
     const b = KT.byBoard[key];
     const bs = $('#bdSel');
     if (bs && bs.querySelector('option[value="' + key + '"]')) bs.value = key;
@@ -1167,6 +1570,7 @@ const KT = (() => {
   /* テスト・時刻 */
   function setTest(seconds) {
     state.suppressed = new Set();
+    state.holdUntil = 0;
     const res = KT.upcoming(KT.byBoard[state.board], state.dayOverride, now(), 1, 0);
     const t = res.list[0];
     if (!t) return;
@@ -1191,11 +1595,13 @@ const KT = (() => {
     state.suppressed = new Set();
     state.fired = new Set();
     state.lastIds = '';
+    state.holdUntil = 0;
     tick();
   }
   function resetTime() {
     state.offset = 0; state.test = null; state.departing = null;
     state.suppressed = new Set(); state.fired = new Set(); state.lastIds = '';
+    state.holdUntil = 0;
     tick();
   }
 
