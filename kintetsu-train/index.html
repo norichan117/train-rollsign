@@ -651,10 +651,13 @@ var NONE_TYPE = {jp:'なし', en:'', c:'', none:true};
 var DESTS = [
   /* 奈良・京都・橿原・天理 */
   {label:'大阪難波',     pre:'大阪', main:'難波',     en:'ŌSAKA-NAMBA',         grp:'nara'},
+  {label:'難波',                       main:'難波',     en:'NAMBA',               grp:'nara'},
   {label:'大阪上本町',   pre:'大阪', main:'上本町',   en:'ŌSAKA-UEMACHI',       grp:'nara'},
+  {label:'上本町',                     main:'上本町',   en:'UEMACHI',             grp:'nara'},
   {label:'奈良',                       main:'奈良',     en:'NARA',                grp:'nara'},
   {label:'京都',                       main:'京都',     en:'KYŌTO',               grp:'nara'},
   {label:'大和西大寺',                 main:'大和西大寺', en:'YAMATO-SAIDAIJI',   grp:'nara'},
+  {label:'西大寺',                     main:'西大寺',   en:'SAIDAIJI',            grp:'nara'},
   {label:'橿原神宮前',                 main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',  grp:'nara', sp:'神宮前'},
   {label:'天理',                       main:'天理',     en:'TENRI',               grp:'nara'},
   {label:'平端',                       main:'平端',     en:'HIRAHATA',            grp:'nara'},
@@ -664,6 +667,14 @@ var DESTS = [
   {label:'高の原',                     main:'高の原',   en:'TAKANOHARA',          grp:'nara'},
   {label:'近鉄丹波橋',   pre:'近鉄', main:'丹波橋',   en:'KINTETSU-TANBABASHI', grp:'nara'},
   {label:'東生駒',                     main:'東生駒',   en:'HIGASHI-IKOMA',       grp:'nara'},
+  {label:'東花園',                     main:'東花園',   en:'HIGASHI-HANAZONO',    grp:'nara'},
+  {label:'瓢箪山',                     main:'瓢箪山',   en:'HYŌTANYAMA',          grp:'nara'},
+  {label:'石切',                       main:'石切',     en:'ISHIKIRI',            grp:'nara'},
+  {label:'新田辺',                     main:'新田辺',   en:'SHINTANABE',          grp:'nara'},
+  {label:'三山木',                     main:'三山木',   en:'MIYAMAKI',            grp:'nara'},
+  {label:'興戸',                       main:'興戸',     en:'KŌDO',                grp:'nara'},
+  {label:'竹田',                       main:'竹田',     en:'TAKEDA',              grp:'nara'},
+  {label:'宮津',                       main:'宮津',     en:'MIYAZU',              grp:'nara'},
   /* 阪神直通 */
   {label:'神戸三宮',                   main:'神戸三宮', en:'KŌBE-SANNOMIYA',      grp:'hanshin'},
   {label:'三宮',                       main:'三宮',     en:'SANNOMIYA',           grp:'hanshin'},
@@ -673,13 +684,19 @@ var DESTS = [
   {label:'西九条',                     main:'西九条',   en:'NISHIKUJŌ',           grp:'hanshin'},
   {label:'桜川',                       main:'桜川',     en:'SAKURAGAWA',          grp:'hanshin'},
   /* 大阪線・山田線・鳥羽線・志摩線 */
+  {label:'布施',                       main:'布施',     en:'FUSE',                grp:'osaka'},
   {label:'高安',                       main:'高安',     en:'TAKAYASU',            grp:'osaka'},
   {label:'河内国分',     pre:'河内', main:'国分',     en:'KAWACHI-KOKUBU',      grp:'osaka'},
   {label:'五位堂',                     main:'五位堂',   en:'GOIDŌ',               grp:'osaka'},
   {label:'大和八木',                   main:'大和八木', en:'YAMATO-YAGI',         grp:'osaka'},
+  {label:'八木',                       main:'八木',     en:'YAGI',                grp:'osaka'},
+  {label:'桜井',                       main:'桜井',     en:'SAKURAI',             grp:'osaka'},
+  {label:'大和朝倉',                   main:'大和朝倉', en:'YAMATO-ASAKURA',      grp:'osaka'},
   {label:'榛原',                       main:'榛原',     en:'HAIBARA',             grp:'osaka'},
+  {label:'東青山',                     main:'東青山',   en:'HIGASHI-AOYAMA',      grp:'osaka'},
   {label:'名張',                       main:'名張',     en:'NABARI',              grp:'osaka'},
   {label:'青山町',                     main:'青山町',   en:'AOYAMACHŌ',           grp:'osaka'},
+  {label:'伊賀神戸',                   main:'伊賀神戸', en:'IGA-KŌBE',            grp:'osaka'},
   {label:'伊勢中川',                   main:'伊勢中川', en:'ISE-NAKAGAWA',        grp:'osaka'},
   {label:'中川',                       main:'中川',     en:'NAKAGAWA',            grp:'osaka'},
   {label:'松阪',                       main:'松阪',     en:'MATSUSAKA',           grp:'osaka'},
@@ -687,23 +704,39 @@ var DESTS = [
   {label:'五十鈴川',                   main:'五十鈴川', en:'ISUZUGAWA',           grp:'osaka'},
   {label:'鳥羽',                       main:'鳥羽',     en:'TOBA',                grp:'osaka'},
   {label:'賢島',                       main:'賢島',     en:'KASHIKOJIMA',         grp:'osaka'},
-  /* 名古屋線 */
+  /* 名古屋線・湯の山線・鈴鹿線・山田線 */
+  {label:'名古屋',                     main:'名古屋',   en:'NAGOYA',              grp:'nagoya'},
+  {label:'弥富',                       main:'弥富',     en:'YATOMI',              grp:'nagoya'},
+  {label:'桑名',                       main:'桑名',     en:'KUWANA',              grp:'nagoya'},
+  {label:'富吉',                       main:'富吉',     en:'TOMIYOSHI',           grp:'nagoya'},
+  {label:'四日市',                     main:'四日市',   en:'YOKKAICHI',           grp:'nagoya'},
+  {label:'塩浜',                       main:'塩浜',     en:'SHIOHAMA',            grp:'nagoya'},
+  {label:'伊勢若松',                   main:'伊勢若松', en:'ISE-WAKAMATSU',       grp:'nagoya'},
+  {label:'白子',                       main:'白子',     en:'SHIROKO',             grp:'nagoya'},
+  {label:'白塚',                       main:'白塚',     en:'SHIRATSUKA',          grp:'nagoya'},
   {label:'津',                         main:'津',       en:'TSU',                 grp:'nagoya'},
   {label:'津新町',                     main:'津新町',   en:'TSUSHINMACHI',        grp:'nagoya'},
-  {label:'白塚',                       main:'白塚',     en:'SHIRATSUKA',          grp:'nagoya'},
-  {label:'四日市',                     main:'四日市',   en:'YOKKAICHI',           grp:'nagoya'},
-  {label:'桑名',                       main:'桑名',     en:'KUWANA',              grp:'nagoya'},
-  {label:'名古屋',                     main:'名古屋',   en:'NAGOYA',              grp:'nagoya'},
+  {label:'明星',                       main:'明星',     en:'MYŌJŌ',               grp:'nagoya'},
+  {label:'宮町',                       main:'宮町',     en:'MIYAMACHI',           grp:'nagoya'},
+  {label:'菰野',                       main:'菰野',     en:'KOMONO',              grp:'nagoya'},
   {label:'湯の山温泉',                 main:'湯の山温泉', en:'YUNOYAMA-ONSEN',    grp:'nagoya'},
   {label:'平田町',                     main:'平田町',   en:'HIRATACHŌ',           grp:'nagoya'},
-  /* 南大阪線・長野線・吉野線 */
+  /* 南大阪線・長野線・吉野線・御所線 */
   {label:'大阪阿部野橋', pre:'大阪', main:'阿部野橋', en:'ŌSAKA-ABENOBASHI',    grp:'minami'},
+  {label:'河内天美',     pre:'河内', main:'天美',     en:'KAWACHI-AMAMI',       grp:'minami'},
   {label:'藤井寺',                     main:'藤井寺',   en:'FUJIIDERA',           grp:'minami'},
   {label:'古市',                       main:'古市',     en:'FURUICHI',            grp:'minami'},
+  {label:'尺土',                       main:'尺土',     en:'SHAKUDO',             grp:'minami'},
+  {label:'高田市',                     main:'高田市',   en:'TAKADA-SHI',          grp:'minami'},
+  {label:'富田林',                     main:'富田林',   en:'TONDABAYASHI',        grp:'minami'},
   {label:'河内長野',     pre:'河内', main:'長野',     en:'KAWACHI-NAGANO',      grp:'minami'},
   {label:'長野',                       main:'長野',     en:'NAGANO',              grp:'minami'},
-  {label:'富田林',                     main:'富田林',   en:'TONDABAYASHI',        grp:'minami'},
   {label:'御所',                       main:'御所',     en:'GOSE',                grp:'minami'},
+  {label:'壷阪山',                     main:'壷阪山',   en:'TSUBOSAKAYAMA',       grp:'minami'},
+  {label:'吉野口',                     main:'吉野口',   en:'YOSHINOGUCHI',        grp:'minami'},
+  {label:'六田',                       main:'六田',     en:'MUTA',                grp:'minami'},
+  {label:'下市口',                     main:'下市口',   en:'SHIMOICHIGUCHI',      grp:'minami'},
+  {label:'大和上市',                   main:'大和上市', en:'YAMATO-KAMIICHI',     grp:'minami'},
   {label:'吉野',                       main:'吉野',     en:'YOSHINO',             grp:'minami'},
   /* 道明寺線（道明寺〜柏原・ワンマン運転） */
   {label:'道明寺',                     main:'道明寺',   en:'DŌMYŌJI',             grp:'domyoji'},
@@ -723,6 +756,7 @@ var DESTS = [
   {label:'王寺',                       main:'王寺',     en:'ŌJI',                 grp:'ikoma'},
   {label:'東山',                       main:'東山',     en:'HIGASHIYAMA',         grp:'ikoma'},
   {label:'南生駒',                     main:'南生駒',   en:'MINAMI-IKOMA',        grp:'ikoma'},
+  {label:'萩の台',                     main:'萩の台',   en:'HAGINODAI',           grp:'ikoma'},
   {label:'一分',                       main:'一分',     en:'ICHIBU',              grp:'ikoma'},
   {label:'平群',                       main:'平群',     en:'HEGURI',              grp:'ikoma'},
   {label:'竜田川',                     main:'竜田川',   en:'TATSUTAGAWA',         grp:'ikoma'},
@@ -775,8 +809,8 @@ var GRP_LABEL = {
   nara:'奈良・京都・橿原・天理',
   hanshin:'阪神直通',
   osaka:'大阪線・山田・鳥羽・志摩',
-  nagoya:'名古屋線',
-  minami:'南大阪・長野・吉野',
+  nagoya:'名古屋・湯の山・鈴鹿',
+  minami:'南大阪・長野・吉野・御所',
   domyoji:'道明寺線',
   tawaramoto:'田原本線',
   ikoma:'生駒線',
@@ -860,7 +894,13 @@ function esc(s){
     mkFrame('特急','奈良',''),
     mkFrame('急行','奈良',''),
     mkFrame('準急','大和西大寺',''),
+    mkFrame('普通','難波',''),
+    mkFrame('普通','西大寺',''),
     mkFrame('普通','天理',''),
+    mkFrame('急行','上本町',''),
+    mkFrame('急行','八木',''),
+    mkFrame('普通','東花園',''),
+    mkFrame('普通','新田辺',''),
     mkFrame('急行','橿原神宮前',''),
     mkFrame('特急','京都',''),
     mkFrame('急行','名張',''),
@@ -879,6 +919,11 @@ function esc(s){
     mkFrame('準急','河内長野',''),
     mkFrame('急行','古市',''),
     mkFrame('ワンマン','王寺',''),
+    mkFrame('ワンマン','西田原本',''),
+    mkFrame('ワンマン','平田町',''),
+    mkFrame('ワンマン','湯の山温泉',''),
+    mkFrame('普通','吉野口',''),
+    mkFrame('普通','御所',''),
     mkFrame('なし','学研奈良登美ヶ丘',''),
     mkFrame('回送',null,''),
     mkFrame('試運転',null,''),
@@ -985,6 +1030,12 @@ function blockFrac(t){
   return 0.395;
 }
 
+/* ワンマンの種別ブロックは普通・急行（0.395）より控えめな幅にして、
+   幕の上下左右に白い余白を残す（行先の駅名が主役に見えるバランスにする） */
+var WANMAN_FRAC  = 0.300;   /* 種別ブロックの横幅（幕の幅に対する割合） */
+var WANMAN_PAD_X = 0.030;   /* ブロックの左右の余白（種別ブロック幅に対する割合） */
+var WANMAN_PAD_Y = 0.058;   /* ブロックの上下の余白（幕の高さに対する割合） */
+
 function normalBlockHTML(t,x,y,w,h){
   var padX = w*0.05;
   var n = t.jp.length;
@@ -1057,13 +1108,13 @@ function fullTypeHTML(t,W,H){
 /* ワンマン：上側の白い余白に濃い青緑の太文字で「ワンマン」、
    その下の色枠に「普　通 / L O C A L」を収める（実物の写真に合わせる） */
 function wanmanBlockHTML(t,x,y,w,h){
-  var bandH = h*0.315;
-  var boxY = bandH + h*0.012;
+  var bandH = h*0.275;
+  var boxY = bandH + h*0.030;
   var boxH = h - boxY;
 
-  /* 上段：平体気味の「ワンマン」を下の枠と同じ横幅いっぱいに等間隔で */
+  /* 上段：平体気味の「ワンマン」を下の枠より少し細い幅に等間隔で（こじんまり見せる） */
   var WM_COLOR = '#006352';
-  var wmW = w*0.72;                 /* 下の色枠の72%（約2割細く） */
+  var wmW = w*0.76;                 /* 下の色枠より控えめな幅（こじんまり見せる） */
   var wmSize = Math.min(bandH*1.20, wmW/4);
   var wmNat = measureText('ワンマン', wmSize, 900, 0, FONT_SIGN);
   var wmLS = wmNat < wmW ? (wmW - wmNat)/3 : 0;
@@ -1371,14 +1422,14 @@ function frameHTML(f, W, H){
     var blockH = H, blockY = 0, blockX = 0;
     /* 側面の阪神「快急」も、種別枠の横幅は近鉄の種別枠と完全に同じ（blockFrac）。
        前面幕の阪神快速急行だけは従来どおり 0.40 のまま */
-    var frac = isNone ? 0 : (frontHs ? 0.40 : blockFrac(bt));
+    var frac = isNone ? 0 : (frontHs ? 0.40 : (f.wanman ? WANMAN_FRAC : blockFrac(bt)));
     var blockW = frac*W;
     var parts = [];
     if(blockW > 0){
       if(frontHs) parts.push(hanshinFrontBlockHTML(bt,blockX,blockY,blockW,blockH));
       else if(isHs) parts.push(hanshinBlockHTML(t,blockX,blockY,blockW,blockH));
       else if(bt.invbox) parts.push(splitBlockHTML(bt,blockX,blockY,blockW,blockH,bt.invbox==='head'));
-      else if(f.wanman) parts.push(wanmanBlockHTML(t,blockX,blockY,blockW,blockH));
+      else if(f.wanman) parts.push(wanmanBlockHTML(t,blockX + blockW*WANMAN_PAD_X, blockY + blockH*WANMAN_PAD_Y, blockW*(1 - 2*WANMAN_PAD_X), blockH*(1 - 2*WANMAN_PAD_Y)));
       else parts.push(normalBlockHTML(bt,blockX,blockY,blockW,blockH));
     }
     var destX = isNone ? W*0.035 : blockX + blockW + W*0.014;
