@@ -1700,7 +1700,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (state.test && list.length && list[0] && list[0].id === state.test.id) list[0].dep = state.test.dep;
 
     const p = KT.tokyoParts(nowMs);
-    const clock = pad2(p.H) + ':' + pad2(p.M) + ':' + pad2(p.S);
+    const clock = (p.H % 24) + ':' + pad2(p.M) + ':' + pad2(p.S);
     const wd = ['日', '月', '火', '水', '木', '金', '土'][sd.dow];
     const dayTxt = (sd.dayType === 'holiday' ? '土休日' : '平日') + ' ' + sd.mo + '/' + sd.d + '(' + wd + ')';
     const tc = $('#topClock'), td = $('#topDay');
