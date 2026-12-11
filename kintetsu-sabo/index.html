@@ -127,10 +127,10 @@
   }
 
   /* ---------------- car view ---------------- */
-  .carview{position:relative;width:min(94vw,470px);aspect-ratio:660/800;display:none}
+  .carview{position:relative;width:min(94vw,470px);aspect-ratio:660/880;display:none}
   .carview.on{display:block}
   .carsvg{width:100%;height:100%;display:block}
-  #carSlot{position:absolute;left:64.2%;top:59.2%;width:15.5%;aspect-ratio:450/585;z-index:4}
+  #carSlot{position:absolute;left:63.94%;top:51.25%;width:13.64%;aspect-ratio:450/585;z-index:4}
   #carSlot .platewrap{width:100%;filter:drop-shadow(0 2px 2.5px rgba(0,0,0,.5)) drop-shadow(0 1px 1px rgba(0,0,0,.35))}
   #carSlot .platewrap .hint{display:none}
 
@@ -339,7 +339,7 @@
         </div>
 
         <div class="carview" id="carView">
-          <svg class="carsvg" id="carSvg" viewBox="0 0 660 800" aria-hidden="true"><g id="carBody"></g></svg>
+          <svg class="carsvg" id="carSvg" viewBox="0 0 660 880" aria-hidden="true"><g id="carBody"></g></svg>
 
 
 
@@ -2058,12 +2058,123 @@ const PRESETS = [
      face("鮮魚列車","red","sengyo",["大阪上本町"]))
 ];
 
+/* ============================================================
+   追加プリセット：名古屋・山田・鳥羽・志摩／伊賀／養老／北勢／
+   湯の山／鈴鹿／内部・八王子／信貴（2026-12 追加）
+   ・普通の単独表示（青地に白ダイヤ／色ダイヤ／縦帯／白丸）は
+     A面/B面で行先を変えた片道用の板。
+   ・区間表示（A⇔B）のB面は、実物どおり「別区間」を組む。
+   ============================================================ */
+(function(){
+  const add = function(x){ PRESETS.push(x); };
+  /* 普通：単独（A面・B面で行先が変わる） */
+  const one = function(line, a, b, pat){
+    add(mk(line, "普通 " + a + "／" + b,
+      face("普通","blue",pat,[a]), face("普通","blue",pat,[b])));
+  };
+  /* 普通：区間（B面は別区間） */
+  const sec = function(line, a, b, pat, bA, bB, bpat){
+    add(mk(line, "普通 " + a + "⇔" + b,
+      face("普通","blue",pat,[a,b]),
+      (bA && bB) ? face("普通","blue",bpat||pat,[bA,bB]) : blank()));
+  };
+  /* 急行：区間 */
+  const exp = function(line, a, b, pat, bA, bB){
+    add(mk(line, "急行 " + a + "⇔" + b,
+      face("急行","red",pat||"maru",[a,b],{band:"bottom",bandFill:"color"}),
+      (bA && bB) ? face("急行","red",pat||"maru",[bA,bB],{band:"bottom",bandFill:"color"}) : blank()));
+  };
+
+  /* ---- 名古屋線・山田線・鳥羽線・志摩線 ---- */
+  one("nagoya","名古屋","蟹江","daiya");
+  one("nagoya","弥富","長島","bandside");
+  one("nagoya","桑名","富田","daiya");
+  one("nagoya","四日市","塩浜","colordaiya");
+  one("nagoya","伊勢若松","白子","daiya");
+  one("nagoya","江戸橋","津","maru");
+  one("nagoya","津新町","久居","daiya");
+  one("nagoya","伊勢中川","松阪","colordaiya");
+  one("nagoya","伊勢市","宇治山田","daiya");
+  one("nagoya","五十鈴川","鳥羽","bandside");
+  one("nagoya","志摩磯部","鵜方","daiya");
+  one("nagoya","賢島","鳥羽","colordaiya");
+  sec("nagoya","名古屋","伊勢中川","daiya","名古屋","四日市");
+  sec("nagoya","名古屋","四日市","daiya","桑名","四日市");
+  sec("nagoya","桑名","四日市","colordaiya","四日市","津");
+  sec("nagoya","四日市","津","daiya","津","松阪");
+  sec("nagoya","津","松阪","bandside","松阪","伊勢中川");
+  sec("nagoya","松阪","伊勢中川","daiya","伊勢中川","宇治山田");
+  sec("nagoya","伊勢中川","宇治山田","daiya","宇治山田","鳥羽");
+  sec("nagoya","宇治山田","鳥羽","bandside","鳥羽","賢島");
+  sec("nagoya","鳥羽","賢島","daiya");
+  exp("nagoya","名古屋","松阪","maru","名古屋","宇治山田");
+  exp("nagoya","名古屋","宇治山田","maru","名古屋","鳥羽");
+  exp("nagoya","名古屋","鳥羽","maru","名古屋","賢島");
+  exp("nagoya","名古屋","賢島","maru","松阪","鳥羽");
+  exp("nagoya","大阪上本町","宇治山田","maru","大阪上本町","鳥羽");
+  exp("nagoya","京都","賢島","maru","京都","宇治山田");
+  add(mk("nagoya","急行 名古屋（単独）",
+    face("急行","red","maru",["名古屋"],{band:"bottom",bandFill:"color"}),
+    face("急行","red","maru",["松阪"],{band:"bottom",bandFill:"color"})));
+
+  /* ---- 伊賀線 ---- */
+  one("iga","伊賀上野","上野市","daiya");
+  one("iga","上野市","伊賀神戸","colordaiya");
+  sec("iga","伊賀上野","上野市","daiya","上野市","伊賀神戸");
+  sec("iga","上野市","伊賀神戸","daiya");
+  sec("iga","伊賀上野","伊賀神戸","bandside");
+  add(mk("iga","普通 上野市（単独・ワンマン）",
+    face("普通","blue","daiya",["上野市"]),
+    face("普通","blue","daiya",["伊賀神戸"])));
+
+  /* ---- 養老線 ---- */
+  one("yoro","桑名","多度","daiya");
+  one("yoro","駒野","養老","bandside");
+  one("yoro","大垣","揖斐","daiya");
+  sec("yoro","桑名","養老","daiya","桑名","多度");
+  sec("yoro","桑名","大垣","colordaiya","養老","大垣");
+  sec("yoro","大垣","揖斐","daiya");
+
+  /* ---- 北勢線 ---- */
+  one("hokusei","西桑名","東員","daiya");
+  one("hokusei","楚原","阿下喜","colordaiya");
+  sec("hokusei","西桑名","阿下喜","daiya","西桑名","東員");
+
+  /* ---- 湯の山線 ---- */
+  sec("yunoyama","四日市","湯の山温泉","daiya");
+  one("yunoyama","湯の山温泉","四日市","colordaiya");
+
+  /* ---- 鈴鹿線 ---- */
+  sec("suzuka","伊勢若松","平田町","daiya");
+  one("suzuka","平田町","伊勢若松","colordaiya");
+
+  /* ---- 内部・八王子線 ---- */
+  sec("naibu","四日市","内部","daiya","四日市","西日野");
+  sec("naibu","四日市","西日野","colordaiya");
+  one("naibu","内部","日永","daiya");
+  one("naibu","西日野","日永","bandside");
+
+  /* ---- 信貴線 ---- */
+  sec("shigi","河内山本","信貴山口","daiya");
+  one("shigi","河内山本","信貴山口","bandside");
+  add(mk("shigi","普通 信貴山口（単独・ワンマン）",
+    face("普通","blue","daiya",["信貴山口"]),
+    blank()));
+})();
+
 const LINES = [
   { id:"nara", label:"奈良線" },
   { id:"kyoto", label:"京都線" },
   { id:"osaka", label:"大阪線" },
   { id:"minami", label:"南大阪線" },
-  { id:"nagoya", label:"名古屋・山田線" },
+  { id:"nagoya", label:"名古屋・山田・鳥羽" },
+  { id:"iga", label:"伊賀線" },
+  { id:"yoro", label:"養老線" },
+  { id:"hokusei", label:"北勢線" },
+  { id:"yunoyama", label:"湯の山線" },
+  { id:"suzuka", label:"鈴鹿線" },
+  { id:"naibu", label:"内部・八王子線" },
+  { id:"shigi", label:"信貴線" },
   { id:"sengyo", label:"鮮魚列車" },
   { id:"special", label:"回送・特殊" },
   { id:"mine", label:"★ マイサボ" }
@@ -2436,6 +2547,7 @@ function buildBuilder(){
     b.onclick = function(){
       agingLevel = o[0]; updateBuilderUI();
       renderStage(); renderChips(); renderPreview();
+      if(state.view === "car") renderCar();
     };
     bag.appendChild(b);
   });
@@ -2604,402 +2716,715 @@ function syncBuilderFromFaces(A, B){
 }
 
 /* ============================================================
-   車両ビュー（6形式）
-   ============================================================ */
-/* ============================================================
-   近鉄 前頭サボシミュレーター：車両ビュー（6形式）
-   660 × 800 の座標系（実車 幅2,800mm ≒ 612）
+   車両ビュー：近鉄 通勤車の前面（実寸mmから描く）
+   660 × 880 の座標系 / 1mm = 0.2px / レール面 y=858
+   実車 幅2,800mm・屋根高3,990mm・雨樋3,550mm・窓框(腰)1,950mm。
+   前面＝中央貫通扉900mm（幌付き）＋左右660×1,000mmのHゴム窓。
+   行先板(450×585)は貫通扉の右、腰板の窓下〜標識灯上に掛ける。
    ============================================================ */
 
-const CAR_DEF = {
-  "2400": {
-    id:"2400", name:"2400系", sub:"大阪線 1966", num:"2442",
-    body:"two", hlX:104, markShape:"round", markY:472, markTwo:false,
-    crown:72, width:1.0, wiper:"double", numX:"lamp",
-    note:"マルーン＋シルキーホワイト。大阪線の1M方式高性能車。"
+const CAR_PX = 0.2, CAR_RAIL = 858, CAR_MID = 330;
+const CM = {
+  half:1400, gutter:3550, shoulder:3500,
+  winTop:2950, winSill:1950, bandTop:1870, bandBot:1250,
+  bodyBot:1050, skirtBot:620,
+  doorHalf:450, winIn:582, winOut:1242,
+  markX:1170, markY:1330,
+  plateL:462, plateW:450, plateBot:1450, plateTop:2035
+};
+function mmX(mm){ return CAR_MID + mm*CAR_PX; }
+function mmY(mm){ return CAR_RAIL - mm*CAR_PX; }
+
+/* 塗装（マルーン＋シルキーホワイト／あかね色／ラビットカー） */
+const CAR_LIVERY = {
+  maroon: {
+    up1:"#c65a4e", up2:"#a83a30", up3:"#641a15",
+    lo1:"#96332a", lo2:"#5c1815",
+    band:null, bandBot:1250, door1:"#90332c", door2:"#681f1b",
+    roof1:"#9d998e", roof2:"#78746b", roof3:"#514e47", trim:"#3d0d0b"
   },
-  "1480": {
-    id:"1480", name:"1480系", sub:"大阪線 1961", num:"1482",
-    body:"akane", hlX:110, markShape:"round", markY:472, markTwo:true,
-    crown:52, width:1.0, wiper:"double", numX:"lamp",
-    note:"あかね色の単色。丸屋根と2段の標識灯。"
+  kurenai: {
+    up1:"#cd5f52", up2:"#ad3d33", up3:"#641a15",
+    lo1:"#772a24", lo2:"#481210",
+    band:{t:"#fdf9ee", m:"#f7f1e0", b:"#ded1b2"}, bandBot:1250,
+    door1:"#f8f2e2", door2:"#ded3b8",
+    roof1:"#9d998e", roof2:"#78746b", roof3:"#514e47", trim:"#3d0d0b"
   },
-  "8000": {
-    id:"8000", name:"8000系", sub:"奈良・京都線 1964", num:"8059",
-    body:"two", hlX:116, markShape:"square", markY:474, markTwo:false,
-    crown:88, width:1.0, wiper:"single", maku:true, numX:"lamp",
-    note:"ツートン。角張った前面と前面方向幕。"
+  akane: {
+    up1:"#c05e3e", up2:"#a1472e", up3:"#692416",
+    lo1:"#983f29", lo2:"#5d1d12",
+    band:null, bandBot:1150, door1:"#ab4a31", door2:"#7a2b1a",
+    roof1:"#969185", roof2:"#726e64", roof3:"#4c4942", trim:"#4a1a0d"
   },
-  "6020": {
-    id:"6020", name:"6020系", sub:"南大阪線 1968", num:"6021",
-    body:"maroonN", hlX:108, markShape:"square", markY:472, markTwo:false,
-    crown:78, width:0.94, wiper:"double", numX:"lamp",
-    note:"マルーン単色。2410系と同形の前面。"
-  },
-  "6800": {
-    id:"6800", name:"6800系", sub:"南大阪線 1957 ラビットカー", num:"6809",
-    body:"rabbit", hlX:208, markShape:"round", markY:470, markTwo:false,
-    crown:50, width:0.98, wiper:"double", numX:"corner",
-    note:"オレンジ＋白帯。寄り目の前照灯が1次車の特徴。"
-  },
-  "2680": {
-    id:"2680", name:"2680系", sub:"鮮魚列車 2683F", num:"2683",
-    body:"sengyo", hlX:116, markShape:"square", markY:472, markTwo:false,
-    crown:80, width:1.0, wiper:"double", maku:true, makuText:"鮮魚", numX:"lamp",
-    note:"マルーン＋前面白帯。前面幕に「鮮魚」。"
+  rabbit: {
+    up1:"#f68f3b", up2:"#e4741f", up3:"#a84710",
+    lo1:"#de6b1e", lo2:"#9b3c0c",
+    band:{t:"#fffef7", m:"#f8f3e4", b:"#d9d0b8"}, bandBot:1250,
+    door1:"#f28636", door2:"#b34d13",
+    roof1:"#9c978c", roof2:"#77736a", roof3:"#4f4c45", trim:"#7c2a08"
   }
 };
 
-const CAR_ORDER = ["2400","1480","8000","6020","6800","2680"];
-
-/* 塗装：上（窓まわり）・下（腰板）・帯 */
-const CAR_LIVERY = {
-  two:     { up1:"#a8403a", up2:"#74201d", lo1:"#eee7d1", lo2:"#c6b99d", door:"#eee7d5", roof:"#6d6a62", trim:"#6e1d1a" },
-  akane:   { up1:"#b04c30", up2:"#7d2c1c", lo1:"#a8472e", lo2:"#7f2e1d", door:"#a8472e", roof:"#6a6357", trim:"#6d2415" },
-  maroonN: { up1:"#a03a34", up2:"#6e1e1b", lo1:"#97332e", lo2:"#6b1d1a", door:"#9a342e", roof:"#69655e", trim:"#611715" },
-  rabbit:  { up1:"#f0782c", up2:"#c9491a", lo1:"#ee7429", lo2:"#c64a1b", door:"#ec7128", roof:"#79705f", trim:"#a83a10",
-             band:{y0:448,y1:512,c1:"#fdfaf0",c2:"#ded6c2"} },
-  sengyo:  { up1:"#a03a34", up2:"#6e1e1b", lo1:"#8f2f2a", lo2:"#661b18", door:"#9a342e", roof:"#69655e", trim:"#611715",
-             band:{y0:448,y1:506,c1:"#f7f2e4",c2:"#ddd4bf"} }
+const CAR_DEF = {
+  "900": {
+    id:"900", name:"900系", sub:"奈良線 1961", num:"906", livery:"kurenai",
+    hl:{style:"single", dia:300, y:3320}, marker:"round", maku:false,
+    crown:320, wiper:2, numAt:[1030,3300],
+    note:"奈良線初の20m大型車。おでこ中央の大型前照灯、裾を絞った車体、中央貫通扉に幌。標識灯は1967-68年に角型から丸型へ。"
+  },
+  "900m": {
+    id:"900m", name:"900系 マルーン", sub:"奈良線 1961-86", num:"906", livery:"maroon",
+    hl:{style:"single", dia:300, y:3320}, marker:"round", maku:false,
+    crown:320, wiper:2, numAt:[1030,3300],
+    note:"登場時からのマルーン単色。前面はすべてマルーンで、白い行先板がよく映える。"
+  },
+  "2400": {
+    id:"2400", name:"2400系", sub:"大阪線 1966", num:"2536", livery:"kurenai",
+    hl:{style:"twin", dia:240, sp:1300, y:3320}, marker:"round", maku:false,
+    crown:300, wiper:2, numAt:[1060,3260],
+    note:"大阪線の1M方式高性能車。左右2灯のシールドビームと丸型標識灯、前面サボ受け付き。"
+  },
+  "1480": {
+    id:"1480", name:"1480系", sub:"大阪線 1961", num:"1482", livery:"akane",
+    hl:{style:"twin", dia:240, sp:1300, y:3320}, marker:"round2", maku:false,
+    crown:280, wiper:2, numAt:[1060,3260],
+    note:"あかね色の単色塗装。丸屋根に2灯の前照灯、標識灯は2段。"
+  },
+  "8000": {
+    id:"8000", name:"8000系", sub:"奈良・京都線 1964", num:"8059", livery:"kurenai",
+    hl:{style:"twin", dia:240, sp:1750, y:3300}, marker:"square", maku:true,
+    crown:320, wiper:1, numAt:[1330,3230],
+    note:"900系を基本にした20m4扉車。角型の標識灯・尾灯と、貫通扉上の前面方向幕。"
+  },
+  "8600": {
+    id:"8600", name:"8600系", sub:"奈良・京都線 1973", num:"8607", livery:"kurenai",
+    hl:{style:"twin", dia:240, sp:1750, y:3310}, marker:"square", maku:true,
+    crown:360, wiper:1, numAt:[1330,3230],
+    note:"8400系をベースに新製時から冷房を搭載。丸く高い屋根と角型標識灯、前面方向幕。"
+  },
+  "2410": {
+    id:"2410", name:"2410系", sub:"大阪線 1968", num:"2514", livery:"kurenai",
+    hl:{style:"twin", dia:240, sp:1750, y:3300}, marker:"square", maku:true,
+    crown:200, wiper:2, numAt:[1330,3230],
+    note:"2400系にラインデリアを載せた平屋根車。8000系と同じ角型の標識灯・尾灯（大阪線初）。2610・6020系も同形。"
+  },
+  "6800": {
+    id:"6800", name:"6800系 ラビットカー", sub:"南大阪線 1957", num:"6810", livery:"rabbit",
+    hl:{style:"twin", dia:230, sp:980, y:3320}, marker:"round2", maku:false,
+    crown:290, wiper:2, numAt:"corner",
+    note:"南大阪線の高加減速車。1次車は前照灯の間隔が980mmと狭い「寄り目」。オレンジ＋白帯。"
+  },
+  "2680": {
+    id:"2680", name:"2680系", sub:"鮮魚列車 2683F", num:"2683", livery:"kurenai",
+    hl:{style:"twin", dia:240, sp:1750, y:3300}, marker:"square", maku:"鮮魚",
+    crown:320, wiper:1, numAt:[1330,3230],
+    note:"マルーン＋前面白帯。貫通扉上の前面幕に「鮮魚」。"
+  }
 };
+const CAR_ORDER = ["900","900m","2400","1480","8000","8600","2410","6800","2680"];
 
-function carMarkup(c){
-  const L = CAR_LIVERY[c.body] || CAR_LIVERY.two;
-  const p = "c" + c.id + "_";
-  const HW = 306 * (c.width || 1);
-  const CS = 330 - HW, CE = 330 + HW;
-  const TOP = 142, BOT = 726;
-  const CROWN = c.crown || 74;
-  const WT = 214, WB = c.winB || 430, WAIST = c.waist || 448;
-  const SK0 = 686, SK1 = 744;
-  const DL = 258, DR = 402;                      // 貫通扉
-  const WL0 = CS + 34, WL1 = DL - 18, WR0 = DR + 18, WR1 = CE - 34;
-  const SX0 = DR + 30, SW = 98 * (c.width || 1), SY0 = WB + 8;
-  const hasBand = !!L.band;
+function carMarkup(c, lv, face){
+  const L = CAR_LIVERY[c.livery] || CAR_LIVERY.kurenai;
+  const p = "cv" + c.id + "_";
+  const f = function(n){ return Math.round(n*10)/10; };
+  const X = mmX, Y = mmY;
 
-  // 前面の輪郭（肩が少し内側へ絞られる曲面）
-  const frontPath = 'M' + (CS+9) + ' ' + TOP
-    + ' C' + (CS+2) + ' ' + (TOP-34) + ' 148 ' + CROWN + ' 330 ' + (CROWN-2)
-    + ' C512 ' + CROWN + ' ' + (CE-2) + ' ' + (TOP-34) + ' ' + (CE-9) + ' ' + TOP
-    + ' C' + (CE-1) + ' ' + (TOP+26) + ' ' + CE + ' ' + (TOP+62) + ' ' + CE + ' ' + (BOT-40)
-    + ' L' + CE + ' ' + BOT + ' L' + CS + ' ' + BOT
-    + ' L' + CS + ' ' + (BOT-40) + ' C' + CS + ' ' + (TOP+62) + ' ' + (CS+1) + ' ' + (TOP+26) + ' ' + (CS+9) + ' ' + TOP + ' Z';
+  const CS = X(-CM.half), CE = X(CM.half);
+  const GUT = Y(CM.gutter), SHY = Y(CM.shoulder);
+  const WT = Y(CM.winTop), WB = Y(CM.winSill);
+  const BT = Y(CM.bandTop), BB = Y(L.bandBot || CM.bandBot);
+  const BOT = Y(CM.bodyBot), SKB = Y(CM.skirtBot);
+  const DL = X(-CM.doorHalf), DR = X(CM.doorHalf);
+  const WLO = X(-CM.winOut), WLI = X(-CM.winIn);
+  const WRI = X(CM.winIn), WRO = X(CM.winOut);
+  const RY = Y(CM.gutter + (c.crown||440));
 
-  let s = "";
-  s += '<defs>';
-  s += '<linearGradient id="'+p+'up" x1="0" y1="0" x2=".18" y2="1">'
-     + '<stop offset="0" stop-color="'+L.up1+'"/><stop offset=".28" stop-color="'+L.up1+'"/>'
-     + '<stop offset=".74" stop-color="'+L.up2+'"/><stop offset="1" stop-color="'+L.up2+'"/></linearGradient>';
-  s += '<linearGradient id="'+p+'lo" x1="0" y1="0" x2=".12" y2="1">'
-     + '<stop offset="0" stop-color="'+L.lo1+'"/><stop offset=".35" stop-color="'+L.lo1+'"/>'
-     + '<stop offset="1" stop-color="'+L.lo2+'"/></linearGradient>';
-  s += '<linearGradient id="'+p+'roof" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="'+L.roof+'"/><stop offset=".7" stop-color="#55524a"/>'
-     + '<stop offset="1" stop-color="#3a3833"/></linearGradient>';
-  s += '<linearGradient id="'+p+'glass" x1=".2" y1="0" x2=".8" y2="1">'
-     + '<stop offset="0" stop-color="#8fa3ad"/><stop offset=".10" stop-color="#5b6e78"/>'
-     + '<stop offset=".30" stop-color="#232e35"/><stop offset=".62" stop-color="#0f161b"/>'
-     + '<stop offset=".88" stop-color="#1a2329"/><stop offset="1" stop-color="#33424b"/></linearGradient>';
-  s += '<linearGradient id="'+p+'chrome" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="#fbfdfe"/><stop offset=".3" stop-color="#c3c9cd"/>'
-     + '<stop offset=".58" stop-color="#7d8489"/><stop offset=".78" stop-color="#aeb5ba"/>'
-     + '<stop offset="1" stop-color="#e2e7ea"/></linearGradient>';
-  s += '<radialGradient id="'+p+'lens" cx=".38" cy=".3" r=".75">'
-     + '<stop offset="0" stop-color="#fffdf2"/><stop offset=".52" stop-color="#f2e9c9"/>'
-     + '<stop offset="1" stop-color="#a89a72"/></radialGradient>';
-  s += '<radialGradient id="'+p+'amber" cx=".4" cy=".32" r=".72">'
-     + '<stop offset="0" stop-color="#fff3c8"/><stop offset=".42" stop-color="#ffb43a"/>'
-     + '<stop offset="1" stop-color="#7f4606"/></radialGradient>';
-  s += '<radialGradient id="'+p+'hglow" cx=".5" cy=".5" r=".5">'
-     + '<stop offset="0" stop-color="#fff8e0" stop-opacity=".30"/>'
-     + '<stop offset=".55" stop-color="#ffeeb8" stop-opacity=".07"/>'
-     + '<stop offset="1" stop-color="#ffeeb8" stop-opacity="0"/></radialGradient>';
-  s += '<radialGradient id="'+p+'aglow" cx=".5" cy=".5" r=".5">'
-     + '<stop offset="0" stop-color="#ffcf7a" stop-opacity=".38"/>'
-     + '<stop offset=".5" stop-color="#ffb545" stop-opacity=".10"/>'
-     + '<stop offset="1" stop-color="#ffa930" stop-opacity="0"/></radialGradient>';
-  s += '<linearGradient id="'+p+'sheen" x1=".1" y1="0" x2=".45" y2="1">'
-     + '<stop offset="0" stop-color="#fff" stop-opacity=".16"/>'
-     + '<stop offset=".26" stop-color="#fff" stop-opacity=".05"/>'
-     + '<stop offset=".52" stop-color="#000" stop-opacity="0"/>'
-     + '<stop offset=".82" stop-color="#000" stop-opacity=".10"/>'
-     + '<stop offset="1" stop-color="#000" stop-opacity=".20"/></linearGradient>';
-  s += '<linearGradient id="'+p+'sideL" x1="0" y1="0" x2="1" y2="0">'
-     + '<stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>';
-  s += '<linearGradient id="'+p+'sideR" x1="1" y1="0" x2="0" y2="0">'
-     + '<stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>';
-  s += '<linearGradient id="'+p+'floor" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>';
-  s += '<linearGradient id="'+p+'dust" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="#54401f" stop-opacity="0"/>'
-     + '<stop offset=".7" stop-color="#54401f" stop-opacity=".16"/>'
-     + '<stop offset="1" stop-color="#463316" stop-opacity=".34"/></linearGradient>';
-  s += '<linearGradient id="'+p+'skirt" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="#565c60"/><stop offset=".38" stop-color="#34393c"/>'
-     + '<stop offset="1" stop-color="#171a1c"/></linearGradient>';
-  s += '<linearGradient id="'+p+'grav" x1="0" y1="0" x2="0" y2="1">'
-     + '<stop offset="0" stop-color="#242b30"/><stop offset="1" stop-color="#525b61"/></linearGradient>';
+  const lg = function(id, x1,y1,x2,y2, stops){
+    return '<linearGradient id="'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'
+      + stops.map(function(s){ return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"'
+          + (s[2]!=null ? ' stop-opacity="'+s[2]+'"' : '') + '/>'; }).join('') + '</linearGradient>';
+  };
+  const rg = function(id, cx,cy,r, stops){
+    return '<radialGradient id="'+id+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'
+      + stops.map(function(s){ return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"'
+          + (s[2]!=null ? ' stop-opacity="'+s[2]+'"' : '') + '/>'; }).join('') + '</radialGradient>';
+  };
+
+  /* ---- 車体の輪郭（肩の丸み＋裾絞り） ---- */
+  const bodyD = 'M'+f(X(-1332))+' '+f(GUT)
+    + ' C'+f(X(-1372))+' '+f(Y(3520))+' '+f(X(-1400))+' '+f(Y(3480))+' '+f(X(-1400))+' '+f(SHY)
+    + ' L'+f(X(-1400))+' '+f(BB)
+    + ' C'+f(X(-1398))+' '+f(Y(1010))+' '+f(X(-1372))+' '+f(Y(930))+' '+f(X(-1336))+' '+f(BOT)
+    + ' L'+f(X(1336))+' '+f(BOT)
+    + ' C'+f(X(1372))+' '+f(Y(930))+' '+f(X(1398))+' '+f(Y(1010))+' '+f(X(1400))+' '+f(BB)
+    + ' L'+f(X(1400))+' '+f(SHY)
+    + ' C'+f(X(1400))+' '+f(Y(3480))+' '+f(X(1372))+' '+f(Y(3520))+' '+f(X(1332))+' '+f(GUT)
+    + ' Z';
+
+  /* 屋根（正面から見た丸い妻）*/
+  const rA = X(1332)-CAR_MID;
+  const rS = GUT-RY;
+  const rR = (rA*rA + rS*rS) / (2*rS);
+  const roofD = 'M'+f(X(-1332))+' '+f(GUT)+' A '+f(rR)+' '+f(rR)+' 0 0 1 '+f(X(1332))+' '+f(GUT)+' Z';
+
+  const winR = c.id === "8000" ? 7 : 9;
+  const wins = [
+    { x0:WLO, x1:WLI, y0:WT, y1:WB },
+    { x0:WRI, x1:WRO, y0:WT, y1:WB }
+  ];
+  const dw0 = X(-376), dw1 = X(376), dwT = Y(3060), dwB = Y(2010);
+  const doorTop = Y(3180), doorBot = Y(1080);
+  const hoodTop = Y(3210), hoodBot = Y(1060);
+  const hoodIn = X(446), hoodOut = X(526);
+  const hl = c.hl, hlY = Y(hl.y);
+  const mkY = Y(CM.markY), mkX = X(CM.markX);
+
+  const glassRects = wins.map(function(w){
+    return { x:w.x0+5, y:w.y0+5, w:(w.x1-w.x0)-10, h:(w.y1-w.y0)-10, r:winR-1 };
+  }).concat([{ x:dw0+5, y:dwT+5, w:(dw1-dw0)-10, h:(dwB-dwT)-10, r:5 }]);
+  const glassClip = glassRects.map(function(r){
+    return '<rect x="'+f(r.x)+'" y="'+f(r.y)+'" width="'+f(r.w)+'" height="'+f(r.h)+'" rx="'+r.r+'"/>';
+  }).join('');
+
+  let s = '<defs>';
+  s += lg(p+'body', 0,0,.14,1, [[0,L.up1],[.12,L.up2],[.52,L.up2],[.86,L.up3],[1,L.up3]]);
+  s += lg(p+'lo', 0,0,.1,1, [[0,L.lo1],[.5,L.lo1],[1,L.lo2]]);
+  s += lg(p+'cylS', 0,0,1,0, [[0,'#1a0a08',.66],[.05,'#1a0a08',.42],[.13,'#1a0a08',.14],[.28,'#1a0a08',.02],[.56,'#1a0a08',0],[.84,'#1a0a08',.16],[.94,'#1a0a08',.42],[1,'#1a0a08',.62]]);
+  s += lg(p+'cylL', 0,0,1,0, [[0,'#fff',0],[.06,'#fff',.05],[.17,'#fff',.19],[.30,'#fff',.10],[.46,'#fff',.02],[.62,'#fff',0],[.80,'#fff',.03],[1,'#fff',0]]);
+  if(L.band){
+    s += lg(p+'band', 0,0,0,1, [[0,L.band.t],[.16,L.band.m],[.88,L.band.m],[1,L.band.b]]);
+    s += lg(p+'bandS', 0,0,0,1, [[0,'#5c4a30',.42],[.10,'#5c4a30',.10],[.30,'#5c4a30',0],[.86,'#5c4a30',.05],[1,'#5c4a30',.24]]);
+  }
+  s += lg(p+'door', .1,0,.3,1, [[0,L.door1],[.42,L.door1],[1,L.door2]]);
+  s += lg(p+'roof', 0,0,0,1, [[0,'#b8b4a8'],[.16,L.roof1],[.52,L.roof2],[1,L.roof3]]);
+  s += lg(p+'roofS', 0,0,1,0, [[0,'#000',.26],[.13,'#000',.03],[.40,'#fff',.07],[.62,'#fff',.02],[.85,'#000',.06],[1,'#000',.24]]);
+  s += lg(p+'glass', .1,0,.9,1, [[0,'#9fb6c2'],[.03,'#6d8492'],[.09,'#3a4b56'],[.18,'#1a2429'],[.40,'#0a0f12'],[.66,'#070a0c'],[.84,'#090f12'],[.94,'#131d23'],[1,'#22303a']]);
+  s += rg(p+'glassHi', .26,.10,.78, [[0,'#fff',.22],[.22,'#fff',.07],[.55,'#fff',.01],[1,'#fff',0]]);
+  s += lg(p+'chrome', 0,0,0,1, [[0,'#fdfefe'],[.18,'#cfd5d8'],[.46,'#848b90'],[.58,'#b3babf'],[.78,'#e6ebee'],[1,'#949ba0']]);
+  s += rg(p+'lens', .38,.30,.74, [[0,'#fffef6'],[.40,'#f6efd3'],[.76,'#d3c4a0'],[1,'#8d8062']]);
+  s += rg(p+'amber', .4,.3,.72, [[0,'#fff6d2'],[.36,'#ffbb42'],[.76,'#e08a17'],[1,'#7d4205']]);
+  s += rg(p+'red', .4,.32,.74, [[0,'#c9584e'],[.4,'#8e211b'],[.8,'#4c0c09'],[1,'#2a0605']]);
+  s += rg(p+'hglow', .5,.5,.5, [[0,'#fff6dc',.28],[.5,'#ffeeb6',.07],[1,'#ffeeb6',0]]);
+  s += rg(p+'aglow', .5,.5,.5, [[0,'#ffd07a',.34],[.5,'#ffb545',.09],[1,'#ffa930',0]]);
+  s += lg(p+'sheen', .05,0,.9,1, [[0,'#fff',.15],[.14,'#fff',.05],[.40,'#fff',.01],[.62,'#000',.04],[.88,'#000',.12],[1,'#000',.22]]);
+  s += lg(p+'steel', 0,0,0,1, [[0,'#9aa1a5'],[.14,'#71787d'],[.55,'#3f4549'],[1,'#22272a']]);
+  s += lg(p+'steel2', 0,0,0,1, [[0,'#b4b9bd'],[.26,'#848b90'],[1,'#4a5054']]);
+  s += lg(p+'skirt', 0,0,0,1, [[0,'#767d82'],[.06,'#5e656a'],[.26,'#484e52'],[.62,'#33383c'],[1,'#1e2326']]);
+  s += lg(p+'skirtS', 0,0,1,0, [[0,'#000',.32],[.12,'#000',.05],[.5,'#fff',.06],[.88,'#000',.06],[1,'#000',.30]]);
+  s += lg(p+'rubber', 0,0,1,0, [[0,'#0b0b0b'],[.16,'#332f2a'],[.5,'#1d1b19'],[.84,'#332f2a'],[1,'#0a0a0a']]);
+  s += rg(p+'shadow', .5,.5,.5, [[0,'#000',.55],[.55,'#000',.26],[1,'#000',0]]);
   s += '<filter id="'+p+'grain" x="0" y="0" width="100%" height="100%">'
-     + '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="11" result="n"/>'
+     + '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="'+((c.id.length*7)%90+3)+'" result="n"/>'
      + '<feColorMatrix in="n" type="saturate" values="0" result="g"/>'
      + '<feComposite in="g" in2="SourceGraphic" operator="in"/></filter>';
-  s += '<linearGradient id="'+p+'bellows" x1="0" y1="0" x2="1" y2="0">'
-     + '<stop offset="0" stop-color="#101214"/><stop offset=".18" stop-color="#33373a"/>'
-     + '<stop offset=".5" stop-color="#22262a"/><stop offset=".82" stop-color="#33373a"/>'
-     + '<stop offset="1" stop-color="#101214"/></linearGradient>';
+  s += '<clipPath id="'+p+'body"><path d="'+bodyD+'"/></clipPath>';
+  s += '<clipPath id="'+p+'glass">'+glassClip+'</clipPath>';
   s += '</defs>';
 
   /* ---- 影 ---- */
-  s += '<ellipse cx="330" cy="772" rx="292" ry="18" fill="#000" opacity=".45"/>';
-  s += '<ellipse cx="330" cy="772" rx="188" ry="9" fill="#000" opacity=".40"/>';
+  s += '<ellipse cx="330" cy="'+(CAR_RAIL+12)+'" rx="284" ry="14" fill="url(#'+p+'shadow)"/>';
+  s += '<ellipse cx="330" cy="'+(CAR_RAIL+7)+'" rx="186" ry="6" fill="#000" opacity=".26"/>';
 
   /* ---- 屋根 ---- */
-  s += '<path d="M'+(CS+9)+' '+TOP+' C'+(CS+2)+' '+(TOP-34)+' 148 '+CROWN+' 330 '+(CROWN-2)
-     + ' C512 '+CROWN+' '+(CE-2)+' '+(TOP-34)+' '+(CE-9)+' '+TOP+' Z" fill="url(#'+p+'roof)"/>';
-  s += '<path d="M'+(CS+14)+' '+(TOP-2)+' C'+(CS+8)+' '+(TOP-32)+' 152 '+(CROWN+6)+' 330 '+(CROWN+4)
-     + ' C508 '+(CROWN+6)+' '+(CE-8)+' '+(TOP-32)+' '+(CE-14)+' '+(TOP-2)+'" fill="none" stroke="#b9bdb4" stroke-opacity=".22" stroke-width="2"/>';
-  // 屋根の照り返しと雨樋
-  s += '<path d="M'+(CS+22)+' '+(TOP-8)+' C'+(CS+16)+' '+(TOP-36)+' 158 '+(CROWN+10)+' 330 '+(CROWN+8)
-     + ' C502 '+(CROWN+10)+' '+(CE-16)+' '+(TOP-36)+' '+(CE-22)+' '+(TOP-8)+'" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="6"/>';
-  s += '<path d="M'+(CS+9)+' '+TOP+' C'+(CS+2)+' '+(TOP-34)+' 148 '+CROWN+' 330 '+(CROWN-2)
-     + ' C512 '+CROWN+' '+(CE-2)+' '+(TOP-34)+' '+(CE-9)+' '+TOP+'" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/>';
-
-  /* ---- 前面（車体） ---- */
-  s += '<path d="'+frontPath+'" fill="url(#'+p+'up)"/>';
-
-  /* ---- 腰板・帯 ---- */
-  s += '<g clip-path="none">';
-  if(c.body === "two"){
-    s += '<path d="M'+CS+' '+WAIST+' L'+CE+' '+WAIST+' L'+CE+' '+BOT+' L'+CS+' '+BOT+' Z" fill="url(#'+p+'lo)"/>';
-    s += '<rect x="'+CS+'" y="'+WAIST+'" width="'+(CE-CS)+'" height="2" fill="#fff" opacity=".40"/>';
-    s += '<rect x="'+CS+'" y="'+(WAIST+2)+'" width="'+(CE-CS)+'" height="1.6" fill="'+L.trim+'" opacity=".45"/>';
-    s += '<rect x="'+CS+'" y="'+(WAIST+3.6)+'" width="'+(CE-CS)+'" height="1.2" fill="#000" opacity=".18"/>';
-  }
-  if(hasBand){
-    s += '<linearGradient id="'+p+'band" x1="0" y1="0" x2="0" y2="1">'
-       + '<stop offset="0" stop-color="'+L.band.c1+'"/><stop offset="1" stop-color="'+L.band.c2+'"/></linearGradient>';
-    s += '<rect x="'+CS+'" y="'+L.band.y0+'" width="'+(CE-CS)+'" height="'+(L.band.y1-L.band.y0)+'" fill="url(#'+p+'band)"/>';
-    s += '<rect x="'+CS+'" y="'+L.band.y0+'" width="'+(CE-CS)+'" height="1.6" fill="#fff" opacity=".50"/>';
-    s += '<rect x="'+CS+'" y="'+(L.band.y1-1)+'" width="'+(CE-CS)+'" height="1.4" fill="#000" opacity=".22"/>';
-  }
-  s += '</g>';
-  // 左右の陰
-  s += '<rect x="'+CS+'" y="'+TOP+'" width="26" height="'+(BOT-TOP)+'" fill="url(#'+p+'sideL)" opacity=".85"/>';
-  s += '<rect x="'+(CE-26)+'" y="'+TOP+'" width="26" height="'+(BOT-TOP)+'" fill="url(#'+p+'sideR)" opacity=".85"/>';
-
-  /* ---- 前面の継ぎ目 ---- */
-  s += '<g stroke="#000" stroke-opacity=".20" stroke-width="1.2">'
-     + '<path d="M'+(DL-16)+' '+TOP+' V'+WAIST+'"/><path d="M'+(DR+16)+' '+TOP+' V'+WAIST+'"/>'
+  s += '<path d="'+roofD+'" fill="url(#'+p+'roof)"/>';
+  s += '<path d="'+roofD+'" fill="url(#'+p+'roofS)"/>';
+  s += '<path d="M'+f(X(-1260))+' '+f(GUT-12)+' A '+f(rR-13)+' '+f(rR-13)+' 0 0 1 '+f(X(1260))+' '+f(GUT-12)+'" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="10"/>';
+  s += '<path d="M'+f(X(-1340))+' '+f(GUT-3.2)+' A '+f(rR-3.5)+' '+f(rR-3.5)+' 0 0 1 '+f(X(1340))+' '+f(GUT-3.2)+'" fill="none" stroke="#e2e4d8" stroke-opacity=".30" stroke-width="1.8"/>';
+  /* 雨樋 */
+  s += '<path d="'+roofD+'" fill="none" stroke="#22211d" stroke-opacity=".92" stroke-width="3.8"/>';
+  s += '<path d="M'+f(X(-1360))+' '+f(GUT-1)+' A '+f(rR)+' '+f(rR)+' 0 0 1 '+f(X(1360))+' '+f(GUT-1)+'" fill="none" stroke="#d3d6c8" stroke-opacity=".24" stroke-width="1.1"/>';
+  /* 屋根の拭き上げ（うっすら縦の筋） */
+  s += '<g opacity=".5">'
+     + '<path d="M'+f(X(-820))+' '+f(RY+10)+' Q'+f(X(-700))+' '+f(GUT-6)+' '+f(X(-660))+' '+f(GUT-2)+'" stroke="#fff" stroke-opacity=".05" stroke-width="14" fill="none"/>'
+     + '<path d="M'+f(X(700))+' '+f(RY+8)+' Q'+f(X(820))+' '+f(GUT-6)+' '+f(X(880))+' '+f(GUT-2)+'" stroke="#000" stroke-opacity=".06" stroke-width="16" fill="none"/>'
      + '</g>';
-  s += '<g stroke="#fff" stroke-opacity=".12" stroke-width="1">'
-     + '<path d="M'+(DL-14.6)+' '+TOP+' V'+WAIST+'"/><path d="M'+(DR+17.4)+' '+TOP+' V'+WAIST+'"/>'
-     + '</g>';
+
+  /* ---- 車体 ---- */
+  s += '<path d="'+bodyD+'" fill="url(#'+p+'body)"/>';
+  s += '<g clip-path="url(#'+p+'body)">';
+  if(L.band){
+    s += '<rect x="'+f(CS)+'" y="'+f(BT)+'" width="'+f(CE-CS)+'" height="'+f(BB-BT)+'" fill="url(#'+p+'band)"/>';
+    s += '<rect x="'+f(CS)+'" y="'+f(BT)+'" width="'+f(CE-CS)+'" height="'+f(BB-BT)+'" fill="url(#'+p+'bandS)"/>';
+    s += '<rect x="'+f(CS)+'" y="'+(f(BT)-1.2)+'" width="'+f(CE-CS)+'" height="1.6" fill="#2a1810" opacity=".35"/>';
+    s += '<rect x="'+f(CS)+'" y="'+f(BT)+'" width="'+f(CE-CS)+'" height="1.2" fill="#fff" opacity=".42"/>';
+    s += '<rect x="'+f(CS)+'" y="'+f(BB-1.6)+'" width="'+f(CE-CS)+'" height="1.6" fill="#000" opacity=".20"/>';
+    s += '<rect x="'+f(CS)+'" y="'+f(BB)+'" width="'+f(CE-CS)+'" height="1" fill="#fff" opacity=".16"/>';
+  }
+  if(BB < BOT-2){
+    s += '<path d="M'+f(CS)+' '+f(BB)+' L'+f(CE)+' '+f(BB)+' L'+f(CE)+' '+f(BOT)+' L'+f(CS)+' '+f(BOT)+' Z" fill="url(#'+p+'lo)"/>';
+  }
+  s += '<rect x="'+f(CS)+'" y="'+f(SHY)+'" width="'+f(CE-CS)+'" height="'+f(BOT-SHY)+'" fill="url(#'+p+'cylS)"/>';
+  s += '<rect x="'+f(CS)+'" y="'+f(SHY)+'" width="'+f(CE-CS)+'" height="'+f(BOT-SHY)+'" fill="url(#'+p+'cylL)"/>';
+  /* 屋根まわりの落ち影（幕板） */
+  s += '<rect x="'+f(CS)+'" y="'+f(GUT)+'" width="'+f(CE-CS)+'" height="16" fill="#000" opacity=".18"/>';
+  s += '<rect x="'+f(CS)+'" y="'+(f(GUT)+16)+'" width="'+f(CE-CS)+'" height="12" fill="#000" opacity=".06"/>';
+  /* 幕板の照り返し（横一直線の映り込み） */
+  s += '<rect x="'+f(X(-1200))+'" y="'+f(Y(3300))+'" width="'+f(X(1200)-X(-1200))+'" height="'+(f(Y(2900))-f(Y(3300)))+'" fill="#fff" opacity=".045"/>';
+  s += '<rect x="'+f(X(-1000))+'" y="'+f(Y(2860))+'" width="'+f(X(1000)-X(-1000))+'" height="4" fill="#fff" opacity=".05"/>';
+
+  /* ---- 前面の継ぎ目・スポット溶接 ---- */
+  s += '<g stroke="#000" stroke-opacity=".18" stroke-width="1.1">'
+     + '<path d="M'+f(X(-1272))+' '+f(GUT)+' V'+f(BOT)+'"/>'
+     + '<path d="M'+f(X(1272))+' '+f(GUT)+' V'+f(BOT)+'"/></g>';
+  s += '<g stroke="#fff" stroke-opacity=".08" stroke-width="1">'
+     + '<path d="M'+f(X(-1270))+' '+f(GUT)+' V'+f(BOT)+'"/>'
+     + '<path d="M'+f(X(1274))+' '+f(GUT)+' V'+f(BOT)+'"/></g>';
+  /* 屋根際のリベット */
+  for(let rx = X(-1300); rx < X(1300); rx += 26){
+    if(Math.abs(rx-330) < 120) continue;
+    s += '<circle cx="'+f(rx)+'" cy="'+f(GUT+9)+'" r="1.5" fill="#000" opacity=".16"/>';
+    s += '<circle cx="'+f(rx)+'" cy="'+f(GUT+8)+'" r="1.4" fill="#fff" opacity=".10"/>';
+  }
+  /* 腰板の上の面取り */
+  s += '<rect x="'+f(CS)+'" y="'+f(WT-3)+'" width="'+f(CE-CS)+'" height="3" fill="#000" opacity=".10"/>';
+  s += '<rect x="'+f(CS)+'" y="'+f(WT-3)+'" width="'+f(CE-CS)+'" height="1" fill="#fff" opacity=".10"/>';
 
   /* ---- 窓 ---- */
-  const wr = c.id === "8000" ? 7 : 13;
-  function win(x0,x1){
+  const wiperFor = function(r, side){
+    const y1 = r.y1, y0 = r.y0;
+    const px = r.x0 + (r.x1-r.x0)*0.20, py = y1-8;
+    const tipX = r.x0 + (r.x1-r.x0)*0.72, tipY = y1-30;
     let w = '';
-    w += '<rect x="'+x0+'" y="'+WT+'" width="'+(x1-x0)+'" height="'+(WB-WT)+'" rx="'+(wr+8)+'" fill="#15181a"/>';
-    w += '<rect x="'+(x0+5)+'" y="'+(WT+5)+'" width="'+(x1-x0-10)+'" height="'+(WB-WT-10)+'" rx="'+(wr+3)+'" fill="#2a3238"/>';
-    w += '<rect x="'+(x0+8)+'" y="'+(WT+8)+'" width="'+(x1-x0-16)+'" height="'+(WB-WT-16)+'" rx="'+wr+'" fill="url(#'+p+'glass)"/>';
-    // 空の映り込み
-    w += '<rect x="'+(x0+8)+'" y="'+(WT+8)+'" width="'+(x1-x0-16)+'" height="52" rx="'+wr+'" fill="#cfe4ee" opacity=".15"/>';
-    w += '<rect x="'+(x0+8)+'" y="'+(WT+8)+'" width="'+(x1-x0-16)+'" height="14" rx="'+wr+'" fill="#e8f3f8" opacity=".20"/>';
-    // 斜めの反射
-    w += '<path d="M'+(x0+8)+' '+(WB-36)+' L'+(x0+8)+' '+(WT+40)+' L'+(x0+66)+' '+(WT+8)+' L'+(x0+46)+' '+(WT+8)+' Z" fill="#fff" opacity=".10"/>';
-    w += '<path d="M'+(x1-58)+' '+(WB-8)+' L'+(x1-8)+' '+(WB-8)+' L'+(x1-8)+' '+(WT+70)+' Z" fill="#b9d4e2" opacity=".07"/>';
-    // 室内
-    w += '<rect x="'+(x0+12)+'" y="'+(WB-64)+'" width="'+(x1-x0-24)+'" height="54" rx="5" fill="#000" opacity=".30"/>';
-    w += '<rect x="'+(x0+8)+'" y="'+(WT+8)+'" width="'+(x1-x0-16)+'" height="'+(WB-WT-16)+'" rx="'+wr+'" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2.2"/>';
-    w += '<rect x="'+(x0+8)+'" y="'+(WT+8)+'" width="'+(x1-x0-16)+'" height="'+(WB-WT-16)+'" rx="'+wr+'" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>';
+    w += '<path d="M'+f(px)+' '+f(py)+' L'+f(tipX)+' '+f(tipY)+'" stroke="#0e1113" stroke-width="3" stroke-linecap="round"/>';
+    w += '<path d="M'+f(px)+' '+f(py)+' L'+f(tipX)+' '+f(tipY)+'" stroke="#8b959c" stroke-opacity=".28" stroke-width=".8"/>';
+    w += '<path d="M'+f(tipX)+' '+f(tipY)+' L'+f(tipX+6)+' '+(f(tipY)-11)+'" stroke="#0c0f11" stroke-width="2.2" stroke-linecap="round"/>';
+    w += '<circle cx="'+f(px)+'" cy="'+f(py)+'" r="2.8" fill="#4a5257" stroke="#0c0f11" stroke-width="1.1"/>';
     return w;
-  }
-  s += win(WL0, WL1) + win(WR0, WR1);
+  };
 
-  /* ---- ワイパー ---- */
-  s += '<g stroke-linecap="round" fill="none">';
-  function wiper(x0,x1){
-    const base = x0 + (x1-x0)*0.5;
-    let w = '';
-    w += '<path d="M'+(base-14)+' '+(WB-16)+' L'+(x0+34)+' '+(WT+72)+'" stroke="#0f1214" stroke-width="4.2"/>';
-    w += '<path d="M'+(base-14)+' '+(WB-16)+' L'+(x0+34)+' '+(WT+72)+'" stroke="#6a747c" stroke-width="1.2" opacity=".45"/>';
-    w += '<path d="M'+(base+12)+' '+(WB-16)+' L'+(x1-30)+' '+(WT+72)+'" stroke="#0f1214" stroke-width="4.2"/>';
-    w += '<path d="M'+(base+12)+' '+(WB-16)+' L'+(x1-30)+' '+(WT+72)+'" stroke="#6a747c" stroke-width="1.2" opacity=".45"/>';
-    return w;
-  }
-  if(c.wiper === "single"){
-    s += '<path d="M'+(WR0+34)+' '+(WB-14)+' L'+(WR0+104)+' '+(WT+56)+'" stroke="#121517" stroke-width="3.4"/>';
-    s += '<path d="M'+(WR0+34)+' '+(WB-14)+' L'+(WR0+104)+' '+(WT+56)+'" stroke="#77818a" stroke-width="1" opacity=".5"/>';
-    s += '<circle cx="'+(WR0+34)+'" cy="'+(WB-14)+'" r="4" fill="#454d53" stroke="#121517" stroke-width="1.2"/>';
-  } else {
-    s += wiper(WL0,WL1) + wiper(WR0,WR1);
-    [[WL0,WL1],[WR0,WR1]].forEach(function(rr){
-      const base = rr[0] + (rr[1]-rr[0])*0.5;
-      s += '<circle cx="'+(base-14)+'" cy="'+(WB-14)+'" r="4" fill="#454d53" stroke="#121517" stroke-width="1.2"/>';
-      s += '<circle cx="'+(base+12)+'" cy="'+(WB-14)+'" r="4" fill="#454d53" stroke="#121517" stroke-width="1.2"/>';
+  wins.forEach(function(w, i){
+    const x0=w.x0, x1=w.x1, y0=w.y0, y1=w.y1, ww=x1-x0, hh=y1-y0;
+    s += '<rect x="'+f(x0-2.5)+'" y="'+f(y0-2.5)+'" width="'+f(ww+5)+'" height="'+f(hh+5)+'" rx="'+(winR+3)+'" fill="#000" opacity=".28"/>';
+    s += '<rect x="'+f(x0)+'" y="'+f(y0)+'" width="'+f(ww)+'" height="'+f(hh)+'" rx="'+winR+'" fill="#131516"/>';
+    s += '<rect x="'+f(x0)+'" y="'+f(y0)+'" width="'+f(ww)+'" height="'+f(hh)+'" rx="'+winR+'" fill="none" stroke="#35393b" stroke-width="1.1"/>';
+    s += '<path d="M'+f(x0+5)+' '+f(y0+3)+' H'+f(x1-5)+'" stroke="#5a5f61" stroke-opacity=".5" stroke-width="1.4"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y0+5)+'" width="'+f(ww-10)+'" height="'+f(hh-10)+'" rx="'+(winR-1)+'" fill="url(#'+p+'glass)"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y0+5)+'" width="'+f(ww-10)+'" height="'+f(hh-10)+'" rx="'+(winR-1)+'" fill="url(#'+p+'glassHi)"/>';
+    /* 室内（座席・吊革・手すり） */
+    s += '<g opacity=".6">'
+       + '<rect x="'+f(x0+6)+'" y="'+f(y1-32)+'" width="'+f(ww-12)+'" height="'+f(26)+'" fill="#171410"/>'
+       + '<rect x="'+f(x0+6)+'" y="'+f(y1-32)+'" width="'+f(ww-12)+'" height="3" fill="#4d4235" opacity=".5"/>'
+       + '<path d="M'+f(x0+ww*0.34)+' '+f(y0+9)+' V'+f(y0+56)+'" stroke="#d3cbb8" stroke-opacity=".26" stroke-width="1.5"/>'
+       + '<path d="M'+f(x0+ww*0.70)+' '+f(y0+9)+' V'+f(y0+48)+'" stroke="#d3cbb8" stroke-opacity=".20" stroke-width="1.3"/>'
+       + '</g>';
+    /* 反射（空・向こう側の窓・ホーム） */
+    s += '<path d="M'+f(x0+5)+' '+f(y0+5)+' H'+f(x1-5)+' V'+f(y0+hh*0.22)+' L'+f(x0+5)+' '+f(y0+hh*0.34)+' Z" fill="#cfe2ec" opacity=".13"/>';
+    s += '<path d="M'+f(x0+5)+' '+f(y0+5)+' H'+f(x0+ww*0.34)+' L'+f(x0+5)+' '+f(y0+hh*0.30)+' Z" fill="#eaf4f8" opacity=".18"/>';
+    s += '<path d="M'+f(x1-ww*0.30)+' '+f(y0+5)+' H'+f(x1-5)+' V'+f(y0+hh*0.26)+' L'+f(x1-ww*0.12)+' '+f(y0+5)+' Z" fill="#fff" opacity=".10"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y0+hh*0.52)+'" width="'+f(ww-10)+'" height="2.4" fill="#9fb6c0" opacity=".14"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y1-13)+'" width="'+f(ww-10)+'" height="8" fill="#cfe0e8" opacity=".07"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y0+5)+'" width="'+f(ww-10)+'" height="'+f(hh-10)+'" rx="'+(winR-1)+'" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="3"/>';
+    s += '<rect x="'+f(x0+5)+'" y="'+f(y0+5)+'" width="'+f(ww-10)+'" height="'+f(hh-10)+'" rx="'+(winR-1)+'" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="1"/>';
+    if(c.wiper === 2 || (c.wiper === 1 && i === 1)) s += wiperFor(w, i===1?1:-1);
+  });
+
+  /* ---- 貫通扉・幌 ---- */
+  /* 扉の奥（暗がり） */
+  s += '<rect x="'+f(hoodIn-2)+'" y="'+f(hoodTop)+'" width="'+f(2*(hoodIn-330)+4)+'" height="'+f(hoodBot-hoodTop)+'" fill="#080808" opacity=".72"/>';
+  /* 扉（ラッパ状のゴム幌の内側に引っ込む） */
+  s += '<rect x="'+f(DL+6)+'" y="'+f(doorTop)+'" width="'+f(DR-DL-12)+'" height="'+f(doorBot-doorTop)+'" fill="url(#'+p+'door)"/>';
+  s += '<rect x="'+f(DL+6)+'" y="'+f(doorTop)+'" width="'+f(DR-DL-12)+'" height="'+f(doorBot-doorTop)+'" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.2"/>';
+  s += '<rect x="'+f(DL+7)+'" y="'+f(doorTop+1)+'" width="'+f(DR-DL-14)+'" height="2" fill="#fff" opacity=".18"/>';
+  s += '<rect x="'+f(DL+7)+'" y="'+f(doorTop+1)+'" width="2.6" height="'+f(doorBot-doorTop-2)+'" fill="#fff" opacity=".05"/>';
+  /* 扉の窓 */
+  s += '<rect x="'+f(dw0-3)+'" y="'+f(dwT-3)+'" width="'+f(dw1-dw0+6)+'" height="'+f(dwB-dwT+6)+'" rx="7" fill="#141617"/>';
+  s += '<rect x="'+f(dw0)+'" y="'+f(dwT)+'" width="'+f(dw1-dw0)+'" height="'+f(dwB-dwT)+'" rx="5" fill="url(#'+p+'glass)"/>';
+  s += '<rect x="'+f(dw0)+'" y="'+f(dwT)+'" width="'+f(dw1-dw0)+'" height="'+f(dwB-dwT)+'" rx="5" fill="url(#'+p+'glassHi)"/>';
+  s += '<rect x="'+f(dw0+3)+'" y="'+f(dwT+4)+'" width="'+f(dw1-dw0-6)+'" height="9" rx="4" fill="#dcebf2" opacity=".16"/>';
+  s += '<path d="M'+f(dw0+2)+' '+f(dwB-8)+' L'+f(dw0+2)+' '+f(dwT+22)+' L'+f(dw0+24)+' '+f(dwT+2)+' Z" fill="#fff" opacity=".07"/>';
+  s += '<rect x="'+f(dw0)+'" y="'+f(dwT)+'" width="'+f(dw1-dw0)+'" height="'+f(dwB-dwT)+'" rx="5" fill="none" stroke="#000" stroke-opacity=".42" stroke-width="1.2"/>';
+  /* 取っ手 */
+  s += '<rect x="'+f(DL+11)+'" y="'+f(Y(1620))+'" width="2.4" height="'+f(Y(1380)-Y(1620))+'" rx="1.2" fill="#ded7c5" stroke="#6c6455" stroke-width=".55"/>';
+  s += '<rect x="'+f(DR-14)+'" y="'+f(Y(1620))+'" width="2.4" height="'+f(Y(1380)-Y(1620))+'" rx="1.2" fill="#ded7c5" stroke="#6c6455" stroke-width=".55"/>';
+  /* 扉下の化粧板 */
+  s += '<rect x="'+f(DL+8)+'" y="'+f(WB+2)+'" width="'+f(DR-DL-16)+'" height="'+f(doorBot-WB-4)+'" fill="#000" opacity=".05"/>';
+  /* 渡り板（扉の腰から下を覆う鋼板。実物は扉と一体の大きな板）*/
+  const gbT = Y(1550), gbB = Y(955), gbW = 372*CAR_PX;
+  const gbL = 330-gbW, gbR = 330+gbW;
+  s += '<path d="M'+f(gbL+2)+' '+(f(gbT)+4)+' H'+f(gbR-2)+' Q'+f(gbR)+' '+(f(gbT)+4)+' '+f(gbR)+' '+(f(gbT)+12)+' V'+f(gbB-6)+' Q'+f(gbR)+' '+f(gbB)+' '+(f(gbR)-10)+' '+f(gbB)+' H'+(f(gbL)+10)+' Q'+f(gbL)+' '+f(gbB)+' '+f(gbL)+' '+(f(gbB)-6)+' V'+(f(gbT)+12)+' Q'+f(gbL)+' '+(f(gbT)+4)+' '+(f(gbL)+2)+' '+(f(gbT)+4)+' Z" fill="#000" opacity=".22"/>';
+  s += '<path d="M'+f(gbL)+' '+f(gbT)+' H'+f(gbR)+' Q'+(f(gbR)+3)+' '+f(gbT)+' '+(f(gbR)+3)+' '+(f(gbT)+9)+' V'+(f(gbB)-8)+' Q'+(f(gbR)+3)+' '+(f(gbB)+2)+' '+(f(gbR)-10)+' '+(f(gbB)+2)+' H'+(f(gbL)+10)+' Q'+(f(gbL)-3)+' '+(f(gbB)+2)+' '+(f(gbL)-3)+' '+(f(gbB)-8)+' V'+(f(gbT)+9)+' Q'+(f(gbL)-3)+' '+f(gbT)+' '+f(gbL)+' '+f(gbT)+' Z" fill="#e2ddd0"/>';
+  s += '<path d="M'+f(gbL)+' '+f(gbT)+' H'+f(gbR)+' Q'+(f(gbR)+3)+' '+f(gbT)+' '+(f(gbR)+3)+' '+(f(gbT)+9)+' V'+(f(gbB)-8)+' Q'+(f(gbR)+3)+' '+(f(gbB)+2)+' '+(f(gbR)-10)+' '+(f(gbB)+2)+' H'+(f(gbL)+10)+' Q'+(f(gbL)-3)+' '+(f(gbB)+2)+' '+(f(gbL)-3)+' '+(f(gbB)-8)+' V'+(f(gbT)+9)+' Q'+(f(gbL)-3)+' '+f(gbT)+' '+f(gbL)+' '+f(gbT)+' Z" fill="url(#'+p+'steel2)" opacity=".22"/>';
+  s += '<path d="M'+f(gbL)+' '+f(gbT)+' H'+f(gbR)+' Q'+(f(gbR)+3)+' '+f(gbT)+' '+(f(gbR)+3)+' '+(f(gbT)+9)+' V'+(f(gbB)-8)+' Q'+(f(gbR)+3)+' '+(f(gbB)+2)+' '+(f(gbR)-10)+' '+(f(gbB)+2)+' H'+(f(gbL)+10)+' Q'+(f(gbL)-3)+' '+(f(gbB)+2)+' '+(f(gbL)-3)+' '+(f(gbB)-8)+' V'+(f(gbT)+9)+' Q'+(f(gbL)-3)+' '+f(gbT)+' '+f(gbL)+' '+f(gbT)+' Z" fill="none" stroke="#8d8878" stroke-width="1.1"/>';
+  /* 上辺の押さえ金 */
+  s += '<rect x="'+f(gbL-6)+'" y="'+f(gbT-4)+'" width="'+f(gbR-gbL+12)+'" height="7" rx="2" fill="#9aa0a2"/>';
+  s += '<rect x="'+f(gbL-6)+'" y="'+f(gbT+3)+'" width="'+f(gbR-gbL+12)+'" height="3" fill="#000" opacity=".30"/>';
+  s += '<rect x="'+f(gbL-4)+'" y="'+f(gbT-2)+'" width="'+f(gbR-gbL+8)+'" height="2" rx="1" fill="#e8ecee" opacity=".6"/>';
+  /* 下部の蝶番・ボルト（実物は錆びている）*/
+  s += '<g fill="#6a6558">'
+     + '<rect x="'+f(330-96)+'" y="'+f(gbB-12)+'" width="26" height="7" rx="2.6"/>'
+     + '<rect x="'+f(330+70)+'" y="'+f(gbB-12)+'" width="26" height="7" rx="2.6"/></g>';
+  s += '<g fill="#8a4a22" opacity=".55">'
+     + '<circle cx="'+f(330-83)+'" cy="'+f(gbB-8)+'" r="2.6"/>'
+     + '<circle cx="'+f(330+83)+'" cy="'+f(gbB-8)+'" r="2.6"/></g>';
+  /* 下辺の水切り */
+  s += '<path d="M'+(f(gbL)+8)+' '+(f(gbB)+3)+' H'+(f(gbR)-8)+'" stroke="#111519" stroke-width="2.2" opacity=".45"/>';
+
+  /* 沓摺 */
+  s += '<rect x="'+f(DL+6)+'" y="'+f(doorBot-1)+'" width="'+f(DR-DL-12)+'" height="3.2" rx="1.3" fill="#14181b"/>';
+  /* 幌（ゴムの蛇腹）：扉の外周に回した枠 */
+  const hoL = 330-(hoodOut-330), hoR = hoodOut;
+  const hiL = 330-(hoodIn-330), hiR = hoodIn;
+  const rH = 6, capH = 15;   // 上部の折り返し
+  const ringD = 'M'+f(hoL+rH)+' '+f(hoodTop)
+    + ' H'+f(hoR-rH)+' Q'+f(hoR)+' '+f(hoodTop)+' '+f(hoR)+' '+f(hoodTop+rH)
+    + ' V'+f(hoodBot-rH)+' Q'+f(hoR)+' '+f(hoodBot)+' '+f(hoR-rH)+' '+f(hoodBot)
+    + ' H'+f(hoL+rH)+' Q'+f(hoL)+' '+f(hoodBot)+' '+f(hoL)+' '+f(hoodBot-rH)
+    + ' V'+f(hoodTop+rH)+' Q'+f(hoL)+' '+f(hoodTop)+' '+f(hoL+rH)+' '+f(hoodTop)+' Z'
+    + ' M'+f(hiL)+' '+f(hoodTop+capH)+' H'+f(hiR)+' V'+f(hoodBot-5)+' H'+f(hiL)+' Z';
+  s += '<path d="'+ringD+'" fill="#000" opacity=".30" transform="translate(3.2,3.2)" fill-rule="evenodd"/>';
+  s += '<path d="'+ringD+'" fill="url(#'+p+'rubber)" fill-rule="evenodd"/>';
+  s += '<path d="M'+f(hoL+rH)+' '+f(hoodTop)+' H'+f(hoR-rH)+'" stroke="#b9b2a4" stroke-opacity=".28" stroke-width="1.6" fill="none"/>';
+  s += '<path d="M'+f(hoL)+' '+f(hoodTop+rH)+' V'+f(hoodBot-rH)+'" stroke="#b9b2a4" stroke-opacity=".18" stroke-width="1.4" fill="none"/>';
+  s += '<path d="'+ringD+'" fill="none" stroke="#050505" stroke-opacity=".85" stroke-width="1.5"/>';
+  /* 襞：左右 */
+  for(let yy = hoodTop+capH+2; yy < hoodBot-4; yy += 6.4){
+    [ [hoL, hiL], [hiR, hoR] ].forEach(function(seg){
+      s += '<path d="M'+f(seg[0]+1)+' '+f(yy)+' H'+f(seg[1]-1)+'" stroke="#000" stroke-opacity=".40" stroke-width="1.5"/>';
+      s += '<path d="M'+f(seg[0]+1)+' '+(f(yy)+1.6)+' H'+f(seg[1]-1)+'" stroke="#a8a094" stroke-opacity=".14" stroke-width=".9"/>';
     });
   }
-  s += '</g>';
-
-  /* ---- 方向幕 ---- */
-  if(c.maku){
-    s += '<rect x="'+(DL+14)+'" y="150" width="'+(DR-DL-28)+'" height="32" rx="3" fill="#101315" stroke="#000" stroke-width="1.2"/>';
-    s += '<rect x="'+(DL+17)+'" y="153" width="'+(DR-DL-34)+'" height="26" rx="2" fill="#07090a"/>';
-    s += '<text x="330" y="173" text-anchor="middle" font-family="\'Hiragino Sans\',\'Yu Gothic\',sans-serif" '
-       + 'font-size="'+(c.makuText?21:17)+'" font-weight="700" fill="#f4efe2" letter-spacing="2">'+(c.makuText||"普通")+'</text>';
-    s += '<rect x="'+(DL+14)+'" y="150" width="'+(DR-DL-28)+'" height="32" rx="3" fill="none" stroke="#fff" stroke-opacity=".12"/>';
+  /* 襞：上部 */
+  for(let xx = hiL+14; xx < hiR-10; xx += 26){
+    s += '<path d="M'+f(xx)+' '+f(hoodTop+2)+' V'+f(hoodTop+capH-1)+'" stroke="#000" stroke-opacity=".16" stroke-width="1.3"/>';
   }
-
-  /* ---- 貫通幌・貫通扉・渡り板 ---- */
-  const hTop = c.maku ? 188 : 150;
-  const dTop = hTop + 2, dBot = 672;
-  s += '<g>';
-  // 幌：扉のまわりに掛けたゴムの蛇腹（上部は折り畳まれて厚い）
-  s += '<rect x="'+(DL-8)+'" y="'+hTop+'" width="'+(DR-DL+16)+'" height="'+(dBot-hTop)+'" rx="5" fill="url(#'+p+'bellows)"/>';
-  for(let x=DL-6; x<DR+7; x+=7){
-    s += '<path d="M'+x+' '+hTop+' V'+(hTop+26)+'" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/>';
-    s += '<path d="M'+(x+2.2)+' '+hTop+' V'+(hTop+26)+'" stroke="#8b9298" stroke-opacity=".13" stroke-width="1"/>';
-  }
-  for(let y=hTop+30; y<dBot-4; y+=8){
-    s += '<path d="M'+(DL-7)+' '+y+' H'+(DR+7)+'" stroke="#000" stroke-opacity=".30" stroke-width="1.4"/>';
-    s += '<path d="M'+(DL-7)+' '+(y+2.2)+' H'+(DR+7)+'" stroke="#8b9298" stroke-opacity=".12" stroke-width="1"/>';
-  }
-  s += '<rect x="'+(DL-8)+'" y="'+hTop+'" width="'+(DR-DL+16)+'" height="'+(dBot-hTop)+'" rx="5" fill="none" stroke="#07080a" stroke-width="1.4"/>';
-  s += '<rect x="'+(DL-8)+'" y="'+hTop+'" width="'+(DR-DL+16)+'" height="30" rx="5" fill="#000" opacity=".22"/>';
-  // 扉
-  s += '<rect x="'+DL+'" y="'+(dTop+26)+'" width="'+(DR-DL)+'" height="'+(dBot-dTop-26)+'" rx="3" fill="'+L.door+'"/>';
-  s += '<rect x="'+DL+'" y="'+(dTop+26)+'" width="'+(DR-DL)+'" height="'+(dBot-dTop-26)+'" rx="3" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.8"/>';
-  s += '<rect x="'+(DL+1)+'" y="'+(dTop+27)+'" width="'+(DR-DL-2)+'" height="5" fill="#fff" opacity=".16"/>';
-  // 扉の窓（幅いっぱい・側窓と同じ高さ）
-  const dw0 = DL+11, dw1 = DR-11, dwT = WT, dwH = WB-WT-6;
-  s += '<rect x="'+dw0+'" y="'+dwT+'" width="'+(dw1-dw0)+'" height="'+dwH+'" rx="8" fill="#15181a"/>';
-  s += '<rect x="'+(dw0+5)+'" y="'+(dwT+5)+'" width="'+(dw1-dw0-10)+'" height="'+(dwH-10)+'" rx="5" fill="url(#'+p+'glass)"/>';
-  s += '<rect x="'+(dw0+5)+'" y="'+(dwT+5)+'" width="'+(dw1-dw0-10)+'" height="26" rx="5" fill="#cfe4ee" opacity=".13"/>';
-  s += '<rect x="'+(dw0+5)+'" y="'+(dwT+5)+'" width="'+(dw1-dw0-10)+'" height="12" rx="5" fill="#e8f3f8" opacity=".18"/>';
-  s += '<path d="M'+(dw0+5)+' '+(dwT+dwH-10)+' L'+(dw0+5)+' '+(dwT+22)+' L'+(dw0+40)+' '+(dwT+5)+' Z" fill="#fff" opacity=".09"/>';
-  s += '<rect x="'+(dw0+5)+'" y="'+(dwT+5)+'" width="'+(dw1-dw0-10)+'" height="'+(dwH-10)+'" rx="5" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.6"/>';
-  // 扉の下の化粧板（ビードと落ち影）
-  s += '<path d="M'+(DL+6)+' '+(WB+16)+' H'+(DR-6)+'" stroke="#000" stroke-opacity=".14" stroke-width="2"/>';
-  s += '<path d="M'+(DL+6)+' '+(WB+18)+' H'+(DR-6)+'" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>';
-  s += '<rect x="'+(DL+5)+'" y="'+(WB+4)+'" width="'+(DR-DL-10)+'" height="'+(dBot-WB-10)+'" fill="#000" opacity=".035"/>';
-  // 取っ手
-  s += '<g fill="#d3cbb8" stroke="#6d6659" stroke-width=".9">'
-     + '<rect x="'+(DL+2)+'" y="'+(WB+30)+'" width="7" height="56" rx="3.5"/>'
-     + '<rect x="'+(DR-9)+'" y="'+(WB+30)+'" width="7" height="56" rx="3.5"/></g>';
-  s += '<g fill="#000" opacity=".20"><rect x="'+(DL+2.6)+'" y="'+(WB+34)+'" width="2" height="48" rx="1"/>'
-     + '<rect x="'+(DR-8.4)+'" y="'+(WB+34)+'" width="2" height="48" rx="1"/></g>';
-  // 渡り板と沓摺
-  s += '<path d="M'+(DL+12)+' '+(dBot-38)+' L'+(DR-12)+' '+(dBot-38)+' L'+(DR-6)+' '+dBot+' L'+(DL+6)+' '+dBot+' Z" fill="url(#'+p+'grav)"/>';
-  s += '<path d="M'+(DL+12)+' '+(dBot-38)+' L'+(DR-12)+' '+(dBot-38)+' L'+(DR-11.5)+' '+(dBot-32)+' L'+(DL+11.5)+' '+(dBot-32)+' Z" fill="#d8d5c9" opacity=".5"/>';
-  s += '<rect x="'+(DL+6)+'" y="'+(dBot-5)+'" width="'+(DR-DL-12)+'" height="5" rx="2" fill="#0d0f11" opacity=".9"/>';
-  s += '</g>';
-
-  /* ---- 塗装の質感（粒状・映り込み） ---- */
-  s += '<path d="'+frontPath+'" fill="#fff" filter="url(#'+p+'grain)" opacity=".13" style="mix-blend-mode:overlay"/>';
-  s += '<rect x="'+CS+'" y="'+(WT-6)+'" width="'+(CE-CS)+'" height="18" fill="#dfe7ea" opacity=".05"/>';
-  s += '<rect x="'+CS+'" y="'+(WB+6)+'" width="'+(CE-CS)+'" height="12" fill="#000" opacity=".07"/>';
-  s += '<rect x="'+CS+'" y="'+(WAIST-6)+'" width="'+(CE-CS)+'" height="6" fill="#000" opacity=".10"/>';
+  /* 幌の内側の落ち影・扉の上端 */
+  s += '<rect x="'+f(hiL)+'" y="'+f(hoodTop+capH)+'" width="'+f(hiR-hiL)+'" height="7" fill="#000" opacity=".42"/>';
+  s += '<rect x="'+f(hiL)+'" y="'+f(hoodTop+capH)+'" width="4" height="'+f(hoodBot-hoodTop-capH)+'" fill="#000" opacity=".30"/>';
+  s += '<rect x="'+f(hiR-4)+'" y="'+f(hoodTop+capH)+'" width="4" height="'+f(hoodBot-hoodTop-capH)+'" fill="#000" opacity=".30"/>';
 
   /* ---- 前照灯 ---- */
-  function lamp(x){
-    return '<g>'
-      + '<circle cx="'+x+'" cy="182" r="26" fill="#000" opacity=".30"/>'
-      + '<circle cx="'+x+'" cy="176" r="23" fill="url(#'+p+'chrome)"/>'
-      + '<circle cx="'+x+'" cy="176" r="18.5" fill="#2b2f31"/>'
-      + '<circle cx="'+x+'" cy="176" r="16.5" fill="url(#'+p+'lens)"/>'
-      + '<path d="M'+(x-11)+' 170 a12 12 0 0 1 14 -6" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.6" stroke-linecap="round"/>'
-      + '<circle cx="'+(x+5)+'" cy="182" r="4" fill="#fff" opacity=".30"/>'
-      + '<circle cx="'+x+'" cy="176" r="23" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>'
-      + '<circle cx="'+x+'" cy="176" r="16.5" fill="none" stroke="#8a7f5e" stroke-opacity=".55" stroke-width="1.2"/>'
-      + '<ellipse cx="'+x+'" cy="176" rx="64" ry="48" fill="url(#'+p+'hglow)"/>'
-      + '</g>';
+  const lamp = function(cx, cy, dia){
+    const R = dia*CAR_PX/2;
+    let g = '';
+    g += '<ellipse cx="'+f(cx)+'" cy="'+f(cy+3)+'" rx="'+f(R*1.32)+'" ry="'+f(R*1.24)+'" fill="#000" opacity=".26"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*1.26)+'" fill="url(#'+p+'chrome)"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*1.16)+'" fill="#26292a"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*1.06)+'" fill="url(#'+p+'lens)"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*0.86)+'" fill="none" stroke="#a99a72" stroke-opacity=".45" stroke-width="1"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*0.62)+'" fill="none" stroke="#a99a72" stroke-opacity=".30" stroke-width=".9"/>';
+    g += '<ellipse cx="'+f(cx-R*0.22)+'" cy="'+f(cy-R*0.30)+'" rx="'+f(R*0.42)+'" ry="'+f(R*0.26)+'" fill="#fff" opacity=".55" transform="rotate(-28 '+f(cx-R*0.22)+' '+f(cy-R*0.30)+')"/>';
+    g += '<path d="M'+f(cx-R*0.70)+' '+f(cy-R*0.30)+' A '+f(R*0.76)+' '+f(R*0.76)+' 0 0 1 '+f(cx-R*0.06)+' '+f(cy-R*0.72)+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(R*1.26)+'" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>';
+    g += '<ellipse cx="'+f(cx)+'" cy="'+f(cy)+'" rx="'+f(R*2.6)+'" ry="'+f(R*2.1)+'" fill="url(#'+p+'hglow)"/>';
+    return g;
+  };
+  if(hl.style === "single"){
+    s += '<ellipse cx="330" cy="'+(f(hlY)+2)+'" rx="'+f(hl.dia*CAR_PX*0.95)+'" ry="'+f(hl.dia*CAR_PX*0.85)+'" fill="#fff" opacity=".03"/>';
+    s += lamp(330, hlY, hl.dia);
+  } else {
+    const off = hl.sp*CAR_PX/2;
+    s += lamp(330-off, hlY, hl.dia);
+    s += lamp(330+off, hlY, hl.dia);
   }
-  s += lamp(c.hlX) + lamp(660 - c.hlX);
+
+  /* ---- 前面方向幕 ---- */
+  if(c.maku){
+    const mw = 864, mh = 168;
+    const mx = 330-mw*CAR_PX/2, my = Y(3550), mhh = mh*CAR_PX;
+    const ty = (face && face.type) || "";
+    const dest = (face && face.names && face.names[0]) || "";
+    s += '<rect x="'+f(mx-3.4)+'" y="'+f(my-3.4)+'" width="'+f(mw*CAR_PX+6.8)+'" height="'+f(mhh+6.8)+'" rx="2.6" fill="#0b0d0e"/>';
+    s += '<rect x="'+f(mx-2)+'" y="'+f(my-2)+'" width="'+f(mw*CAR_PX+4)+'" height="'+f(mhh+4)+'" rx="2" fill="url(#'+p+'chrome)" opacity=".5"/>';
+    s += '<rect x="'+f(mx)+'" y="'+f(my)+'" width="'+f(mw*CAR_PX)+'" height="'+f(mhh)+'" rx="1.4" fill="#070809"/>';
+    if(typeof c.maku === "string"){
+      s += '<text x="330" y="'+f(my+mhh*0.72)+'" text-anchor="middle" font-family="Hiragino Sans,Yu Gothic,sans-serif" font-size="'+f(mhh*0.58)+'" font-weight="700" fill="#f6f2e6" letter-spacing="3">'+c.maku+'</text>';
+    } else {
+      const tcol = (typeof TYPE_DEF !== "undefined" && TYPE_DEF[ty]) ? PALETTE[TYPE_DEF[ty].color] : "#8d2a24";
+      const tw = Math.min(mw*CAR_PX*0.42, Math.max(26, Array.from(ty||"普通").length*21));
+      s += '<rect x="'+f(mx+3)+'" y="'+f(my+4)+'" width="'+f(tw)+'" height="'+f(mhh-8)+'" rx="1.2" fill="'+tcol+'"/>';
+      s += '<text x="'+f(mx+3+tw/2)+'" y="'+f(my+mhh*0.70)+'" text-anchor="middle" font-family="Hiragino Sans,Yu Gothic,sans-serif" font-size="'+f(mhh*0.42)+'" font-weight="800" fill="#fff">'+(ty||"普通")+'</text>';
+      if(dest){
+        const dx0 = mx+3+tw+6, avail = (mx+mw*CAR_PX-4)-dx0;
+        let fs = mhh*0.48, ds = Array.from(dest).length;
+        if(ds*fs > avail) fs = Math.max(8, avail/ds*0.98);
+        s += '<text x="'+f(dx0+avail/2)+'" y="'+f(my+mhh*0.70)+'" text-anchor="middle" font-family="Hiragino Sans,Yu Gothic,sans-serif" font-size="'+f(fs)+'" font-weight="700" fill="#f6f2e6" letter-spacing="1.2">'+dest+'</text>';
+      }
+    }
+    s += '<rect x="'+f(mx)+'" y="'+f(my)+'" width="'+f(mw*CAR_PX)+'" height="'+f(mhh)+'" rx="1.4" fill="none" stroke="#000" stroke-width="1.1"/>';
+  }
 
   /* ---- 標識灯・尾灯 ---- */
-  function mark(x, y, square){
-    let m = '';
-    if(square){
-      m += '<rect x="'+(x-16)+'" y="'+(y-14)+'" width="32" height="28" rx="4" fill="url(#'+p+'chrome)"/>';
-      m += '<rect x="'+(x-12)+'" y="'+(y-10)+'" width="24" height="20" rx="2.5" fill="#241f18"/>';
-      m += '<rect class="markLens" x="'+(x-10)+'" y="'+(y-8)+'" width="20" height="16" rx="2" fill="url(#'+p+'amber)"/>';
-      m += '<rect x="'+(x-10)+'" y="'+(y-8)+'" width="20" height="6" rx="2" fill="#fff" opacity=".28"/>';
-      m += '<rect x="'+(x-10)+'" y="'+(y-8)+'" width="20" height="16" rx="2" fill="none" stroke="#fff" stroke-opacity=".28"/>';
+  const marker = function(cx, cy){
+    const hw = 19, hh = 29;
+    let g = '<g>';
+    g += '<ellipse cx="'+f(cx)+'" cy="'+f(cy+3)+'" rx="'+f(hw*1.34)+'" ry="'+f(hh*1.12)+'" fill="#000" opacity=".18"/>';
+    if(c.marker === "square"){
+      g += '<rect x="'+f(cx-hw)+'" y="'+f(cy-hh)+'" width="'+f(hw*2)+'" height="'+f(hh*2)+'" rx="5.5" fill="url(#'+p+'chrome)"/>';
+      g += '<rect x="'+f(cx-hw+2.4)+'" y="'+f(cy-hh+2.4)+'" width="'+f(hw*2-4.8)+'" height="'+f(hh*2-4.8)+'" rx="4" fill="#2b2824"/>';
     } else {
-      m += '<circle cx="'+x+'" cy="'+(y+4)+'" r="20" fill="#000" opacity=".28"/>';
-      m += '<circle cx="'+x+'" cy="'+y+'" r="18" fill="url(#'+p+'chrome)"/>';
-      m += '<circle cx="'+x+'" cy="'+y+'" r="14" fill="#2b2b28"/>';
-      m += '<circle cx="'+x+'" cy="'+y+'" r="12.5" fill="url(#'+p+'amber)"/>';
-      m += '<ellipse cx="'+(x-4)+'" cy="'+(y-4)+'" rx="4.5" ry="3.2" fill="#fff" opacity=".50"/>';
+      g += '<ellipse cx="'+f(cx)+'" cy="'+f(cy)+'" rx="'+f(hw)+'" ry="'+f(hh)+'" fill="url(#'+p+'chrome)"/>';
+      g += '<ellipse cx="'+f(cx)+'" cy="'+f(cy)+'" rx="'+f(hw-2.4)+'" ry="'+f(hh-2.4)+'" fill="#2b2824"/>';
     }
-    m += '<circle class="markGlow" cx="'+x+'" cy="'+y+'" r="40" fill="url(#'+p+'aglow)" opacity=".6"/>';
-    return m;
-  }
-  s += mark(CS+54, c.markY, c.markShape==="square") + mark(CE-54, c.markY, c.markShape==="square");
-  if(c.markTwo){
-    s += [CS+54,CE-54].map(function(x){
-      return '<circle cx="'+x+'" cy="'+(c.markY-36)+'" r="6.5" fill="url(#'+p+'amber)" stroke="#3a342a" stroke-width="2"/>'
-           + '<circle cx="'+x+'" cy="'+(c.markY-36)+'" r="9" fill="none" stroke="#000" stroke-opacity=".25"/>';
-    }).join("");
+    g += '<circle class="markLens" cx="'+f(cx)+'" cy="'+f(cy-10)+'" r="9.4" fill="url(#'+p+'amber)"/>';
+    g += '<circle cx="'+f(cx-3)+'" cy="'+f(cy-13)+'" r="2.9" fill="#fff" opacity=".55"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy-10)+'" r="9.4" fill="none" stroke="#3a3226" stroke-width=".9"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy+11)+'" r="8" fill="url(#'+p+'red)"/>';
+    g += '<circle cx="'+f(cx)+'" cy="'+f(cy+11)+'" r="8" fill="none" stroke="#3a2a26" stroke-width=".9"/>';
+    g += '<circle cx="'+f(cx-2.4)+'" cy="'+f(cy+9)+'" r="2.1" fill="#fff" opacity=".18"/>';
+    g += '<circle class="markGlow" cx="'+f(cx)+'" cy="'+f(cy-10)+'" r="31" fill="url(#'+p+'aglow)" opacity=".68"/>';
+    g += '</g>';
+    return g;
+  };
+  s += marker(mkX, mkY) + marker(2*CAR_MID-mkX, mkY);
+  if(c.marker === "round2"){
+    [mkX, 2*CAR_MID-mkX].forEach(function(cx){
+      s += '<ellipse cx="'+f(cx)+'" cy="'+f(mkY-50)+'" rx="12" ry="12" fill="url(#'+p+'chrome)"/>';
+      s += '<circle class="markLens" cx="'+f(cx)+'" cy="'+f(mkY-50)+'" r="8.4" fill="url(#'+p+'amber)"/>';
+      s += '<circle cx="'+f(cx)+'" cy="'+f(mkY-50)+'" r="8.4" fill="none" stroke="#3a3226" stroke-width=".9"/>';
+      s += '<circle class="markGlow" cx="'+f(cx)+'" cy="'+f(mkY-50)+'" r="24" fill="url(#'+p+'aglow)" opacity=".5"/>';
+    });
   }
 
   /* ---- 車番 ---- */
-  const numX = (c.numX === "corner") ? CE-46 : (660 - c.hlX) - 30;
-  s += '<text x="'+numX+'" y="'+(c.numX==="corner"?206:190)+'" text-anchor="end" '
-     + 'font-family="\'Helvetica Neue\',Arial,sans-serif" font-size="22" font-weight="600" '
-     + 'fill="#000" opacity=".20" letter-spacing="2.2">'+c.num+'</text>';
-  s += '<text x="'+(numX-1)+'" y="'+(c.numX==="corner"?205:189)+'" text-anchor="end" '
-     + 'font-family="\'Helvetica Neue\',Arial,sans-serif" font-size="22" font-weight="600" '
-     + 'fill="#f7f2e7" opacity=".95" letter-spacing="2.2">'+c.num+'</text>';
+  const nx = c.numAt === "corner" ? X(1300) : X(c.numAt[0]);
+  const ny = c.numAt === "corner" ? Y(3300) : Y(c.numAt[1]);
+  s += '<text x="'+f(nx)+'" y="'+f(ny)+'" text-anchor="end" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="600" fill="#000" opacity=".20" letter-spacing="2">'+c.num+'</text>';
+  s += '<text x="'+f(nx-1)+'" y="'+(f(ny)-1)+'" text-anchor="end" font-family="Helvetica Neue,Arial,sans-serif" font-size="16" font-weight="600" fill="#f7f2e4" opacity=".95" letter-spacing="2">'+c.num+'</text>';
 
-  /* ---- 排障器・下回り ---- */
-  s += '<rect x="'+CS+'" y="'+(SK0-8)+'" width="'+(CE-CS)+'" height="10" fill="url(#'+p+'floor)"/>';
-  s += '<path d="M'+(CS+14)+' '+SK0+' L'+(CE-14)+' '+SK0+' L'+(CE-24)+' '+SK1+' L'+(CS+24)+' '+SK1+' Z" fill="url(#'+p+'skirt)"/>';
-  s += '<path d="M'+(CS+14)+' '+SK0+' L'+(CE-14)+' '+SK0+'" stroke="#9aa2a6" stroke-opacity=".35" stroke-width="1.6"/>';
-  s += '<path d="M'+(CS+40)+' '+(SK0+16)+' L'+(CE-40)+' '+(SK0+16)+'" stroke="#000" stroke-opacity=".30" stroke-width="5"/>';
-  s += '<path d="M'+(CS+32)+' '+(SK0+34)+' L'+(CE-32)+' '+(SK0+34)+'" stroke="#7d858a" stroke-opacity=".16" stroke-width="2"/>';
-  // ジャンパ栓
-  s += '<g stroke="#141719" stroke-width="6.5" fill="none" stroke-linecap="round" opacity=".92">'
-     + '<path d="M'+(CE-98)+' '+(SK0+8)+' q6 26 -16 40"/>'
-     + '<path d="M'+(CE-80)+' '+(SK0+8)+' q10 24 -6 44"/></g>';
-  s += '<g fill="#5b6165" stroke="#22262a" stroke-width="1">'
-     + '<rect x="'+(CE-120)+'" y="'+(SK0+42)+'" width="14" height="16" rx="3"/>'
-     + '<rect x="'+(CE-92)+'" y="'+(SK0+46)+'" width="14" height="16" rx="3"/></g>';
-  // 連結器
-  s += '<rect x="286" y="'+(SK0+2)+'" width="88" height="30" rx="6" fill="#3a3f43" stroke="#15181a" stroke-width="2"/>';
-  s += '<rect x="296" y="'+(SK0+30)+'" width="68" height="26" rx="7" fill="#2b3033" stroke="#111416" stroke-width="2"/>';
-  s += '<circle cx="330" cy="'+(SK0+43)+'" r="8" fill="#171a1c" stroke="#565c60" stroke-width="2.4"/>';
-  s += '<rect x="'+(CS+42)+'" y="'+(SK1-2)+'" width="'+(CE-CS-84)+'" height="24" fill="#000" opacity=".45"/>';
-
-  /* ---- ツヤ・汚れ ---- */
-  s += '<path d="'+frontPath+'" fill="url(#'+p+'sheen)"/>';
-  s += '<path d="M250 150 L410 150 L400 '+BOT+' L260 '+BOT+' Z" fill="#fff" opacity=".035"/>';
-  s += '<ellipse cx="'+(CS+54)+'" cy="'+(c.markY+18)+'" rx="76" ry="30" fill="#ffcf7a" opacity=".05"/>';
-  s += '<ellipse cx="'+(CE-54)+'" cy="'+(c.markY+18)+'" rx="76" ry="30" fill="#ffcf7a" opacity=".05"/>';
-  s += '<rect x="'+CS+'" y="'+(BOT-170)+'" width="'+(CE-CS)+'" height="170" fill="url(#'+p+'dust)"/>';
-  s += '<rect x="'+CS+'" y="'+(SK0-26)+'" width="'+(CE-CS)+'" height="26" fill="#2a2114" opacity=".28"/>';
-  s += '<g stroke="#3b2a1c" fill="none">'
-     + '<path d="M'+(CS+52)+' '+(WAIST+10)+' q8 30 2 74" stroke-width="9" stroke-opacity=".10"/>'
-     + '<path d="M'+(CE-48)+' '+(WAIST+10)+' q-8 30 -2 74" stroke-width="9" stroke-opacity=".10"/>'
-     + '<path d="M'+(CE-158)+' '+(WAIST+8)+' q6 24 1 58" stroke-width="7" stroke-opacity=".07"/>'
-     + '<path d="M'+(CS+150)+' '+(WAIST+8)+' q-6 24 -1 58" stroke-width="7" stroke-opacity=".07"/></g>';
-
-  /* ---- サボ金具 ---- */
+  /* ---- サボ受け金具 ---- */
+  const sx0 = X(CM.plateL), sx1 = X(CM.plateL+CM.plateW);
   s += '<g>'
-     + '<rect x="'+(SX0-7)+'" y="'+(SY0-10)+'" width="'+(SW+14)+'" height="6" rx="2" fill="#8a9095" stroke="#4b5054" stroke-width="1"/>'
-     + '<rect x="'+(SX0-7)+'" y="'+(SY0-10)+'" width="'+(SW+14)+'" height="2" rx="1" fill="#c9cdd1" opacity=".7"/>'
-     + '<rect x="'+(SX0+2)+'" y="'+(SY0-4)+'" width="6" height="10" rx="2" fill="#5d6266"/>'
-     + '<rect x="'+(SX0+SW-10)+'" y="'+(SY0-4)+'" width="6" height="10" rx="2" fill="#5d6266"/>'
+     + '<rect x="'+f(sx0-13)+'" y="'+f(Y(CM.plateTop+30))+'" width="'+f(sx1-sx0+26)+'" height="4.4" rx="1.5" fill="#90969b" stroke="#4b5054" stroke-width=".8"/>'
+     + '<rect x="'+f(sx0-13)+'" y="'+f(Y(CM.plateTop+30))+'" width="'+f(sx1-sx0+26)+'" height="1.5" rx="1" fill="#d7dbde" opacity=".6"/>'
+     + '<rect x="'+f(sx0-1)+'" y="'+f(Y(CM.plateTop+30))+'" width="4.6" height="'+f(Y(CM.plateTop+8)-Y(CM.plateTop+30))+'" rx="1.8" fill="#5d6266"/>'
+     + '<rect x="'+f(sx1-3.6)+'" y="'+f(Y(CM.plateTop+30))+'" width="4.6" height="'+f(Y(CM.plateTop+8)-Y(CM.plateTop+30))+'" rx="1.8" fill="#5d6266"/>'
+     + '<rect x="'+f(sx0-15)+'" y="'+f(Y(CM.plateBot+4))+'" width="'+f(sx1-sx0+30)+'" height="4.8" rx="1.8" fill="#82888d" stroke="#3e4346" stroke-width=".8"/>'
+     + '<rect x="'+f(sx0-15)+'" y="'+f(Y(CM.plateBot+4))+'" width="'+f(sx1-sx0+30)+'" height="1.4" rx="1" fill="#cfd3d6" opacity=".45"/>'
+     + '<rect x="'+f(330-13)+'" y="'+f(Y(CM.plateBot+1))+'" width="8" height="4.4" rx="1.4" fill="#4e5356"/>'
+     + '<rect x="'+f(330+5)+'" y="'+f(Y(CM.plateBot+1))+'" width="8" height="4.4" rx="1.4" fill="#4e5356"/>'
      + '</g>';
 
+  /* ---- 排障器・連結器 ---- */
+  const skL = X(-1376), skR = X(1376), skTop = BOT+0.5, skBot = SKB;
+  /* 車体下の暗がり */
+  s += '<rect x="'+f(skL)+'" y="'+f(skTop-4)+'" width="'+f(skR-skL)+'" height="18" fill="#000" opacity=".62"/>';
+  s += '<rect x="'+f(skL)+'" y="'+f(skTop+6)+'" width="'+f(skR-skL)+'" height="10" fill="#000" opacity=".30"/>';
+  s += '<path d="M'+f(skL)+' '+f(skTop+8)+' L'+f(skR)+' '+f(skTop+8)+' L'+f(skR)+' '+(f(skBot)+6)+' L'+f(skR-18)+' '+(f(skBot)+28)+' L'+f(skL+18)+' '+(f(skBot)+28)+' L'+f(skL)+' '+(f(skBot)+6)+' Z" fill="url(#'+p+'skirt)"/>';
+  s += '<path d="M'+f(skL)+' '+f(skTop+8)+' L'+f(skR)+' '+f(skTop+8)+' L'+f(skR)+' '+(f(skBot)+6)+' L'+f(skR-18)+' '+(f(skBot)+28)+' L'+f(skL+18)+' '+(f(skBot)+28)+' L'+f(skL)+' '+(f(skBot)+6)+' Z" fill="url(#'+p+'skirtS)"/>';
+  s += '<path d="M'+f(skL)+' '+f(skTop+8)+' L'+f(skR)+' '+f(skTop+8)+'" stroke="#d3d8da" stroke-opacity=".32" stroke-width="1.5"/>';
+  s += '<path d="M'+f(skL+12)+' '+(f(skBot)+24)+' L'+f(skR-12)+' '+(f(skBot)+24)+'" stroke="#0a0c0d" stroke-opacity=".6" stroke-width="2.4"/>';
+  for(let bx = skL+24; bx < skR-18; bx += 40){
+    if(Math.abs(bx-330) < 108) continue;
+    s += '<circle cx="'+f(bx)+'" cy="'+f(skTop+16)+'" r="1.6" fill="#d6dbde" opacity=".40"/>';
+  }
+  s += '<path d="M'+f(skL+12)+' '+(f(skTop)+26)+' L'+f(skR-12)+' '+(f(skTop)+26)+'" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>';
+  s += '<path d="M'+f(skL+12)+' '+(f(skTop)+27.4)+' L'+f(skR-12)+' '+(f(skTop)+27.4)+'" stroke="#fff" stroke-opacity=".05" stroke-width="1"/>';
+  /* 床下の暗がり */
+  s += '<rect x="'+f(skL+12)+'" y="'+f(skBot+28)+'" width="'+f(skR-skL-24)+'" height="20" fill="#05070a" opacity=".5"/>';
+  /* 連結器（密着式）*/
+  s += '<g>'
+     + '<rect x="'+(330-54)+'" y="'+f(Y(1000))+'" width="108" height="'+f(Y(818)-Y(1000))+'" rx="3" fill="#2c3236" stroke="#101315" stroke-width="1.2"/>'
+     + '<rect x="'+(330-44)+'" y="'+f(Y(910))+'" width="88" height="'+f(Y(820)-Y(910))+'" rx="10" fill="url(#'+p+'steel)" stroke="#0c0f11" stroke-width="1.1"/>'
+     + '<rect x="'+(330-30)+'" y="'+f(Y(892))+'" width="60" height="'+f(Y(838)-Y(892))+'" rx="12" fill="#151a1d"/>'
+     + '<rect x="'+(330-30)+'" y="'+f(Y(892))+'" width="60" height="2.4" rx="1.2" fill="#a8afb3" opacity=".28"/>'
+     + '<circle cx="330" cy="'+f(Y(865))+'" r="5.6" fill="#0b0d0f" stroke="#6b7378" stroke-width="1.5"/>'
+     + '<rect x="'+(330-42)+'" y="'+f(Y(814))+'" width="84" height="'+f(Y(788)-Y(814))+'" rx="2.4" fill="#1e2428" stroke="#0b0e10" stroke-width=".9"/>'
+     + '<g fill="#8b9398" opacity=".5">'
+     + [[-28,0],[-14,0],[0,0],[14,0],[28,0]].map(function(o){
+         return '<rect x="'+(330+o[0]-1.3)+'" y="'+f(Y(808))+'" width="2.6" height="'+f(Y(794)-Y(808))+'" rx="1"/>';
+       }).join('') + '</g>'
+     + '</g>';
+  /* ホース・ジャンパ栓 */
+  s += '<g fill="none" stroke-linecap="round">'
+     + '<path d="M'+f(X(350))+' '+f(Y(990))+' q18 -44 4 -92" stroke="#121517" stroke-width="7"/>'
+     + '<path d="M'+f(X(350))+' '+f(Y(990))+' q18 -44 4 -92" stroke="#4d555a" stroke-width="1.8" opacity=".4"/>'
+     + '<path d="M'+f(X(432))+' '+f(Y(976))+' q28 -30 12 -80" stroke="#121517" stroke-width="5.6"/>'
+     + '<path d="M'+f(X(-350))+' '+f(Y(990))+' q-18 -44 -4 -92" stroke="#121517" stroke-width="7"/>'
+     + '<path d="M'+f(X(-350))+' '+f(Y(990))+' q-18 -44 -4 -92" stroke="#4d555a" stroke-width="1.8" opacity=".4"/>'
+     + '</g>';
+  s += '<g fill="#61686c" stroke="#1f2427" stroke-width="1">'
+     + '<rect x="'+f(X(384))+'" y="'+f(Y(844))+'" width="11" height="12" rx="2.6"/>'
+     + '<rect x="'+f(X(442))+'" y="'+f(Y(856))+'" width="10" height="11" rx="2.6"/></g>';
+
+  /* ---- 塗装の質感 ---- */
+  s += '<path d="'+bodyD+'" fill="#fff" filter="url(#'+p+'grain)" opacity=".08"/>';
+  s += '<path d="'+bodyD+'" fill="url(#'+p+'sheen)" opacity="'+(1-Math.min(.62, (lv||0)*0.15)).toFixed(2)+'"/>';
+
+  /* ---- 経年劣化（サボと連動） ---- */
+  s += carAging(c, lv, p, bodyD, glassClip);
+
+  s += '</g>';
   return s;
 }
 
-/* サボを掛ける位置（.carview に対する %） */
-function carSlotPct(c){
-  const DR = 402, WB = c.winB || 430;
-  const SX0 = DR + 30, SW = 98 * (c.width||1), SY0 = WB + 8;
-  return { left: SX0/660*100, top: SY0/800*100, width: SW/660*100 };
+/* ============================================================
+   経年劣化：サボの5段階（控えめ/標準/激渋/ボロボロ/激ボロボロ）に
+   合わせて車体も同じだけ古びる。錆・雨だれ・褪色・剥がれ・泥はね。
+   ============================================================ */
+function carAging(c, lv, p, bodyD, glassClip){
+  if(!lv || lv <= 0.05) return "";
+  const rnd = mulberry32(hashStr("car" + c.id + "|" + lv.toFixed(2)));
+  const R = function(a,b){ return a + rnd()*(b-a); };
+  const e = Math.max(0, lv-1);
+  const hv = Math.max(0, lv-1.6);
+  const dv = Math.max(0, lv-2.7);
+  const X = mmX, Y = mmY;
+  const CS = X(-CM.half), CE = X(CM.half);
+  const BOT = Y(CM.bodyBot), WB = Y(CM.winSill), BT = Y(CM.bandTop), BB = Y(CM.bandBot);
+  function f1(n){ return Math.round(n*10)/10; }
+  let s = '';
+
+  /* ---- 褪色・チョーキング（上ほど白ける） ---- */
+  s += '<defs><linearGradient id="'+p+'fade" x1="0" y1="0" x2="0" y2="1">'
+     + '<stop offset="0" stop-color="#f6ecdb" stop-opacity="'+Math.min(.30,.05*lv+.05*hv).toFixed(3)+'"/>'
+     + '<stop offset=".55" stop-color="#efe7d6" stop-opacity="'+Math.min(.18,.02*lv+.03*hv).toFixed(3)+'"/>'
+     + '<stop offset="1" stop-color="#e3d8c2" stop-opacity="'+Math.min(.14,.02*lv+.02*hv).toFixed(3)+'"/></linearGradient>'
+     + '<linearGradient id="'+p+'dust" x1="0" y1="0" x2="0" y2="1">'
+     + '<stop offset="0" stop-color="#4a3a22" stop-opacity="0"/>'
+     + '<stop offset=".55" stop-color="#4a3a22" stop-opacity="'+Math.min(.26,.04+.055*lv).toFixed(3)+'"/>'
+     + '<stop offset="1" stop-color="#3b2c17" stop-opacity="'+Math.min(.52,.12+.085*lv).toFixed(3)+'"/></linearGradient></defs>';
+  s += '<rect x="'+f1(CS)+'" y="'+f1(Y(CM.gutter))+'" width="'+f1(CE-CS)+'" height="'+f1(BOT-Y(CM.gutter))+'" fill="url(#'+p+'fade)"/>';
+
+  /* ---- 足元の泥・ホコリ ---- */
+  s += '<rect x="'+f1(CS)+'" y="'+f1(Y(1620))+'" width="'+f1(CE-CS)+'" height="'+f1(Y(CM.bodyBot)-Y(1620))+'" fill="url(#'+p+'dust)"/>';
+
+  /* ---- 錆の垂れ（窓の角・扉の際・標識灯・金具から） ---- */
+  const run = function(x, y, len, w, op){
+    return '<path d="M'+f1(x-w*0.5)+' '+f1(y)+' L'+f1(x+w*0.5)+' '+f1(y)+' L'+f1(x+w*0.22)+' '+f1(y+len*0.6)+' L'+f1(x+w*0.05)+' '+f1(y+len)+' L'+f1(x-w*0.2)+' '+f1(y+len*0.55)+' Z" fill="#7d3a14" opacity="'+op.toFixed(3)+'"/>'
+      + '<ellipse cx="'+f1(x)+'" cy="'+f1(y+1.5)+'" rx="'+f1(w*1.2)+'" ry="'+f1(w*0.85)+'" fill="#8a3a12" opacity="'+(op*0.95).toFixed(3)+'"/>'
+      + '<ellipse cx="'+f1(x-w*0.3)+'" cy="'+f1(y)+'" rx="'+f1(w*0.5)+'" ry="'+f1(w*0.35)+'" fill="#c0641f" opacity="'+(op*0.55).toFixed(3)+'"/>';
+  };
+  const bloom = function(x, y, r, op){
+    let d = 'M'+f1(x-r)+' '+f1(y);
+    const n = 7;
+    for(let i=1;i<=n;i++){
+      const a = Math.PI*2*i/n;
+      const rr = r*R(.62,1.15);
+      d += ' L'+f1(x+Math.cos(a)*rr)+' '+f1(y+Math.sin(a)*rr*0.75);
+    }
+    d += ' Z';
+    return '<path d="'+d+'" fill="#7f3612" opacity="'+op.toFixed(3)+'"/>'
+      + '<path d="'+d+'" fill="#a8551c" opacity="'+(op*0.28).toFixed(3)+'" transform="translate(-1.2,-1.2) scale(.72)" transform-origin="'+f1(x)+' '+f1(y)+'"/>';
+  };
+
+  /* 窓の下の角（左右の窓の4隅） */
+  const corners = [
+    [X(-CM.winOut)+4, WB-2], [X(-CM.winIn)-4, WB-2],
+    [X(CM.winIn)+4, WB-2], [X(CM.winOut)-4, WB-2]
+  ];
+  corners.forEach(function(pt, i){
+    if(lv <= .55 + i*.08) return;
+    const op = Math.min(.55, .10 + .13*lv);
+    run(pt[0], pt[1], R(16, 34+50*hv), R(2.2, 4.2+2*hv), op);
+    if(lv > 1.9) run(pt[0]+R(-8,8), pt[1], R(10, 26+30*hv), R(1.4,2.6), op*.7);
+  });
+  /* 扉の際・腰板の下端 */
+  if(lv > .7){
+    const op = Math.min(.5, .08+.10*lv);
+    run(X(-CM.doorHalf)+3, WB+2, R(18, 40+40*hv), R(2, 3.6), op);
+    run(X(CM.doorHalf)-3, WB+2, R(18, 40+40*hv), R(2, 3.6), op);
+  }
+  if(lv > 1.2){
+    const op = Math.min(.5, .10+.09*lv);
+    run(X(-CM.plateL)+4, Y(CM.plateBot)-2, R(14, 34+34*hv), R(1.6,2.8), op);
+    run(X(CM.plateL+CM.plateW)-4, Y(CM.plateBot)-2, R(14, 34+34*hv), R(1.6,2.8), op);
+  }
+  /* 標識灯まわりの赤錆 */
+  [X(CM.markX), 2*CAR_MID-X(CM.markX)].forEach(function(cx){
+    if(lv <= .8) return;
+    const op = Math.min(.5, .10+.10*lv);
+    s += bloom(cx, Y(CM.markY)+16, 8+6*hv, op*0.8);
+    run(cx+R(-12,12), Y(CM.markY)+18, R(14, 40+30*hv), R(1.6,3), op*0.9);
+  });
+  /* 雨樋の下の水垢 */
+  if(lv > .6){
+    s += '<path d="M'+f1(X(-1330))+' '+f1(Y(CM.gutter)+3)+' H'+f1(X(1330))+'" stroke="#33291a" stroke-opacity="'+Math.min(.30,.05+.06*lv).toFixed(2)+'" stroke-width="'+(3+2*lv).toFixed(1)+'"/>';
+    for(let i=0;i<Math.round(2+3*hv);i++){
+      const xx = R(X(-1300), X(1300));
+      s += '<path d="M'+f1(xx)+' '+f1(Y(CM.gutter)+4)+' V'+f1(Y(CM.gutter)+R(10,30+40*hv))+'" stroke="#33291a" stroke-opacity="'+R(.05,.14).toFixed(2)+'" stroke-width="'+R(1.5,3.5).toFixed(1)+'"/>';
+    }
+  }
+
+  /* ---- 全体の雨だれ・汚れの筋 ---- */
+  const nStreak = Math.round(2 + 8*e + 7*hv);
+  for(let i=0;i<nStreak;i++){
+    const left = rnd() < .5;
+    const x = left ? R(X(-1330), X(-500)) : R(X(500), X(1330));
+    const y0 = rnd() < .6 ? R(WB-2, WB+14) : R(BT-4, BT+36);
+    s += '<path d="M'+f1(x)+' '+f1(y0)+' q'+R(-2,2).toFixed(1)+' '+R(10,26).toFixed(1)+' '+R(-4,4).toFixed(1)+' '+R(24,70+60*hv).toFixed(1)+'" stroke="#4a3a24" stroke-opacity="'+R(.04,.12+.10*hv).toFixed(3)+'" stroke-width="'+R(1.6,4.6).toFixed(1)+'" fill="none" stroke-linecap="round"/>';
+  }
+  s += '<rect x="'+f1(X(-1260))+'" y="'+f1(WB+2)+'" width="'+f1(X(-600)-X(-1260))+'" height="'+f1(R(7,14))+'" fill="#43331e" opacity="'+(.05+.05*lv).toFixed(3)+'"/>';
+  s += '<rect x="'+f1(X(600))+'" y="'+f1(WB+2)+'" width="'+f1(X(1260)-X(600))+'" height="'+f1(R(7,14))+'" fill="#43331e" opacity="'+(.05+.05*lv).toFixed(3)+'"/>';
+
+  /* ---- 細かな錆斑（下回りほど多い） ---- */
+  const nRust = Math.round(2 + 5*e + 9*hv + 8*dv);
+  for(let i=0;i<nRust;i++){
+    const x = R(CS+18, CE-18);
+    const lower = rnd() < .55;
+    const y = lower ? R(BB-10, BOT-6) : R(WB, BB);
+    s += bloom(x, y, R(1.6, 3.4+5*hv), R(.14,.34)+.06*hv);
+  }
+
+  /* ---- サボ受け金具の錆 ---- */
+  if(lv > 1.3){
+    const sx = X(CM.plateL), sw = X(CM.plateL+CM.plateW)-sx;
+    s += '<rect x="'+(sx-10)+'" y="'+f1(Y(CM.plateTop+30))+'" width="'+(sw+20)+'" height="5" fill="#8a3a12" opacity="'+(.18+.09*hv).toFixed(2)+'"/>';
+    s += '<rect x="'+(sx-12)+'" y="'+f1(Y(CM.plateBot+4))+'" width="'+(sw+24)+'" height="6" fill="#8a3a12" opacity="'+(.16+.09*hv).toFixed(2)+'"/>';
+    for(let i=0;i<2+3*hv;i++){
+      const xx = R(sx, sx+sw);
+      s += '<path d="M'+f1(xx)+' '+f1(Y(CM.plateBot+6))+' q'+R(-2,2).toFixed(1)+' '+R(12,22).toFixed(1)+' '+R(-3,3).toFixed(1)+' '+R(20,50).toFixed(1)+'" stroke="#7d3411" stroke-opacity="'+(.12+.08*hv).toFixed(2)+'" stroke-width="'+R(1.6,3.4).toFixed(1)+'" fill="none" stroke-linecap="round"/>';
+    }
+  }
+
+  /* ---- 塗装の剥がれ・パッチ補修跡 ---- */
+  if(lv > 1.9){
+    const nP = Math.round(1 + 2*hv + 2*dv);
+    for(let i=0;i<nP;i++){
+      const w = R(8, 14+12*hv), h = R(4, 9+8*hv);
+      const x = R(CS+24, CE-24-w), y = R(BB-6, BOT-14-h);
+      const rot = R(-20, 20);
+      s += '<g transform="rotate('+rot.toFixed(1)+' '+f1(x+w/2)+' '+f1(y+h/2)+')">'
+         + '<path d="M'+f1(x)+' '+f1(y+h)+' l'+f1(w*.2)+' '+f1(-h)+' l'+f1(w*.55)+' '+f1(h*.15)+' l'+f1(w*.25)+' '+f1(h*.85)+' z" fill="#a08a6c" opacity="'+R(.22,.40).toFixed(2)+'"/>'
+         + '<path d="M'+f1(x)+' '+f1(y+h)+' l'+f1(w*.2)+' '+f1(-h)+'" stroke="#6e2f10" stroke-opacity=".40" stroke-width="1.4"/>'
+         + '<path d="M'+f1(x+w*.2)+' '+f1(y)+' l'+f1(w*.55)+' '+f1(h*.15)+'" stroke="#8a3a12" stroke-opacity=".30" stroke-width="1.1"/>'
+         + '</g>';
+    }
+    for(let i=0;i<Math.round(2*hv);i++){
+      const x = R(CS+40, CE-40), y = R(BB+6, BOT-16);
+      s += '<rect x="'+f1(x)+'" y="'+f1(y)+'" width="'+R(14,34)+'" height="'+R(8,16)+'" fill="'+(rnd()<.5 ? "#000" : "#fff")+'" opacity="'+R(.05,.10).toFixed(2)+'"/>';
+    }
+  }
+
+  /* ---- 激ボロボロ：大きな錆斑・塗装の捲れ・泥 ---- */
+  if(lv > 2.4){
+    for(let i=0;i<Math.round(2+2*dv);i++){
+      const x = R(CS+40, CE-40), y = R(BB-8, BOT-8);
+      s += bloom(x, y, R(8, 14+10*dv), R(.35,.55));
+      run(x, y+4, R(30, 80+40*dv), R(3,6), R(.16,.32));
+    }
+    s += '<rect x="'+f1(CS)+'" y="'+f1(BOT-30)+'" width="'+f1(CE-CS)+'" height="30" fill="#2a1e10" opacity="'+(.16+.06*dv).toFixed(2)+'"/>';
+  }
+
+  /* ---- 窓のくもり・水垢 ---- */
+  if(lv > 1.0){
+    s += '<g clip-path="url(#'+p+'glass)">';
+    s += '<rect x="'+f1(CS)+'" y="'+f1(Y(CM.winTop))+'" width="'+f1(CE-CS)+'" height="'+f1(WB-Y(CM.winTop))+'" fill="#cfd6d2" opacity="'+(.035+.026*lv).toFixed(3)+'"/>';
+    const nS = Math.round(2 + 3*hv + 4*dv);
+    for(let i=0;i<nS;i++){
+      const x = R(CS+30, CE-30), y = R(Y(CM.winTop)+10, WB-10);
+      s += '<ellipse cx="'+f1(x)+'" cy="'+f1(y)+'" rx="'+R(6,16).toFixed(1)+'" ry="'+R(12,28).toFixed(1)+'" fill="#e4ebe6" opacity="'+R(.04,.10+.05*dv).toFixed(2)+'"/>';
+    }
+    for(let i=0;i<Math.round(3*hv+5*dv);i++){
+      const x = R(CS+40, CE-40), y = R(Y(CM.winTop)+16, WB-16);
+      s += '<path d="M'+f1(x)+' '+f1(y)+' q'+R(-2,2).toFixed(1)+' '+R(6,12).toFixed(1)+' 0 '+R(10,20).toFixed(1)+'" stroke="#e8efec" stroke-opacity="'+R(.08,.18).toFixed(2)+'" stroke-width="'+R(1,2.2).toFixed(1)+'" fill="none"/>';
+    }
+    s += '</g>';
+  }
+
+  /* ---- 排障器・下回りの泥と錆 ---- */
+  if(lv > .6){
+    const skTop = BOT+1, skBot = Y(CM.skirtBot);
+    s += '<rect x="'+f1(X(-1376))+'" y="'+f1(skTop)+'" width="'+f1(1376*2*CAR_PX)+'" height="'+f1(skBot+26-skTop)+'" fill="#3a2c1a" opacity="'+(.05+.045*lv).toFixed(3)+'"/>';
+    if(lv > 1.6){
+      s += '<rect x="'+f1(X(-1320))+'" y="'+f1(skBot+4)+'" width="'+f1(1320*2*CAR_PX)+'" height="22" fill="#241a0e" opacity="'+(.16+.06*hv).toFixed(3)+'"/>';
+      for(let i=0;i<Math.round(2+3*hv);i++){
+        const x = R(X(-1366), X(1366));
+        s += bloom(x, R(skTop+6, skBot+14), R(2,6+3*hv), R(.12,.30));
+      }
+    }
+  }
+
+  return s;
 }
 
 /* ============================================================
@@ -3031,11 +3456,21 @@ function setView(v){
   renderStage();
 }
 
+function carSlotPct(c){
+  return {
+    left: mmX(CM.plateL)/660*100,
+    top: mmY(CM.plateTop)/880*100,
+    width: (CM.plateW*CAR_PX)/660*100
+  };
+}
+
 function renderCar(){
-  const c = CAR_DEF[state.car] || CAR_DEF["2400"];
+  const c = CAR_DEF[state.car] || CAR_DEF["900"];
   const body = $("carBody");
   if(!body) return;
-  body.innerHTML = carMarkup(c);
+  const face = state.face === "A" ? state.faces.A : state.faces.B;
+  const lv = (AGING_LV[agingLevel] !== undefined) ? AGING_LV[agingLevel] : 1;
+  body.innerHTML = carMarkup(c, lv, face);
   const sp = carSlotPct(c);
   const slot = $("carSlot");
   if(slot){
@@ -3188,8 +3623,8 @@ document.addEventListener("keydown", function(e){
 function boot(){
   buildLineTabs();
   renderChips();
-  try { state.car = localStorage.getItem("sabo.car") || "2400"; } catch(e){ state.car = "2400"; }
-  if(!CAR_DEF[state.car]) state.car = "2400";
+  try { state.car = localStorage.getItem("sabo.car") || "900"; } catch(e){ state.car = "900"; }
+  if(!CAR_DEF[state.car]) state.car = "900";
   buildCarChips();
   setView("plate");
   renderStage();
