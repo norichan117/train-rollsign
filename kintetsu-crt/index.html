@@ -71,6 +71,8 @@ a{color:#7cc4ff}
   border-bottom:1px solid #150c07;
 }
 .hdr-l{display:flex;align-items:baseline;gap:14px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
+.hdr-co{font-size:12px;font-weight:800;letter-spacing:.2em;color:#d8c39a;white-space:nowrap}
+.hdr-co:empty{display:none}
 .hdr-st{font-size:23px;font-weight:800;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 14px rgba(255,214,150,.42),0 1px 0 #000}
 .hdr-dir{font-size:15px;font-weight:700;color:#efe0c0;letter-spacing:.09em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 10px rgba(255,206,140,.32)}
 .hdr-dir b{font-weight:800;color:#fff4dd}
@@ -143,13 +145,16 @@ body.no-scan .scanlines{display:none}
 .pgroup button:hover{border-color:#5a5244}
 .pgroup button.sel{background:#3a2f16;border-color:#8a6a24;color:#ffd98a}
 .pgroup select{background:#1d1c19;color:#e6e0d4;border:1px solid #322f29;border-radius:8px;padding:8px 9px;font-size:12.5px;font-family:inherit;max-width:240px}
+.pgroup input[type=time]{background:#1d1c19;color:#e6e0d4;border:1px solid #322f29;border-radius:8px;padding:7px 9px;font-size:12.5px;font-family:inherit;color-scheme:dark}
 .hint{max-width:1000px;margin:14px auto 0;font-size:11.5px;line-height:1.8;color:#807a6d}
 
 /* ---------- カスタム編集 ---------- */
 .editor{max-width:1000px;margin:14px auto 0;background:linear-gradient(180deg,#16150f,#0d0d0c);border:1px solid #332f27;border-radius:14px;padding:14px 16px 16px}
 .editor[hidden]{display:none}
 .editor h3{margin:0 0 12px;font-size:12px;letter-spacing:.16em;color:#d9cfb8;font-weight:800}
+.edtop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:10px}
 .egrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.erow input[type=color]{width:46px;padding:2px;flex:0 0 46px}
 .ecol{background:#0d0d0b;border:1px solid #2a2722;border-radius:10px;padding:10px 12px 12px}
 .ecol h4{margin:0 0 9px;font-size:10.5px;letter-spacing:.16em;color:#c9a86a;font-weight:800}
 .erow{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
@@ -225,6 +230,7 @@ body.no-scan .scanlines{display:none}
   <div class="board" id="board">
     <div class="hdr">
       <div class="hdr-l">
+        <span class="hdr-co" id="hdrCo">近鉄</span>
         <span class="hdr-st" id="hdrStation">大阪難波</span>
         <span class="hdr-dir" id="hdrDir"></span>
       </div>
@@ -263,6 +269,11 @@ body.no-scan .scanlines{display:none}
     <button data-time="21:30">夜間</button>
     <button data-time="23:55">終電</button>
   </div>
+  <div class="pgroup"><h4>時刻を指定</h4>
+    <input id="timePick" type="time" value="07:45" step="60">
+    <button id="timeGo">この時刻で表示</button>
+    <button id="timeNow">現在時刻に戻す</button>
+  </div>
   <div class="pgroup"><h4>ダイヤ</h4>
     <button data-day="auto" class="sel">自動</button>
     <button data-day="weekday">平日</button>
@@ -293,12 +304,20 @@ body.no-scan .scanlines{display:none}
 </section>
 
 <div class="editor" id="customEditor" hidden>
-  <h3>カスタム編集：方向幕と同じように自由に組めます</h3>
+  <h3>カスタム編集：方向幕と同じように自由に組めます（近鉄以外の会社・駅もOK）</h3>
+  <div class="edtop">
+    <div class="erow"><label>鉄道会社名（空欄なら非表示）</label><input id="coName" maxlength="16" placeholder="近鉄"></div>
+    <div class="erow"><label>駅名</label><input id="coStation" maxlength="14" placeholder="大阪難波"></div>
+    <div class="erow"><label>方面案内</label><input id="coSub" maxlength="28" placeholder="近鉄奈良・名古屋・賢島 方面"></div>
+  </div>
+  <datalist id="typeList"></datalist>
   <div class="egrid">
     <div class="ecol">
       <h4>先発（1本目）</h4>
       <div class="erow"><label>発車時刻（例 16:21）</label><input id="c0time" inputmode="numeric" placeholder="16:21"></div>
-      <div class="erow"><label>種別</label><select id="c0type"></select></div>
+      <div class="erow"><label>種別（自由入力）</label>
+        <div class="two"><input id="c0type" list="typeList" maxlength="6" placeholder="特急"><input id="c0tc" type="color" value="#b9102a" title="種別の色"></div>
+      </div>
       <div class="erow"><label>行先駅名（例 上本町・大阪上本町・古市）</label><input id="c0dest" placeholder="上本町"></div>
       <div class="erow"><label>ローマ字（自動・手直し可）</label><input id="c0romaji" placeholder="UEHOMMACHI"></div>
       <div class="erow"><label>のりば（例 4）</label><input id="c0track" inputmode="numeric" placeholder="4"></div>
@@ -312,7 +331,9 @@ body.no-scan .scanlines{display:none}
     <div class="ecol">
       <h4>次発（2本目）</h4>
       <div class="erow"><label>発車時刻（例 16:23）</label><input id="c1time" inputmode="numeric" placeholder="16:23"></div>
-      <div class="erow"><label>種別</label><select id="c1type"></select></div>
+      <div class="erow"><label>種別（自由入力）</label>
+        <div class="two"><input id="c1type" list="typeList" maxlength="6" placeholder="特急"><input id="c1tc" type="color" value="#b9102a" title="種別の色"></div>
+      </div>
       <div class="erow"><label>行先駅名（例 奈良・古市・あべの橋）</label><input id="c1dest" placeholder="奈良"></div>
       <div class="erow"><label>ローマ字（自動・手直し可）</label><input id="c1romaji" placeholder="NARA"></div>
       <div class="erow"><label>のりば（例 1）</label><input id="c1track" inputmode="numeric" placeholder="1"></div>
@@ -1077,7 +1098,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       if (p.stops.indexOf(name) >= 0) return true;
       return inZone(ln, type, name);
     }
-    /* 「〇〇から各駅」の区間に入っているか（線区の端まで、zoneEnd があればそこまで） */
+    /* 「〇〇以遠各駅」の区間に入っているか（線区の端まで、zoneEnd があればそこまで） */
     function zoneOf(line, type) {
       const p = STOP_PATTERNS[line] && STOP_PATTERNS[line][type];
       if (!p || !p.allFrom) return null;
@@ -1110,19 +1131,42 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       return seq.filter(function (x, i) { return i === 0 || x.name !== seq[i - 1].name; });
     }
 
+    /* 終着駅（行先）は停車駅一覧の末尾に出さない（「〇〇以遠各駅」で終わる場合はそのまま） */
+    function dropTerminal(names, dest) {
+      const dz = String(dest || '').replace(/^近鉄/, '');
+      while (names.length) {
+        const last = String(names[names.length - 1] || '');
+        if (/以遠各駅$/.test(last)) break;
+        if (last.replace(/^近鉄/, '') !== dz) break;
+        names.pop();
+      }
+      return names;
+    }
     function list(boardKey, type, dest) {
       if (type === '普通' || type === '回送') return null;
       const from = KT.byBoard[boardKey].station;
       if (dest === '尼崎' || dest === '神戸三宮') {
+        /* 阪神なんば線：快速急行は桜川・ドーム前・九条・西九条に停車（伝法〜大物は通過）、
+           尼崎以西は武庫川・甲子園・今津・西宮・魚崎（芦屋は通過）。
+           準急・区間準急は阪神なんば線内の各駅にとまる */
+        const pre = (from === '大阪上本町') ? ['大阪難波'] : [];
+        if (type === '準急' || type === '区間準急') {
+          return { names: pre.concat(['桜川以遠各駅']), partial: false };
+        }
+        if (type === '快速急行') {
+          let names = pre.concat(['桜川', 'ドーム前', '九条', '西九条', '尼崎', '武庫川', '甲子園', '今津', '西宮', '魚崎']);
+          const cut = names.indexOf(dest);
+          if (cut >= 0) names = names.slice(0, cut);
+          return { names: names, partial: false };
+        }
         const arr = R.hanshin;
         const names = [];
-        const bit = { '区間準急': 1, '準急': 2, '急行': 4, '区間急行': 4, '快速急行': 8, '特急': 16 }[type] || 0;
-        const any = arr.some(function (x) { return x[1] & bit; });
+        const bit = { '急行': 4, '区間急行': 4, '特急': 16 }[type] || 0;
         for (let i = 0; i < arr.length; i++) {
-          if (!any || (arr[i][1] & bit)) names.push(arr[i][0]);
+          if (!bit || (arr[i][1] & bit)) names.push(arr[i][0]);
         }
-        if (dest === '神戸三宮') ['甲子園', '西宮', '芦屋', '神戸三宮'].forEach(function (n) { names.push(n); });
-        return { names: names.slice(1), partial: false };
+        if (dest === '神戸三宮') names.push('神戸三宮');
+        return { names: dropTerminal(names.slice(1), dest), partial: false };
       }
       let to = ALIAS[dest] || dest;
       if (dest === '国際会館') to = '京都';
@@ -1134,7 +1178,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const seq = seqOf(from, steps);
       /* 乗車駅は出さない */
       const rest = seq.slice(1);
-      /* 「〇〇から各駅」区間はまとめ、それ以外は停車駅だけを並べる */
+      /* 「〇〇以遠各駅」区間はまとめ、それ以外は停車駅だけを並べる */
       const names = [];
       let i = 0;
       while (i < rest.length) {
@@ -1144,8 +1188,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
           let j = i;
           while (j < rest.length && rest[j].line === e.line && inZone(e.line, type, rest[j].name)) j++;
           const run = j - i;
-          /* 「〇〇から各駅」は終点までの区間だけまとめる（本物の案内と同じ） */
-          if (run >= 4 && j === rest.length) names.push(e.name + 'から各駅');
+          /* 「〇〇以遠各駅」は終点までの区間だけまとめる（本物の案内と同じ） */
+          if (run >= 4 && j === rest.length) names.push(e.name + '以遠各駅');
           else for (let k = i; k < j; k++) names.push(rest[k].name);
           i = j;
           continue;
@@ -1153,7 +1197,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         if (isStop(e.line, type, e.name)) names.push(e.name);
         i++;
       }
-      return { names: names, partial: false };
+      return { names: dropTerminal(names, dest), partial: false };
     }
 
     function debugList(k, t, d) { return list(k, t, d); }
@@ -1188,21 +1232,29 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   }
 
   /* 四文字種別は方向幕（kintetsu-train）と同じ、ベタ塗り＋白抜きの割り組みで組む */
-  const SPLIT_TYPES = { '快速急行': 1, '区間急行': 1, '区間準急': 1, '区間快速': 1 };
+  /* 4文字種別も2文字と同じ色ベタ＋白文字の1行横並び（白抜きの分割表示は行わない） */
+  const SPLIT_TYPES = {};
 
-  function drawType(x, y, w, h, type, on) {
-    const st = TYPE_STYLE[type] || TYPE_STYLE['普通'];
+  function drawType(x, y, w, h, type, on, styleOverride) {
+    const st = styleOverride || TYPE_STYLE[type] || TYPE_STYLE['普通'];
     const a = (on === false) ? 0.14 : 1;
     sctx.globalAlpha = a; box(x, y, w, h, 14, st.bg, 'rgba(255,255,255,.5)', 2); sctx.globalAlpha = 1;
     const na = (on === false) ? 0.05 : 1;
     if (SPLIT_TYPES[type]) { drawTypeSplit(x, y, w, h, type, st, na); return; }
-    /* 二文字の種別は英字表記の上の帯いっぱいに大きく組む */
+    /* 種別名は英字表記の上の帯いっぱいに、横並び1行で組む。4文字は平体（長体）で枠に収める */
     const len = Math.max(1, String(type).length);
-    const capH = h * 0.64;
-    const ns = Math.max(8, Math.round(capH / DOT));
+    const baseNs = Math.max(8, Math.round(h * 0.64 / DOT));
     const maxW = Math.min(w - 16, Math.round(w * 0.86));
-    let sxw = Math.min(1, maxW / (len * ns * DOT));
-    if (sxw < 0.66) sxw = 0.66;
+    const customType = !!styleOverride && !TYPE_STYLE[type];
+    /* 4文字種別は高さを少し下げて1行横並びに収める（潰れた長体にしない） */
+    const minSX = len >= 4 ? 0.82 : (customType ? 0.50 : 0.66);
+    let ns = baseNs, sxw = 1;
+    while (ns > 8) {
+      sxw = Math.min(1, maxW / (len * ns * DOT));
+      if (sxw >= minSX) break;
+      ns--;
+    }
+    if (sxw < minSX) sxw = minSX;
     tMidSX(x + w / 2, y + h * 0.395, type, ns, '#ffffff', na, true, sxw);
     const es = fitSize(st.en, 8, w - 18, true);
     tMid(x + w / 2, y + h * 0.83, st.en, es, '#fff6e0', na * 0.96, true);
@@ -1336,7 +1388,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   function drawTrainRows(t, y, bh, geo, on) {
     if (!t) return;
-    drawType(geo.tx, y, geo.tw, bh, t.type, on);
+    let tstyle = null;
+    if (t.typeColor) {
+      const base = TYPE_STYLE[t.type];
+      tstyle = base ? Object.assign({}, base, { bg: t.typeColor }) : { bg: t.typeColor, en: '' };
+    }
+    drawType(geo.tx, y, geo.tw, bh, t.type, on, tstyle);
     drawDest(geo.dx, y, geo.dw, bh, t.dest, on, t.romaji);
     drawTrack(geo.kx, y, geo.kw, bh, t.track || t.platform, on);
   }
@@ -1416,10 +1473,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const y2 = top + h1 + b1 + gap;
       drawHeader(y2, '次発', 'DEP.2nd', f.trains[1] ? f.trains[1].time : '--:--', false, x, w, h2);
       drawTrainRows(f.trains[1], y2 + h2, b2, geo);
-      /* 下部の案内（先着・連絡案内があれば先に出す） */
-      if (f.note) {
-        tMid(480, 630, f.note, fitSize(f.note, 10, 860, true), C.amber, 1, true);
-      } else if (f.message) {
+      /* 案内コメント（先着・連絡）は次発の下には出さない。先発の画面（1列車＋停車駅）だけで見せる */
+      if (f.message) {
         const my = f.subMessage ? 628 : 648;
         const ms = fitSize(f.message, 11, 860, true);
         tMid(480, my, f.message, ms, f.messageColor, 1, true);
@@ -1648,12 +1703,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     return STOPS.list(boardKey, t.type, t.dest);
   }
 
-  /* 優等列車：終点まで先着／普通・準急：後続の優等に連絡する待避駅 */
+  /* 優等列車：先着案内は出さない／普通・準急・区間準急：後続の優等に連絡する待避駅だけ案内する */
   function guideFor(boardKey, lead, followers) {
     if (!lead) return '';
+    /* 先着・連絡案内は普通・準急・区間準急のときだけ（特急・快速急行・急行・区間急行などには出さない） */
+    if (lead.type !== '普通' && lead.type !== '準急' && lead.type !== '区間準急') return '';
     const r = TYPE_RANK[lead.type];
     if (r == null || r < 0) return '';
-    if (r >= 3) return lead.dest ? (lead.dest.replace(/^近鉄/, '') + 'まで先に着きます') : '';
     const sp = stopsOf(boardKey, lead);
     const names = (sp && sp.names) ? sp.names : null;
     if (!names || names.length < 3) return '';
@@ -1663,9 +1719,9 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       if (f.dep - lead.dep > 22 * 60000) continue;
       const fs = stopsOf(boardKey, f);
       if (!fs || !fs.names) continue;
-      const fsNames = fs.names.map(function (x) { return String(x).replace(/から各駅$/, ''); });
+      const fsNames = fs.names.map(function (x) { return String(x).replace(/以遠各駅$/, ''); });
       for (let k = 1; k < names.length - 1; k++) {
-        const n = String(names[k]).replace(/から各駅$/, '');
+        const n = String(names[k]).replace(/以遠各駅$/, '');
         if (!OVERTAKE.has(n)) continue;
         if (f.type === '特急' && !LTD_STOPS.has(n)) continue;
         if (fsNames.indexOf(n) < 0) continue;
@@ -1686,7 +1742,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (state.custom) {
       list = state.custom.trains.map(function (c, i) {
         return {
-          id: 'cu' + i, h: c.h, m: c.m, type: c.type, dest: c.dest, name: '', platform: c.track,
+          id: 'cu' + i, h: c.h, m: c.m, type: c.type, typeColor: c.typeColor, dest: c.dest, name: '', platform: c.track,
           note: '', romaji: c.romaji, guide: c.guide,
           stopsNames: c.stops ? parseStops(c.stops) : null,
           dep: sd.baseMs + (c.h * 60 + c.m) * 60000
@@ -1709,6 +1765,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (td && td.textContent !== dayTxt) td.textContent = dayTxt;
 
     const lead = list[0];
+    state.lastLead = lead ? lead.id : null;
     if (nowMs - state.msgAt > 6000) { state.msgAt = nowMs; state.msgIndex = (state.msgIndex + 1) % GENERAL.length; }
     const msg = messageOf(lead, nowMs);
     const show = !msg.period || Math.floor(nowMs / msg.period) % 2 === 0;
@@ -1717,6 +1774,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       ? (Math.floor(nowMs / 7500) % 2 === 0 ? 'two' : 'stops')
       : state.mode;
     if (state.departing) mode = 'two';
+    shownMode = mode;
 
     const leadStop = lead ? stopsOf(state.board, lead) : null;
     let guide = lead ? (lead.guide || '') : '';
@@ -1742,7 +1800,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         const d = short ? shortDest(t.dest) : t.dest;
         const rj = t.romaji != null ? t.romaji
           : (short ? (SHORT_ROMAJI[d] || autoRomaji(d)) : (ROMAJI[t.dest] || autoRomaji(t.dest)));
-        return { type: t.type, time: fmtTime(t.h, t.m), dest: d, track: t.platform, romaji: rj };
+        return { type: t.type, typeColor: t.typeColor, time: fmtTime(t.h, t.m), dest: d, track: t.platform, romaji: rj };
       })
     };
     const key = JSON.stringify(f);
@@ -1778,9 +1836,16 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   }
   function setHeader(b) {
     const m = String(b.label).match(/^(.*?)番のりば[　 ]*(.*)$/);
+    $('#hdrCo').textContent = '近鉄';
     $('#hdrStation').textContent = b.station;
     $('#hdrDir').textContent = m ? (m[2].replace(/方面$/, '') + ' 方面') : b.label;
     $('#hdrTrack').textContent = m ? m[1].replace(/地下/, '') : b.platforms.join('・');
+  }
+  function paintCustomHeader() {
+    if (!state.custom) return;
+    $('#hdrCo').textContent = state.custom.company || '';
+    $('#hdrStation').textContent = state.custom.station || 'カスタム';
+    $('#hdrDir').textContent = state.custom.sub || '';
   }
   function selectBoard(key) {
     state.board = key;
@@ -1902,6 +1967,34 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       lastKey = ''; loop();
     });
   });
+  /* 時刻を指定（HH:MM） */
+  function goPickedTime() {
+    const el = $('#timePick');
+    const v = String(el && el.value || '').split(':');
+    if (v.length < 2 || v[0] === '') return;
+    document.querySelectorAll('[data-time]').forEach(x => x.classList.remove('sel'));
+    if ($('#timeGo')) $('#timeGo').classList.add('sel');
+    setSimTime(+v[0], +v[1]);
+  }
+  if ($('#timeGo')) $('#timeGo').addEventListener('click', goPickedTime);
+  if ($('#timeNow')) $('#timeNow').addEventListener('click', resetTime);
+
+  /* 盤面タップで即座に表示を進める（2列車表示 ⇄ 1列車＋停車駅、停車駅からは次の便へ） */
+  let shownMode = 'two';
+  cv.style.cursor = 'pointer';
+  cv.title = 'タップで次の表示へ';
+  cv.addEventListener('click', function () {
+    if (shownMode === 'two') {
+      state.mode = 'stops';
+    } else {
+      const lead = state.lastLead;
+      if (lead && !state.custom) state.suppressed.add(lead);
+      state.mode = 'two';
+      state.departing = null;
+    }
+    paintMode(); lastKey = ''; loop();
+  });
+
   function paintMode() {
     const b = $('#modeBtn');
     b.textContent = state.mode === 'auto' ? '交互（2列車／停車駅）' : (state.mode === 'two' ? '2列車表示' : '1列車＋停車駅');
@@ -1931,21 +2024,27 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   const TYPE_ORDER = ['特急', '快速急行', '急行', '区間急行', '準急', '区間準急', '普通', '回送'];
   const LINK_ORDER = ['快速急行', '急行', '区間急行', '特急', '準急'];
   function fillTypeSelects() {
-    ['c0type', 'c1type'].forEach(function (id) {
-      const sel = $('#' + id); if (!sel) return;
-      sel.innerHTML = TYPE_ORDER.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
-    });
+    const tl = $('#typeList');
+    if (tl) tl.innerHTML = TYPE_ORDER.map(function (t) { return '<option value="' + t + '"></option>'; }).join('');
     ['c0ltype', 'c1ltype'].forEach(function (id) {
       const sel = $('#' + id); if (!sel) return;
       sel.innerHTML = LINK_ORDER.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
     });
+    for (const i of [0, 1]) {
+      const t = $('#c' + i + 'type'), c = $('#c' + i + 'tc');
+      if (t && c) t.addEventListener('input', function () {
+        const st = TYPE_STYLE[t.value.trim()];
+        if (st) c.value = st.bg;
+      });
+    }
   }
   function readCustomForm(i) {
     const v = function (k) { const el = $('#c' + i + k); return el ? el.value : ''; };
     const tp = parseHHMM(v('time')) || { h: 0, m: 0 };
     return {
       h: tp.h, m: tp.m,
-      type: v('type') || '普通',
+      type: v('type').trim() || '普通',
+      typeColor: v('tc') || (TYPE_STYLE[v('type').trim()] ? TYPE_STYLE[v('type').trim()].bg : '#b9102a'),
       dest: v('dest').trim(),
       romaji: v('romaji').trim(),
       track: v('track').trim() || '1',
@@ -1957,6 +2056,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const set = function (k, val) { const el = $('#c' + i + k); if (el) el.value = val == null ? '' : val; };
     set('time', pad2(c.h) + ':' + pad2(c.m));
     set('type', c.type); set('dest', c.dest); set('romaji', c.romaji);
+    set('tc', c.typeColor || (TYPE_STYLE[c.type] ? TYPE_STYLE[c.type].bg : '#b9102a'));
     set('track', c.track); set('stops', c.stops); set('note', c.guide || '');
   }
   function fillCustomForm() {
@@ -1964,10 +2064,10 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     for (let i = 0; i < 2; i++) {
       if (state.custom && state.custom.trains[i]) { writeCustomForm(i, state.custom.trains[i]); continue; }
       const t = list[i] || list[0];
-      if (!t) { writeCustomForm(i, { h: 0, m: 0, type: '普通', dest: '', romaji: '', track: '', stops: '', guide: '' }); continue; }
+      if (!t) { writeCustomForm(i, { h: 0, m: 0, type: '普通', typeColor: '#173a99', dest: '', romaji: '', track: '', stops: '', guide: '' }); continue; }
       const sp = STOPS.list(state.board, t.type, t.dest);
       writeCustomForm(i, {
-        h: t.h, m: t.m, type: t.type, dest: t.dest,
+        h: t.h, m: t.m, type: t.type, typeColor: (TYPE_STYLE[t.type] || {}).bg || '#173a99', dest: t.dest,
         romaji: ROMAJI[t.dest] || autoRomaji(t.dest),
         track: String(t.platform || ''),
         stops: (sp && sp.names) ? sp.names.join('、') : '各駅にとまります',
@@ -1983,13 +2083,24 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (ap) { ap.textContent = on ? 'カスタム表示中（再反映）' : '表示に反映'; ap.classList.toggle('on', on); }
   }
   function applyCustom() {
-    state.custom = { trains: [readCustomForm(0), readCustomForm(1)] };
+    state.custom = {
+      company: ($('#coName') ? $('#coName').value.trim() : ''),
+      station: ($('#coStation') ? $('#coStation').value.trim() : ''),
+      sub: ($('#coSub') ? $('#coSub').value.trim() : ''),
+      trains: [readCustomForm(0), readCustomForm(1)]
+    };
+    paintCustomHeader();
+    if ($('#coName')) $('#coName').value = state.custom.company;
+    if ($('#coStation')) $('#coStation').value = state.custom.station;
+    if ($('#coSub')) $('#coSub').value = state.custom.sub;
     state.test = null; state.departing = null; state.fired = new Set(); state.suppressed = new Set();
     state.msgIndex = 0;
     paintCustom(); lastKey = ''; loop();
   }
   function clearCustom() {
     state.custom = null; state.test = null; state.departing = null;
+    const b = KT.byBoard[state.board];
+    if (b) setHeader(b);
     state.fired = new Set(); state.suppressed = new Set();
     paintCustom(); lastKey = ''; loop();
   }
@@ -1999,7 +2110,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const ed = $('#customEditor');
       const open = ed.hidden;
       ed.hidden = !open;
-      if (open) fillCustomForm();
+      if (open) {
+        const b = KT.byBoard[state.board];
+        if ($('#coName')) $('#coName').value = state.custom ? (state.custom.company || '') : '近鉄';
+        if ($('#coStation')) $('#coStation').value = state.custom ? (state.custom.station || '') : (b ? b.station : '');
+        if ($('#coSub')) $('#coSub').value = state.custom ? (state.custom.sub || '') : (b ? b.label : '');
+        fillCustomForm();
+      }
     });
     $('#customClose').addEventListener('click', function () { $('#customEditor').hidden = true; });
     $('#customApply').addEventListener('click', applyCustom);
