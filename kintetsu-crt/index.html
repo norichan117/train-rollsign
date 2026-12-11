@@ -460,6 +460,8 @@ const KT = (() => {
   });
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   function pad2(n) { return String(n).padStart(2, '0'); }
+  /* 発車時刻は1桁の時に頭の0を付けない（7:09） */
+  function fmtTime(h, m) { return String(h % 24) + ':' + pad2(m); }
 
   function tokyoParts(ms) {
     const p = {};
@@ -487,7 +489,7 @@ const KT = (() => {
   }
 
   function depMs(t, baseMs) { return baseMs + (t.h * 60 + t.m) * 60000; }
-  function hhmm(t) { return pad2(t.h % 24) + ':' + pad2(t.m); }
+  function hhmm(t) { return fmtTime(t.h, t.m); }
 
   function upcoming(board, dayType, nowMs, count, dwellMs) {
     const sd = serviceDay(nowMs, dayType);
@@ -729,6 +731,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   'use strict';
   const $ = s => document.querySelector(s);
   const pad2 = n => String(n).padStart(2, '0');
+  /* 発車時刻は1桁の時に頭の0を付けない（7:09） */
+  const fmtTime = (h, m) => String(h % 24) + ':' + pad2(m);
 
   const cv = $('#screen'), ctx = cv.getContext('2d');
   const W = 960, H = 720, DOT = 3, GW = W / DOT, GH = H / DOT, TAU = Math.PI * 2;
@@ -802,7 +806,9 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const c = document.createElement('canvas');
     c.width = w * SS; c.height = size * SS;
     const g = c.getContext('2d');
-    g.font = (bold ? '700 ' : '600 ') + Math.round(size * SS * 1.04) + 'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
+    /* 大きな数字は太めのウェイトで、実物のドット数字らしい肉太さにする */
+    const wt = bold ? ((size >= 20 && ch >= '0' && ch <= '9') ? '800 ' : '700 ') : '600 ';
+    g.font = wt + Math.round(size * SS * 1.04) + 'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
@@ -897,6 +903,31 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     let s = size;
     while (s > 6 && measure(str, s, bold) * DOT > maxWpx) s--;
     return s;
+  }
+
+  /* 番線の数字・時刻の数字は全角幅（セルいっぱい）のドット数字で組む */
+  const TP_CELL = 0.63;            /* 番線数字1字のセル幅（文字の高さに対する比） */
+  const TP_SX = TP_CELL / 0.54;    /* 半角のドット数字を全角幅に広げる率 */
+  const T_DIG_CELL = 0.70, T_COLON_CELL = 0.46;
+  const T_SX = T_DIG_CELL / 0.54;
+  function timeCell(ch, size) {
+    return (ch === ':' ? T_COLON_CELL : (ch === '-' ? 0.55 : (ch === ' ' ? 0.5 : T_DIG_CELL))) * size * DOT;
+  }
+  function timeWidth(str, size) {
+    let t = 0;
+    for (const ch of String(str == null ? '' : str)) t += timeCell(ch, size);
+    return t;
+  }
+  function drawTime(cxPx, cyPx, str, size, color, alpha, bold) {
+    str = String(str == null ? '' : str);
+    if (!str) return;
+    let px = cxPx - timeWidth(str, size) / 2;
+    for (const ch of str) {
+      const cell = timeCell(ch, size);
+      if (ch === ':') tMid(px + cell / 2, cyPx, ch, size, color, alpha, bold);
+      else if (ch !== ' ') tMidSX(px + cell / 2, cyPx, ch, size, color, alpha, bold, T_SX);
+      px += cell;
+    }
   }
 
   /* ================= 枠と箱 ================= */
@@ -1165,10 +1196,16 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     sctx.globalAlpha = a; box(x, y, w, h, 14, st.bg, 'rgba(255,255,255,.5)', 2); sctx.globalAlpha = 1;
     const na = (on === false) ? 0.05 : 1;
     if (SPLIT_TYPES[type]) { drawTypeSplit(x, y, w, h, type, st, na); return; }
-    const ns = fitSize(type, 25, w - 26, true);
-    tMid(x + w / 2, y + h * 0.43, type, ns, '#ffffff', na, true);
+    /* 二文字の種別は英字表記の上の帯いっぱいに大きく組む */
+    const len = Math.max(1, String(type).length);
+    const capH = h * 0.64;
+    const ns = Math.max(8, Math.round(capH / DOT));
+    const maxW = Math.min(w - 16, Math.round(w * 0.86));
+    let sxw = Math.min(1, maxW / (len * ns * DOT));
+    if (sxw < 0.66) sxw = 0.66;
+    tMidSX(x + w / 2, y + h * 0.395, type, ns, '#ffffff', na, true, sxw);
     const es = fitSize(st.en, 8, w - 18, true);
-    tMid(x + w / 2, y + h * 0.79, st.en, es, '#fff6e0', na * 0.96, true);
+    tMid(x + w / 2, y + h * 0.83, st.en, es, '#fff6e0', na * 0.96, true);
   }
 
   /* 快速急行：左にベタ塗り＋白文字「快速」／右に白地＋色文字縦書きの「急行」
@@ -1263,8 +1300,20 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const la = (on === false) ? 0.16 : 1;
     const ta = (on === false) ? 0.05 : 1;
     sctx.globalAlpha = la; box(x, y, w, h, 14, '#05070a', C.soft, 3.2); sctx.globalAlpha = 1;
-    const s = fitSize(String(num), 44, w - 26, true);
-    tMid(x + w / 2, y + h / 2 + 2, String(num), s, C.white, ta, true);
+    /* のりばの数字は全角のドット数字。枠の高さいっぱい（86%）まで大きく組む */
+    const str = String(num == null ? '' : num);
+    const n = Math.max(1, str.length);
+    let s = Math.max(8, Math.round(h * 0.86 / DOT));
+    const maxW = Math.min(w - 10, Math.round(w * 0.74));
+    while (s > 8 && n * Math.round(TP_CELL * s) * DOT > maxW) s--;
+    const cellW = Math.round(TP_CELL * s) * DOT;
+    const totalW = cellW * n;
+    const cy = y + h / 2 - 3;
+    let px = x + (w - totalW) / 2;
+    for (const ch of str) {
+      tMidSX(px + cellW / 2, cy, ch, s, C.white, ta, true, TP_SX);
+      px += cellW;
+    }
   }
 
   function drawHeader(y, label, labelEn, time, showTrack, x, w, h, on) {
@@ -1272,8 +1321,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const a = (on === false) ? 0.10 : 1;
     tLeft(x, y + h * 0.34, label, 16, label === '先発' ? C.red : C.green, a, true);
     tLeft(x + 2, y + h * 0.82, labelEn, 5, label === '先発' ? C.red : C.green, a * 0.95, true);
-    const ts = fitSize(time, 26, 300, true);
-    tMid(x + w / 2, y + h * 0.50, time, ts, C.white, a, true);
+    /* 時刻は全角幅のドット数字で、先発・次発より大きく */
+    let ts = Math.round(h * 0.96 / DOT);
+    if (ts > 32) ts = 32;
+    if (ts < 24) ts = 24;
+    while (ts > 10 && timeWidth(time, ts) > 470) ts--;
+    drawTime(x + w / 2, y + h * 0.50, time, ts, C.white, a, true);
     if (showTrack) {
       tRight(x + w, y + h * 0.30, 'のりば', 9, C.pale, 0.98, true);
       tRight(x + w, y + h * 0.66, 'TRACK', 7, C.pale, 0.9, true);
@@ -1688,7 +1741,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         const d = short ? shortDest(t.dest) : t.dest;
         const rj = t.romaji != null ? t.romaji
           : (short ? (SHORT_ROMAJI[d] || autoRomaji(d)) : (ROMAJI[t.dest] || autoRomaji(t.dest)));
-        return { type: t.type, time: pad2(t.h % 24) + ':' + pad2(t.m), dest: d, track: t.platform, romaji: rj };
+        return { type: t.type, time: fmtTime(t.h, t.m), dest: d, track: t.platform, romaji: rj };
       })
     };
     const key = JSON.stringify(f);
