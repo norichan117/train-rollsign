@@ -2012,7 +2012,7 @@ const KT = (() => {
     state.departing = null;
     state.suppressed = new Set();
     state.fired = new Set();
-    state.lastIds = '';
+    state.lastIds = '#';
     state.holdUntil = 0;
     $('#stName').textContent = c.station || 'カスタム';
     $('#stSub').textContent = c.sub || '';
@@ -2032,7 +2032,7 @@ const KT = (() => {
     state.departing = null;
     state.suppressed = new Set();
     state.fired = new Set();
-    state.lastIds = '';
+    state.lastIds = '#';
     state.holdUntil = 0;
     const b = KT.byBoard[state.board];
     if (b) { $('#stName').textContent = b.station; $('#stSub').textContent = b.label; }
@@ -2097,7 +2097,7 @@ const KT = (() => {
     state.departing = null;
     state.suppressed = new Set();
     state.fired = new Set();
-    state.lastIds = '';
+    state.lastIds = '#';
     state.holdUntil = 0;
     const b = KT.byBoard[key];
     const bs = $('#bdSel');
@@ -2188,7 +2188,7 @@ const KT = (() => {
     if (!t) return;
     state.test = { id: t.id, dep: now() + seconds * 1000 };
     state.departing = null;
-    state.lastIds = '';
+    state.lastIds = '#';
     if (state.sound && seconds > 3) {
       KT.AudioSys.approachChime();
     }
@@ -2206,13 +2206,13 @@ const KT = (() => {
     state.departing = null;
     state.suppressed = new Set();
     state.fired = new Set();
-    state.lastIds = '';
+    state.lastIds = '#';
     state.holdUntil = 0;
     tick();
   }
   function resetTime() {
     state.offset = 0; state.test = null; state.departing = null;
-    state.suppressed = new Set(); state.fired = new Set(); state.lastIds = '';
+    state.suppressed = new Set(); state.fired = new Set(); state.lastIds = '#';
     state.holdUntil = 0;
     tick();
   }
@@ -2238,7 +2238,7 @@ const KT = (() => {
       document.querySelectorAll('[data-rows]').forEach(x => x.classList.remove('sel'));
       b.classList.add('sel');
       state.rows = +b.getAttribute('data-rows');
-      state.lastIds = '';
+      state.lastIds = '#';
       buildRows();
       tick();
     });
@@ -2248,7 +2248,7 @@ const KT = (() => {
       document.querySelectorAll('[data-dest]').forEach(x => x.classList.remove('sel'));
       b.classList.add('sel');
       state.destShort = b.getAttribute('data-dest') === 'short';
-      state.lastIds = '';
+      state.lastIds = '#';
       tick();
     });
   });
@@ -2259,7 +2259,7 @@ const KT = (() => {
       const v = b.getAttribute('data-day');
       state.dayOverride = v === 'auto' ? null : v;
       state.fired = new Set();
-      state.lastIds = '';
+      state.lastIds = '#';
       tick();
     });
   });
