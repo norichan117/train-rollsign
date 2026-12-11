@@ -682,6 +682,7 @@
 const W = 450, H = 585;                 // 板の寸法（10px = 1cm）
 const FX0 = 19, FY0 = 19, FX1 = 431, FY1 = 566;  // 白縁の内側（約2cm）
 const BH = Math.round(H * 0.258);       // 種別帯の高さ（実物 約15cm）
+const SX = 1.06;                        // 実物の看板文字はやや横広（字形の縦横比を実物に寄せる）
 
 const ENAMEL = "#eee7d4";
 const ENAMEL_HI = "#f8f3e3";
@@ -1279,8 +1280,6 @@ const FONT_DEF = {
   maru:  { fam:"'SaboMaru','Hiragino Sans','Yu Gothic',sans-serif", wt:900 },
   gothic:{ fam:"'RSG','Hiragino Sans','Yu Gothic',sans-serif", wt:900 }
 };
-// 実物の看板文字はやや横広。フォントの縦横比を実物に寄せる
-const SX = 1.06;
 
 function drawChar(ctx, ch, cx, cy, size, m, ink, idx, sy){
   if(!ch) return;
