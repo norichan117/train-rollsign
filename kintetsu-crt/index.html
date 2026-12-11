@@ -968,6 +968,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         const idxTo = arr.findIndex(x => x[0] === st.to);
         if (idxFrom < 0 || idxTo < 0) { push(clean(st.to)); continue; }
         const dir = idxTo > idxFrom ? 1 : -1;
+        /* 乗換駅（この区間の入口）がその種別の停車駅なら並べる */
+        if (all || (arr[idxFrom][1] & bit)) push(clean(st.from));
         for (let i = idxFrom + dir; i !== idxTo; i += dir) {
           if (all || (arr[i][1] & bit)) push(clean(arr[i][0]));
         }
