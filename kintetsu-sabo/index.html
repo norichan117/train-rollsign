@@ -912,7 +912,7 @@ function geomOf(m){
   return { top:top, bot:bot, cy:cy, rx:rx, ry:ry, bandH:bandH };
 }
 
-function daiyaR(g){ return { rxx: W * 0.425, ryy: Math.min((g.bot - g.top) * 0.52, H * 0.455) }; }
+function daiyaR(g){ return { rxx: W * 0.425, ryy: Math.min((g.bot - g.top) * 0.50, H * 0.44) }; }
 
 function shapePath(ctx, m, g){
   const p = m.patName;
