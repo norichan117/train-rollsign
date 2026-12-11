@@ -1346,6 +1346,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   function drawFrame(f) {
     drawGeneral(f);
+    /* ---- 運転終了後（次の列車がない） ---- */
+    if (!f.trains[0]) {
+      tMid(480, 286, '本日の運転は終了しました', 15, C.amber, 1, true);
+      tMid(480, 348, f.subMessage || 'またのご利用をお待ちしております', 9, C.pale, 0.92, true);
+      return;
+    }
     /* ---- 2列車表示 ---- */
     if (f.mode === 'two') {
       const x = 24, w = 912;
