@@ -1281,11 +1281,12 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       tMid(cx, c1, p.pre.charAt(0), preSize, C.white, ta, true);
       tMid(cx, c1 + preSize * DOT * 1.10, p.pre.charAt(1), preSize, C.white, ta, true);
     }
-    /* 二〜三文字は字間を広げて枠幅いっぱいに見せる */
+    /* 二文字の駅名は「奈　良」のように文字1字分近く間を空ける（実物写真の「古　市」「天　理」と同じ）。
+       前置き小文字があるときは枠が狭いので控えめ、三文字以上は従来どおり */
     const nameW = measure(p.main, size, true) * DOT;
-    const gapMax = size * DOT * (n <= 2 ? 0.16 : (n === 3 ? 0.20 : 0.14));
+    const gapEm = n <= 2 ? (p.pre ? 0.26 : 0.32) : (n === 3 ? 0.20 : 0.14);
     let gap = 0;
-    if (n > 1) gap = Math.max(0, Math.min(gapMax, (availW * 0.96 - nameW) / (n - 1)));
+    if (n > 1) gap = Math.max(0, Math.min(size * DOT * gapEm, (availW * 0.96 - nameW) / (n - 1)));
     const totalW = nameW + gap * (n - 1);
     drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap);
     const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
