@@ -2999,7 +2999,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         const d = short ? shortDest(t.dest) : t.dest;
         const rj = t.romaji != null ? t.romaji
           : (short ? (SHORT_ROMAJI[d] || autoRomaji(d)) : (ROMAJI[t.dest] || autoRomaji(t.dest)));
-        return { type: t.type, typeColor: t.typeColor, num: t.num, time: fmtTime(t.h, t.m), dest: d, track: t.platform, romaji: rj };
+        return { type: t.type, typeColor: t.typeColor, num: t.num, name: t.name, time: fmtTime(t.h, t.m), dest: d, track: t.platform, romaji: rj };
       })
     };
     const key = JSON.stringify(f);

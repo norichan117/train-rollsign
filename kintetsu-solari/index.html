@@ -2340,7 +2340,8 @@ const KT = (() => {
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
     const nm = (effType === '特急' || effType === '通勤特急') ? trainName(t) : '';
-    const jrNum = (nm && t && t.num && !SHINK[effType]) ? String(t.num).trim() : '';
+    const isShink = /^(のぞみ|ひかり|こだま|みずほ|さくら|はやぶさ|やまびこ|なすの|つばさ|とき|たにがわ|かがやき|はくたか|あさま)$/.test(effType);
+    const jrNum = (nm && t && t.num && !isShink) ? String(t.num).trim() : '';
     if (jrNum || (nm && /^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと)/.test(nm))) {
       const lbl = nm + (jrNum ? ' ' + jrNum : '');
       const inner = BADGE_W - 16;
