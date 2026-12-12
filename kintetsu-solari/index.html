@@ -2249,7 +2249,11 @@ const KT = (() => {
         '<div class="body" style="font-size:' + fit.fs + 'px;line-height:' + fit.lh + '">' + body + '</div>' +
         advHTML(adv) + '</div>';
     }
-    if (t.type === '普通' || state.board === 'tennoji-loop-out' || state.board === 'zeze-up') {
+    if (state.board === 'zeze-up' && !t.custom) {
+      const restAdv = baseAdv;
+      return '<div class="cn nt all" style="' + bg + '"><span class="alltxt" style="display:flex;flex-direction:column;gap:3px"><span>各駅にとまります</span><span>高槻から快速</span></span>' + advHTML(restAdv) + '</div>';
+    }
+    if (t.type === '普通' || state.board === 'tennoji-loop-out') {
       return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">各駅にとまります</span>' + advHTML(adv) + '</div>';
     }
     const st = stopsFor(state.board, t);
@@ -2500,6 +2504,73 @@ const KT = (() => {
       { type: 'のぞみ', num: '25', dest: '博多', platform: '22' },
       { type: 'ひかり', num: '509', dest: '岡山', platform: '20' },
       { type: 'こだま', num: '847', dest: '博多', platform: '21' }
+    ],
+    shinkansen_east: [
+      { type: 'はやぶさ', num: '1', dest: '新函館・秋田', platform: '21' },
+      { type: 'やまびこ', num: '51', dest: '盛岡', platform: '21' },
+      { type: 'なすの', num: '251', dest: '郡山', platform: '21' },
+      { type: 'つばさ', num: '121', dest: '新庄', platform: '22' },
+      { type: 'とき', num: '301', dest: '新潟', platform: '20' },
+      { type: 'たにがわ', num: '401', dest: '越後湯沢', platform: '20' },
+      { type: 'かがやき', num: '501', dest: '敦賀', platform: '20' },
+      { type: 'はくたか', num: '551', dest: '金沢', platform: '20' },
+      { type: 'あさま', num: '601', dest: '長野', platform: '20' }
+    ],
+    jrwest: [
+      { type: '新快速', dest: '姫路', platform: '5' },
+      { type: '新快速', dest: '米原', platform: '8' },
+      { type: '快速', dest: '網干', platform: '6' },
+      { type: '快速', dest: '野洲', platform: '9' },
+      { type: '大和路快速', dest: '奈良', platform: '1' },
+      { type: '関空快速', dest: '関西空港', platform: '1' },
+      { type: '紀州路快速', dest: '和歌山', platform: '1' },
+      { type: '普通', dest: '京都', platform: '7' },
+      { type: '普通', dest: '西明石', platform: '6' },
+      { type: '特急', dest: '関西空港', platform: '11' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    jreast: [
+      { type: '中央特快', dest: '高尾', platform: '12' },
+      { type: '青梅特快', dest: '青梅', platform: '12' },
+      { type: '快速', dest: '東京', platform: '7' },
+      { type: '快速', dest: '大宮', platform: '3' },
+      { type: '快速', dest: '大船', platform: '6' },
+      { type: '普通', dest: '渋谷・品川方面', platform: '14' },
+      { type: '普通', dest: '池袋・上野方面', platform: '15' },
+      { type: '特別快速', dest: '小田原', platform: '10' },
+      { type: '特急', dest: '松本', platform: '9' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    seibu: [
+      { type: '特急', dest: '本川越', platform: '2' },
+      { type: '拝島ライナー', dest: '拝島', platform: '2' },
+      { type: '急行', dest: '本川越', platform: '1' },
+      { type: '通勤急行', dest: '西武新宿', platform: '1' },
+      { type: '準急', dest: '新所沢', platform: '1' },
+      { type: '普通', dest: '玉川上水', platform: '3' },
+      { type: '普通', dest: '国分寺', platform: '2' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    tokyo_private: [
+      { type: '快速急行', dest: '小田原', platform: '4' },
+      { type: '特急', dest: '箱根湯本', platform: '2' },
+      { type: '特急', dest: '京王八王子', platform: '3' },
+      { type: '準特急', dest: '橋本', platform: '2' },
+      { type: '急行', dest: '本八幡', platform: '4' },
+      { type: '普通', dest: '都庁前', platform: '6' },
+      { type: '普通', dest: '荻窪', platform: '1' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    kansai_private: [
+      { type: '特急', dest: '神戸三宮', platform: '8' },
+      { type: '特急', dest: '京都河原町', platform: '1' },
+      { type: '直通特急', dest: '姫路', platform: '1' },
+      { type: '急行', dest: '宝塚', platform: '4' },
+      { type: '準急', dest: '茨木市', platform: '3' },
+      { type: '普通', dest: 'なかもず', platform: '1' },
+      { type: '特快速', dest: '新開地', platform: '5' },
+      { type: '急行', dest: '三田', platform: '3' },
+      { type: '回送', dest: '', platform: '−' }
     ]
   };
   let DRUM_IDX = 0;
@@ -2507,7 +2578,15 @@ const KT = (() => {
   function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
   function dummyTrain(excludeId) {
     const b = KT.byBoard[state.board];
-    const fam = b && b.line === 'shinkansen' ? 'shinkansen' : (b && b.line === 'keikyu' ? 'keikyu' : 'kintetsu');
+    const bid = state.board || '';
+    let fam = 'kintetsu';
+    if (b && b.line === 'shinkansen') fam = /^tokyo-shink-(tohoku|akita|yamagata|joetsu|hokuriku)/.test(bid) ? 'shinkansen_east' : 'shinkansen';
+    else if (b && b.line === 'keikyu') fam = 'keikyu';
+    else if (b && b.line === 'jrwest') fam = 'jrwest';
+    else if (/^(shinjuku|tokyo)-/.test(bid) && b && /JR/.test(b.company || '')) fam = 'jreast';
+    else if (/^(seibushinjuku|higashimurayama)-/.test(bid)) fam = 'seibu';
+    else if (/^shinjuku-(odakyu|keio|toei|marunouchi)/.test(bid)) fam = 'tokyo_private';
+    else if (/^(hankyu|hanshin|metro|tanigami)-/.test(bid)) fam = 'kansai_private';
     const variety = DRUM_VARIETY[fam] || DRUM_VARIETY.kintetsu;
     const pool = boardPool();
     /* 6割は多彩な種別・行先ショーケースから順番に出し、4割は現在路線のダイヤから混ぜる */
