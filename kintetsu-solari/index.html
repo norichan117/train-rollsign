@@ -409,6 +409,20 @@ a{color:#7cc4ff}
 .edrow .tin{display:flex;gap:4px;align-items:center}
 .edrow .tin input[data-f="type"]{flex:1 1 auto;min-width:0;width:76px}
 .edrow input[type=color]{width:26px;height:26px;padding:0;border:1px solid #2b333d;border-radius:5px;background:#151a21}
+.preset-box{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#0d131a;border:1px solid #222c38}
+.preset-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.preset-head .ptitle{font-size:11px;font-weight:800;letter-spacing:.08em;color:#9fc5e8}
+.preset-rowbtns,.preset-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.preset-tabs{margin-bottom:8px}
+.preset-rowbtns button,.preset-tabs button,.preset-grid button{
+  background:#151d26;color:#cbd7e3;border:1px solid #293442;border-radius:6px;
+  padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.12s;
+}
+.preset-rowbtns button.on,.preset-tabs button.on{background:#1d3a55;border-color:#4b8bc2;color:#e6f3ff}
+.preset-grid{display:flex;flex-wrap:wrap;gap:6px;max-height:165px;overflow-y:auto}
+.preset-grid button{padding:5px 10px;font-size:11.5px;border-radius:7px}
+.preset-grid button:hover{background:#213040;border-color:#537ea8;color:#fff}
+.preset-grid button .ptp{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10px;margin-right:5px;color:#fff;background:#374656}
 .edactions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
 .edactions button{
   background:#1a222c;color:#dfe7f0;border:1px solid #2c3743;border-radius:8px;
@@ -576,6 +590,18 @@ a{color:#7cc4ff}
     <label>鉄道会社名<input id="edCo" maxlength="16" placeholder="近鉄（空欄なら非表示）"></label>
     <label>駅名<input id="edStation" maxlength="14" placeholder="大阪難波"></label>
     <label>方面・のりば案内<input id="edSub" maxlength="40" placeholder="1・2番のりば　奈良・名古屋・賢島方面"></label>
+  </div>
+  <div class="preset-box" id="edPresets">
+    <div class="preset-head">
+      <span class="ptitle">🎞️ 懐かしの行先・チラ見プリセット</span>
+      <div class="preset-rowbtns" id="edPresetTarget">
+        <button type="button" data-row="0" class="on">1段目へ</button>
+        <button type="button" data-row="1">2段目へ</button>
+        <button type="button" data-row="2">3段目へ</button>
+      </div>
+    </div>
+    <div class="preset-tabs" id="edPresetTabs"></div>
+    <div class="preset-grid" id="edPresetGrid"></div>
   </div>
   <div id="edRows"></div>
   <datalist id="typeList"></datalist>
@@ -1082,7 +1108,41 @@ const KT = (() => {
     '逗子・葉山': 'ずしはやま', '印旛日本医大': 'いんばにほんいだい', '芝山千代田': 'しばやまちよだ', '印西牧の原': 'いんざいまきのはら',
     '押上': 'おしあげ', '京成高砂': 'けいせいたかさご', '京成佐倉': 'けいせいさくら', '京成成田': 'けいせいなりた',
     '宗吾参道': 'そうごさんどう', '成田空港': 'なりたくうこう', '青砥': 'あおと', '泉岳寺': 'せんがくじ',
-    '羽田空港第1・第2ターミナル': 'はねだくうこうだいいちだいにたーみなる'
+    '羽田空港第1・第2ターミナル': 'はねだくうこうだいいちだいにたーみなる',
+    '雷鳥': 'らいちょう', '日本海': 'にほんかい', 'トワイライト': 'とわいらいとえくすぷれす',
+    '銀河': 'ぎんが', '白鳥': 'はくちょう', 'しなの': 'しなの',
+    'あずさ': 'あずさ', '踊り子': 'おどりこ', 'わかしお': 'わかしお', 'さざなみ': 'さざなみ',
+    '小江戸': 'こえど', '拝島ライナー': 'はいじまらいなー', 'ﾛﾏﾝｽｶｰ': 'ろまんすかー', 'ロマンスカー': 'ろまんすかー',
+    'おき': 'おき', 'いそかぜ': 'いそかぜ',
+    'あおば': 'あおば', 'あさひ': 'あさひ', 'あさま': 'あさま', 'やまびこ': 'やまびこ',
+    'つばさ': 'つばさ', 'こまち': 'こまち', 'とき': 'とき', 'かがやき': 'かがやき', 'はやぶさ': 'はやぶさ',
+    '寝台特急': 'しんだいとっきゅう', 'ｴｱﾎﾟｰﾄ快特': 'えあぽーとかいとく', 'ｴｱﾎﾟｰﾄ急行': 'えあぽーときゅうこう',
+    'ライナー': 'らいなー', '快速(赤)': 'かいそく', '中央特快': 'ちゅうおうとっかい',
+    '特別快速': 'とくべつかいそく', '直通特急': 'ちょくつうとっきゅう', '通勤急行': 'つうきんきゅうこう',
+    '新函館北斗': 'しんはこだてほくと', '那須塩原': 'なすしおばら', '盛岡': 'もりおか',
+    '山形': 'やまがた', '秋田': 'あきた', '新潟': 'にいがた', '敦賀': 'つるが',
+    '富山': 'とやま', '金沢': 'かなざわ', '青森': 'あおもり', '札幌': 'さっぽろ',
+    '長野': 'ながの', '新宮': 'しんぐう', '播州赤穂': 'ばんしゅうあこう', '永原': 'ながはら',
+    '上郡': 'かみごおり', '木ノ本': 'きのもと', '甲子園口': 'こうしえんぐち', '松井山手': 'まついやまて',
+    '荒尾': 'あらお', '大牟田': 'おおむた', '新田原': 'しんでんばる', '佐世保': 'させぼ',
+    '南福岡': 'みなみふくおか', '三石': 'みついし', '埴生': 'はぶ', '厚狭': 'あさ',
+    '厚東': 'ことう', '益田': 'ますだ', '宇部線経由 小郡': 'うべせんけいゆ おごおり',
+    '米子': 'よなご', '鳥取': 'とっとり', '岩国': 'いわくに', '小郡': 'おごおり', '下関': 'しものせき',
+    '南小谷': 'みなみおたり', '松本': 'まつもと', '伊豆急下田': 'いずきゅうしもだ',
+    '安房鴨川': 'あわかもがわ', '館山': 'たてやま', '小田原': 'おだわら', '高尾': 'たかお',
+    '黒磯': 'くろいそ', '河口湖': 'かわぐちこ', '君津': 'きみつ', '横須賀': 'よこすか',
+    '本川越': 'ほんかわごえ', '拝島': 'はいじま', '田無': 'たなし',
+    '西武遊園地': 'せいぶゆうえんち', '西武球場前': 'せいぶきゅうじょうまえ',
+    '上石神井': 'かみしゃくじい', '新所沢': 'しんところざわ',
+    '箱根湯本': 'はこねゆもと', '片瀬江ノ島': 'かたせえのしま', '高尾山口': 'たかおさんぐち',
+    '新松田': 'しんまつだ', '唐木田': 'からきだ', '本八幡': 'もとやわた',
+    '荻窪': 'おぎくぼ', '方南町': 'ほうなんちょう', '西神中央': 'せいしんちゅうおう',
+    '名谷': 'みょうだに', '新長田': 'しんながた', '板宿': 'いたやど', '大倉山': 'おおくらやま',
+    '三宮': 'さんのみや', '谷上': 'たにがみ', '須磨浦公園': 'すまうらこうえん',
+    '河原町': 'かわらまち', '梅田': 'うめだ', '宝塚': 'たからづか', '三田': 'さんだ',
+    '西宮北口': 'にしのみやきたぐち', '粟生': 'あお', '新逗子': 'しんずし',
+    '小島新田': 'こじましんでん', '湯の山温泉': 'ゆのやまおんせん', '瓢箪山': 'ひょうたんやま',
+    '高浜': 'たかはま', '横河原': 'よこがわら', '郡中港': 'ぐんちゅうこう', '松山市': 'まつやまし'
   };
   const READ_KEYS = Object.keys(READINGS).sort((a, b) => b.length - a.length);
   function read(str) {
@@ -1291,14 +1351,15 @@ const KT = (() => {
     const co = companyKind(boardKey, board);
     const plat = String(train.platform == null ? '' : train.platform).replace(/[番線号]/g, '') || '1';
     const dest = read(train.dest || '');
-    const tp = read(typeLabel(train));
-    const rawTp = read(train.type || '');
+    const trName = train.name ? read(train.name) : (train.num && !/^[0-9]+$/.test(String(train.num).trim()) ? read(String(train.num).trim()) : '');
+    const tp = read(typeLabel(train)) + (trName ? '、' + trName : '');
+    const rawTp = read(train.type || '') + (trName ? '、' + trName : '');
     const hm = (train.h != null && train.m != null) ? `${train.h % 24}時${train.m ? train.m + '分' : 'ちょうど'}発、` : '';
     const cars = train.cars ? `${String(train.cars).replace(/[^0-9]/g, '')}両編成で、` : '';
     const carsPlain = train.cars ? `${String(train.cars).replace(/[^0-9]/g, '')}両で、` : '';
     const isApp = (kind === 'approach');
 
-    if (co === 'shinkansen' || train.num) {
+    if (co === 'shinkansen' || (train.num && /^[0-9]+$/.test(String(train.num).trim()))) {
       const num = train.num ? `${train.num}号` : '';
       if (isApp) {
         return [{ text: `まもなく、${plat}番のりばに、${hm}${rawTp}${num}、${dest}ゆきが、まいります。危ないですから、黄色い線の内側でお待ちください。`, gap: 240 }];
@@ -1650,7 +1711,7 @@ const KT = (() => {
   };
 
   const DEST_EN = {
-    '名鉄名古屋': "MEITETSU-NAGOYA", '松山市': "MATSUYAMASHI", '高浜': "TAKAHAMA", '横河原': "YOKOGAWARA", '郡中港': "GUNCHUKO", '中部国際空港': "CHUBU INT'L AIRPORT", '伊奈': "INA", '佐屋': "SAYA", '内海': "UTSUMI", '吉良吉田': "KIRA-YOSHIDA", '名鉄一宮': "MEITETSU-ICHINOMIYA", '名鉄岐阜': "MEITETSU-GIFU", '国府': "KO", '太田川': "OTAGAWA", '岩倉': "IWAKURA", '常滑': "TOKONAME", '弥富': "YATOMI", '新安城': "SHIN-ANJO", '新鵜沼': "SHIN-UNUMA", '東岡崎': "HIGASHI-OKAZAKI", '河和': "KOWA", '津島': "TSUSHIMA", '犬山': "INUYAMA", '知多半田': "CHITA-HANDA", '神宮前': "JINGU-MAE", '西尾': "NISHIO", '豊川稲荷': "TOYOKAWA-INARI", '豊明': "TOYOAKE", '豊橋': "TOYOHASHI", '金山': "KANAYAMA", '須ケ口': "SUKAGUCHI", '鳴海': "NARUMI",
+    '名鉄名古屋': "MEITETSU-NAGOYA", '宇部線経由 小郡': "OGORI (VIA UBE)", '西武遊園地': "SEIBU-YUENCHI", '西武球場前': "SEIBUKYUJO-MAE", '新逗子': "SHIN-ZUSHI", '小島新田': "KOJIMA-SHINDEN", '神奈川新町': "KANAGAWA-SHINMACHI", '大倉山': "OKURAYAMA", '須磨浦公園': "SUMAURA-KOEN", '河原町': "KAWARAMACHI", '東須磨': "HIGASHI-SUMA", '梅田': "UMEDA", '西宮北口': "NISHINOMIYA-KITAGUCHI", '粟生': "AO", '瓢箪山': "HYOTANYAMA", '富田林': "TONDABAYASHI", '八尾': "YAO", '湯の山温泉': "YUNOYAMA-ONSEN", '松山市': "MATSUYAMASHI", '高浜': "TAKAHAMA", '横河原': "YOKOGAWARA", '郡中港': "GUNCHUKO", '中部国際空港': "CHUBU INT'L AIRPORT", '伊奈': "INA", '佐屋': "SAYA", '内海': "UTSUMI", '吉良吉田': "KIRA-YOSHIDA", '名鉄一宮': "MEITETSU-ICHINOMIYA", '名鉄岐阜': "MEITETSU-GIFU", '国府': "KO", '太田川': "OTAGAWA", '岩倉': "IWAKURA", '常滑': "TOKONAME", '弥富': "YATOMI", '新安城': "SHIN-ANJO", '新鵜沼': "SHIN-UNUMA", '東岡崎': "HIGASHI-OKAZAKI", '河和': "KOWA", '津島': "TSUSHIMA", '犬山': "INUYAMA", '知多半田': "CHITA-HANDA", '神宮前': "JINGU-MAE", '西尾': "NISHIO", '豊川稲荷': "TOYOKAWA-INARI", '豊明': "TOYOAKE", '豊橋': "TOYOHASHI", '金山': "KANAYAMA", '須ケ口': "SUKAGUCHI", '鳴海': "NARUMI",
     /* 東海道・山陽新幹線 */
     '東京': 'TOKYO', '三島': 'MISHIMA', '静岡': 'SHIZUOKA', '博多': 'HAKATA', '広島': 'HIROSHIMA',
     '岡山': 'OKAYAMA', '姫路': 'HIMEJI', '三原': 'MIHARA', '熊本': 'KUMAMOTO',
@@ -3295,6 +3356,75 @@ const KT = (() => {
     return /^[A-Z0-9\-\s]+$/.test(out) ? out : '';
   }
 
+  const PRESET_CATS = [
+    { id: 'current', label: '今の路線' },
+    { id: 'jrwest', label: 'JR西日本（雷鳥・日本海等）' },
+    { id: 'jrwest_chugoku', label: '中国・山陽（おき・いそかぜ等）' },
+    { id: 'shinkansen', label: '東海道・山陽新幹線' },
+    { id: 'shinkansen_east', label: '東北・上越・北陸（あおば・あさひ等）' },
+    { id: 'jreast', label: 'JR東日本（あずさ・踊り子等）' },
+    { id: 'kintetsu', label: '近鉄（湯の山温泉等）' },
+    { id: 'kansai_private', label: '関西私鉄' },
+    { id: 'seibu', label: '西武鉄道' },
+    { id: 'tokyo_private', label: '関東私鉄（ロマンスカー等）' }
+  ];
+  let edPresetRow = 0;
+  let edPresetCat = 'current';
+  function currentFam() {
+    const b = KT.byBoard[state.board];
+    const bid = state.board || '';
+    if (b && b.line === 'shinkansen') return /^tokyo-shink-(tohoku|akita|yamagata|joetsu|hokuriku)/.test(bid) ? 'shinkansen_east' : 'shinkansen';
+    if (b && b.line === 'keikyu') return 'keikyu';
+    if (/^sannomiya-jr-/.test(bid) || (b && b.line === 'jrwest')) return /^(shinyamaguchi|shimonoseki)-/.test(bid) ? 'jrwest_chugoku' : 'jrwest';
+    if (/^(shinjuku|tokyo)-/.test(bid) && b && /JR/.test(b.company || '')) return 'jreast';
+    if (/^(seibushinjuku|higashimurayama)-/.test(bid)) return 'seibu';
+    if (/^shinjuku-(odakyu|keio|toei|marunouchi)/.test(bid)) return 'tokyo_private';
+    if (bid === 'tanigami-subway' || /^sannomiya-(subway|kaigan)/.test(bid)) return 'kobe_subway';
+    if (/^(hankyu|hanshin|metro|tanigami)-/.test(bid) || /^sannomiya-(hankyu|hanshin|portliner)/.test(bid)) return 'kansai_private';
+    return 'kintetsu';
+  }
+  function renderPresets() {
+    const tabsEl = $('#edPresetTabs');
+    const gridEl = $('#edPresetGrid');
+    if (!tabsEl || !gridEl) return;
+    tabsEl.innerHTML = PRESET_CATS.map(c => '<button type="button" data-cat="' + c.id + '"' + (edPresetCat === c.id ? ' class="on"' : '') + '>' + c.label + '</button>').join('');
+    tabsEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => { edPresetCat = btn.dataset.cat; renderPresets(); });
+    });
+    const fam = edPresetCat === 'current' ? currentFam() : edPresetCat;
+    const list = (DRUM_VARIETY[fam] || DRUM_VARIETY.kintetsu).filter(v => v.type !== '回送');
+    gridEl.innerHTML = '';
+    list.forEach(v => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const tpCol = (TDISP[v.type] && TDISP[v.type].ink) ? TDISP[v.type].ink : '#374656';
+      const nm = v.name ? ' ' + v.name : '';
+      btn.innerHTML = '<span class="ptp" style="background:' + tpCol + '">' + esc(v.type + nm) + '</span>' + esc(v.dest || '');
+      btn.addEventListener('click', () => applyPresetToRow(edPresetRow, v));
+      gridEl.appendChild(btn);
+    });
+  }
+  function applyPresetToRow(rowIdx, v) {
+    const rowEl = $('#edRows .edrow[data-i="' + rowIdx + '"]');
+    if (!rowEl) return;
+    const get = f => rowEl.querySelector('[data-f="' + f + '"]');
+    get('type').value = v.type || '普通';
+    if (TDISP[v.type] && TDISP[v.type].ink) get('tyColor').value = TDISP[v.type].ink;
+    get('dest').value = v.dest || '';
+    get('destEn').value = DEST_EN[v.dest] || autoRomaji(v.dest || '');
+    get('num').value = v.name || '';
+    if (v.platform && v.platform !== '−') get('platform').value = v.platform;
+    setStatus((rowIdx + 1) + '段目に「' + v.type + (v.name ? ' ' + v.name : '') + ' ' + (v.dest || '') + '」をセットしました（「▶ パタパタ反映」で表示・音声も対応）');
+  }
+  if ($('#edPresetTarget')) {
+    $('#edPresetTarget').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        edPresetRow = +btn.dataset.row || 0;
+        $('#edPresetTarget').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+      });
+    });
+  }
+
   function setStatus(msg) {
     const el = $('#edSt');
     if (!el) return;
@@ -3304,6 +3434,7 @@ const KT = (() => {
   }
 
   function fillEditor(c) {
+    renderPresets();
     if ($('#edCo')) $('#edCo').value = c.company != null ? c.company : '近鉄';
     $('#edStation').value = c.station || '';
     $('#edSub').value = c.sub || '';
