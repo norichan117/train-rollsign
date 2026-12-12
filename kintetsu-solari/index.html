@@ -280,10 +280,15 @@ a{color:#7cc4ff}
   font-size:48px;line-height:1;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.5);
 }
 /* 新幹線 列車名・行先独立フラップ */
-.cn.st,.cn.sd{display:flex;align-items:center;justify-content:center;padding:0 8px}
-.cn.st .bdg{width:100%;height:74px;border-radius:3px;border:none;background:#17181a;padding:0 6px}
-.cn.st .bdg .ty{color:#f3edd9}
-.cn.st .bdg .en{color:#cfc7b0}
+.cn.st,.cn.sd{display:flex;align-items:center;justify-content:center;padding:0 6px}
+.cn.st .bdg{
+  width:100%;height:76px;border-radius:1px;
+  background:linear-gradient(180deg,#f7f2e4,#ece6d3);color:var(--ink);border:2px solid var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
+}
+.cn.st .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
+.cn.st .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.15);transform-origin:center}
+.cn.st .bdg .en{font-size:10px;letter-spacing:.05em;opacity:.95;margin-top:1px;white-space:nowrap}
 .cn.sd .dbox{width:100%;height:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cn.sd .drow{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-7px}
 .cn.sd .main{display:flex;align-items:center;justify-content:center;color:#f3edd9}
@@ -1652,7 +1657,8 @@ const KT = (() => {
       '</div>';
   }
   function stypeHTML(t) {
-    return '<div class="cn st" style="--bg:#17181a;--fg:#efe9d6">' + badgeHTML(t) + '</div>';
+    const d = TDISP[t.type] || TDISP['のぞみ'];
+    return '<div class="cn st" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' + badgeHTML(t) + '</div>';
   }
   function sdestHTML(t) {
     return '<div class="cn sd" style="--bg:#17181a;--fg:#efe9d6">' + destBoxHTML(t) + '</div>';
