@@ -1808,9 +1808,9 @@ const KT = (() => {
   function advHTML(adv) {
     const s = String(adv || '').trim();
     if (!s) return '';
-    const avail = noteWidth() + 34;
+    const avail = Math.max(180, noteWidth() - 26);
     let fs = 12.5;
-    while (fs > 9.0 && measure(s, fs) > avail) fs -= 0.5;
+    while (fs > 8.5 && measure(s, fs) > avail) fs -= 0.5;
     return '<span class="adv" style="font-size:' + (Math.round(fs * 10) / 10) + 'px">' + esc(s) + '</span>';
   }
 
