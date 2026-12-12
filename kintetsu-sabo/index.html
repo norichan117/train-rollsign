@@ -2107,6 +2107,119 @@ const PRESETS = [
   one("naibu","内部","日永","daiya");
   one("naibu","西日野","日永","bandside");
 
+  /* ---- 奈良線・生駒線・田原本線 追加 ---- */
+  add(mk("nara","快速急行 難波⇔神戸三宮",
+     face("快速急行","red","betta",["難波","神戸三宮"],{band:"bottom",bandFill:"white"}),
+     face("快速急行","red","betta",["神戸三宮","奈良"],{band:"bottom",bandFill:"white"})));
+  add(mk("nara","快速急行 神戸三宮⇔奈良",
+     face("快速急行","red","betta",["神戸三宮","奈良"],{band:"bottom",bandFill:"white"}),
+     face("快速急行","red","betta",["難波","奈良"],{band:"bottom",bandFill:"white"})));
+  add(mk("nara","急行 上本町⇔奈良（地上時代）",
+     face("急行","red","maru",["上本町","奈良"],{band:"bottom",bandFill:"color"}),
+     face("急行","red","maru",["上本町","西大寺"],{band:"bottom",bandFill:"color"})));
+  add(mk("nara","急行 難波⇔天理",
+     face("急行","red","maru",["難波","天理"],{band:"bottom",bandFill:"color"}),
+     face("急行","red","maru",["難波","奈良"],{band:"bottom",bandFill:"color"})));
+  add(mk("nara","区間準急 難波⇔西大寺",
+     face("区間準急","green","colormaru",["難波","西大寺"],{band:"top",bandFill:"white"}),
+     face("区間準急","green","colormaru",["難波","奈良"],{band:"top",bandFill:"white"})));
+  add(mk("nara","区間準急 尼崎⇔大和西大寺",
+     face("区間準急","green","colormaru",["尼崎","大和西大寺"],{band:"top",bandFill:"white"}),
+     face("普通","blue","daiya",["尼崎","東花園"])));
+  add(mk("nara","準急 尼崎⇔奈良",
+     face("準急","green","maru",["尼崎","奈良"],{band:"top",bandFill:"color"}),
+     face("準急","green","maru",["難波","奈良"],{band:"top",bandFill:"color"})));
+  add(mk("nara","準急 難波⇔東花園",
+     face("準急","green","maru",["難波","東花園"],{band:"top",bandFill:"color"}),
+     face("普通","blue","cross",["難波","東花園"])));
+  sec("nara","尼崎","東花園","daiya","尼崎","大和西大寺");
+  sec("nara","生駒","王寺","house","王寺","生駒");
+  sec("nara","西田原本","新王寺","daiya","新王寺","西田原本");
+
+  /* ---- 京都線・橿原線・天理線 追加 ---- */
+  add(mk("kyoto","急行 京都⇔奈良",
+     face("急行","red","maru",["京都","奈良"],{band:"top",bandFill:"white"}),
+     face("急行","red","maru",["京都","西大寺"],{band:"top",bandFill:"white"})));
+  add(mk("kyoto","急行 京都⇔西大寺",
+     face("急行","red","maru",["京都","西大寺"],{band:"top",bandFill:"white"}),
+     face("急行","red","maru",["京都","奈良"],{band:"top",bandFill:"white"})));
+  add(mk("kyoto","急行 京都⇔大和八木",
+     face("急行","red","maru",["京都","大和八木"],{band:"top",bandFill:"white"}),
+     face("急行","red","maru",["京都","橿原神宮前"],{band:"top",bandFill:"white"})));
+  add(mk("kyoto","急行 国際会館⇔奈良",
+     face("急行","red","colormaru",["国際会館","奈良"],{band:"top",bandFill:"color"}),
+     face("急行","red","colormaru",["国際会館","橿原神宮前"],{band:"top",bandFill:"color"})));
+  add(mk("kyoto","準急 京都⇔新田辺",
+     face("準急","green","colormaru",["京都","新田辺"],{band:"top",bandFill:"white"}),
+     face("普通","blue","cross",["京都","新田辺"])));
+  sec("kyoto","京都","新田辺","cross","京都","奈良");
+  sec("kyoto","京都","橿原神宮前","daiya","京都","天理");
+  sec("kyoto","新田辺","橿原神宮前","daiya","西大寺","橿原神宮前");
+  sec("kyoto","大和八木","橿原神宮前","bandside","平端","橿原神宮前");
+  one("kyoto","新田辺","宮津","daiya");
+
+  /* ---- 大阪線 追加 ---- */
+  add(mk("osaka","快速急行 大阪上本町⇔青山町",
+     face("快速急行","red","betta",["大阪上本町","青山町"],{band:"bottom",bandFill:"white"}),
+     face("快速急行","red","betta",["大阪上本町","名張"],{band:"bottom",bandFill:"white"})));
+  add(mk("osaka","快速急行 大阪上本町⇔五十鈴川",
+     face("快速急行","red","betta",["大阪上本町","五十鈴川"],{band:"bottom",bandFill:"white"}),
+     face("快速急行","red","betta",["大阪上本町","鳥羽"],{band:"bottom",bandFill:"white"})));
+  add(mk("osaka","快速急行 大阪上本町⇔松阪",
+     face("快速急行","red","betta",["大阪上本町","松阪"],{band:"bottom",bandFill:"white"}),
+     face("快速急行","red","betta",["大阪上本町","宇治山田"],{band:"bottom",bandFill:"white"})));
+  add(mk("osaka","急行 大阪上本町⇔伊勢中川",
+     face("急行","red","maru",["大阪上本町","伊勢中川"],{band:"top",bandFill:"color"}),
+     face("急行","red","maru",["大阪上本町","松阪"],{band:"top",bandFill:"color"})));
+  add(mk("osaka","急行 大阪上本町⇔五十鈴川",
+     face("急行","red","maru",["大阪上本町","五十鈴川"],{band:"top",bandFill:"color"}),
+     face("急行","red","maru",["大阪上本町","宇治山田"],{band:"top",bandFill:"color"})));
+  add(mk("osaka","急行 大阪上本町⇔榛原",
+     face("急行","red","maru",["大阪上本町","榛原"],{band:"top",bandFill:"color"}),
+     face("準急","green","maru",["大阪上本町","榛原"],{band:"top",bandFill:"white"})));
+  add(mk("osaka","区間急行 大阪上本町⇔名張",
+     face("区間急行","red","colormaru",["大阪上本町","名張"],{band:"bottom",bandFill:"white"}),
+     face("区間急行","red","colormaru",["大阪上本町","青山町"],{band:"bottom",bandFill:"white"})));
+  add(mk("osaka","区間急行 大阪上本町⇔榛原",
+     face("区間急行","red","colormaru",["大阪上本町","榛原"],{band:"bottom",bandFill:"white"}),
+     face("区間急行","red","colormaru",["大阪上本町","大和八木"],{band:"bottom",bandFill:"white"})));
+  add(mk("osaka","区間準急 大阪上本町⇔大和朝倉",
+     face("区間準急","green","colormaru",["大阪上本町","大和朝倉"],{band:"top",bandFill:"white"}),
+     face("区間準急","green","colormaru",["大阪上本町","榛原"],{band:"top",bandFill:"white"})));
+  add(mk("osaka","準急 大阪上本町⇔河内国分",
+     face("準急","green","maru",["大阪上本町","河内国分"],{band:"top",bandFill:"white"}),
+     face("準急","green","maru",["大阪上本町","高安"],{band:"top",bandFill:"white"})));
+  sec("osaka","大阪上本町","大和朝倉","daiya","大阪上本町","五位堂");
+  sec("osaka","榛原","名張","daiya","名張","伊勢中川");
+  sec("osaka","青山町","伊勢中川","colordaiya","名張","青山町");
+
+  /* ---- 南大阪線・吉野線・御所線・道明寺線 追加 ---- */
+  add(mk("minami","急行 あべの⇔橿原神宮前",
+     face("急行","red","maru",["あべの","橿原神宮前"],{band:"bottom",bandFill:"color"}),
+     face("急行","red","maru",["あべの","吉野"],{band:"bottom",bandFill:"color"})));
+  add(mk("minami","区間急行 あべの⇔橿原神宮前",
+     face("区間急行","red","colormaru",["あべの","橿原神宮前"],{band:"bottom",bandFill:"white"}),
+     face("区間急行","red","colormaru",["あべの","吉野"],{band:"bottom",bandFill:"white"})));
+  add(mk("minami","準急 あべの⇔古市",
+     face("準急","green","maru",["あべの","古市"],{band:"top",bandFill:"color"}),
+     face("準急","green","maru",["あべの","河内長野"],{band:"top",bandFill:"color"})));
+  add(mk("minami","準急 あべの⇔河内長野",
+     face("準急","green","maru",["あべの","河内長野"],{band:"top",bandFill:"color"}),
+     face("準急","green","maru",["あべの","富田林"],{band:"top",bandFill:"color"})));
+  add(mk("minami","準急 あべの⇔藤井寺",
+     face("準急","green","maru",["あべの","藤井寺"],{band:"top",bandFill:"color"}),
+     face("普通","blue","daiya",["あべの","藤井寺"])));
+  add(mk("minami","準急 あべの⇔尺土",
+     face("準急","green","maru",["あべの","尺土"],{band:"top",bandFill:"color"}),
+     face("準急","green","maru",["あべの","橿原神宮前"],{band:"top",bandFill:"color"})));
+  sec("minami","あべの","藤井寺","daiya","あべの","古市");
+  sec("minami","あべの","古市","daiya","あべの","河内天美");
+  sec("minami","あべの","橿原神宮前","colordaiya","古市","橿原神宮前");
+  sec("minami","橿原神宮前","吉野","daiya","六田","吉野");
+  sec("minami","尺土","近鉄御所","daiya","近鉄御所","尺土");
+  sec("minami","道明寺","柏原","bandside","柏原","道明寺");
+  one("minami","吉野口","下市口","daiya");
+
   /* ---- 信貴線 ---- */
   sec("shigi","河内山本","信貴山口","daiya");
   one("shigi","河内山本","信貴山口","bandside");
