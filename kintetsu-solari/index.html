@@ -176,16 +176,17 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;gap:7px;padding:7px;
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row{display:grid;grid-template-columns:158px 566px 1fr 84px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:176px 114px 152px 260px 1fr 84px}
+.row{display:grid;grid-template-columns:108px 168px 544px 1fr 124px;gap:7px;height:96px}
+.ap.shink .row{grid-template-columns:108px 168px 110px 154px 236px 1fr 124px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
-.ap.shink .win.stype{display:block;grid-column:1;grid-row:1}
-.ap.shink .win.num{display:block;grid-column:2;grid-row:1}
-.ap.shink .win.clock{grid-column:3;grid-row:1}
-.ap.shink .win.sdest{display:block;grid-column:4;grid-row:1}
-.ap.shink .win.note{grid-column:5;grid-row:1}
-.ap.shink .win.extra{grid-column:6;grid-row:1}
+.ap.shink .win.ord{grid-column:1;grid-row:1}
+.ap.shink .win.stype{display:block;grid-column:2;grid-row:1}
+.ap.shink .win.num{display:block;grid-column:3;grid-row:1}
+.ap.shink .win.clock{grid-column:4;grid-row:1}
+.ap.shink .win.sdest{display:block;grid-column:5;grid-row:1}
+.ap.shink .win.note{grid-column:6;grid-row:1}
+.ap.shink .win.extra{grid-column:7;grid-row:1}
 .win{
   position:relative;overflow:hidden;background:#0a0a0b;border-radius:1px;
   box-shadow:0 0 0 1px rgba(30,25,15,.65),0 2px 7px rgba(0,0,0,.55) inset;
@@ -268,10 +269,20 @@ a{color:#7cc4ff}
 .cn.nt .adv{position:absolute;left:13px;bottom:6px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .cn.nt.all{justify-content:flex-start;align-items:flex-start;padding-top:10px}
 .cn.nt .alltxt{font-size:23px;letter-spacing:.06em;margin-left:2px;line-height:1.1}
-/* のりば：数字1つだけを大きく載せた1枚フラップ（中央のヒンジが数字の中央を横切る） */
-.cn.pf{position:relative;display:flex;align-items:center;justify-content:center}
-.cn.pf .pn{font-size:72px;line-height:1;letter-spacing:0;color:#f1ebd8;text-shadow:0 1px 0 rgba(0,0,0,.45)}
-.cn.pf small{position:absolute;right:6px;bottom:5px;font-size:10px;font-weight:800;letter-spacing:0;color:#cfc7b0;opacity:.9}
+/* のりば：左に「のりば / TRACK」、右に大きな白抜き番線数字（実物写真準拠） */
+.cn.pf{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 10px}
+.cn.pf .pflb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;margin-top:4px}
+.cn.pf .pflb b{font-size:16px;font-weight:800;letter-spacing:.02em;color:#f1ebd8;white-space:nowrap}
+.cn.pf .pflb small{position:static;font-size:10px;font-weight:800;letter-spacing:.05em;color:#d6ceb8;opacity:.92;margin-top:2px}
+.cn.pf .pn{font-size:68px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+/* 左端：先発 DEP.1ST / 次発 DEP.2ND / 次々発 DEP.3RD */
+.cn.ord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px}
+.cn.ord .ok{font-size:34px;font-weight:900;line-height:1;letter-spacing:.05em;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
+.cn.ord .oe{font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.06em;opacity:.95;white-space:nowrap}
+/* 時刻フラップ：黒地に白文字ゴシック数字の反転フラップ（実物写真準拠） */
+.cn.tm{display:flex;align-items:center;justify-content:center;padding:0 6px}
+.cn.tm .tmval{font-size:56px;font-weight:800;line-height:1;letter-spacing:.03em;color:#f2ecd8;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
+.ap.shink .cn.tm .tmval{font-size:48px}
 /* 新幹線 号数（3桁独立フラップ・実物準拠） */
 .cn.nmf{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 5px;align-items:center;height:100%}
 .cn.nmf .ndg{
@@ -1698,7 +1709,7 @@ const KT = (() => {
     }
     const n = name.length;
     /* 行先：2文字〜5文字の全体の横幅（約224px）を揃えて、長い駅名（羽田空港第1・第2ターミナル等）ははみ出さず自動縮小 */
-    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(17, Math.min(30, Math.floor(296 / (Math.max(n, 6) * 1.14))));
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(16, Math.min(28, Math.floor(276 / (Math.max(n, 6) * 1.05))));
     let gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
       : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
       : n === 4 ? Math.round(fs * (pre ? .18 : .32))
@@ -1900,13 +1911,35 @@ const KT = (() => {
     return '';
   }
 
-  /* 右端は「のりば」：番線の数字だけを大きく載せた1枚フラップ（両数は盤面に出さない） */
+  /* 左端は「先発 DEP.1ST」「次発 DEP.2ND」「次々発 DEP.3RD」 */
+  function ordHTML(idx) {
+    const defs = [
+      { jp: '先発', en: 'DEP.1ST', col: '#e24a38', fs: 35 },
+      { jp: '次発', en: 'DEP.2ND', col: '#52c14b', fs: 35 },
+      { jp: '次々発', en: 'DEP.3RD', col: '#e2b93b', fs: 27 }
+    ];
+    const d = defs[idx] || defs[2];
+    return '<div class="cn ord" style="--bg:#151618;--fg:' + d.col + '">' +
+      '<span class="ok" style="font-size:' + d.fs + 'px;color:' + d.col + '">' + d.jp + '</span>' +
+      '<span class="oe" style="color:' + d.col + '">' + d.en + '</span>' +
+      '</div>';
+  }
+
+  /* 時刻も黒地白文字ゴシックのパタパタ */
+  function timeHTML(t) {
+    const s = t ? (clockPad(t.h % 24) + ':' + pad2(t.m)).trim() : '';
+    return '<div class="cn tm" style="--bg:#151618;--fg:#f2ecd8">' +
+      '<span class="tmval">' + esc(s) + '</span></div>';
+  }
+
+  /* 右端は「のりば / TRACK」＋大きな番線数字（実物写真準拠） */
   function extraHTML(t) {
     const plat = String(t.platform == null ? '' : t.platform).replace(/番$/, '');
-    const big = plat.length >= 2 ? 54 : 72;
-    return '<div class="cn pf" style="--bg:#17181a;--fg:#f0e9d4">' +
+    const big = plat.length >= 2 ? 48 : 66;
+    return '<div class="cn pf" style="--bg:#151618;--fg:#f2ecd8">' +
+      '<span class="pflb"><b>のりば</b><small>TRACK</small></span>' +
       '<span class="pn" style="font-size:' + big + 'px">' + (plat ? esc(plat) : '−') + '</span>' +
-      (plat ? '<small>番</small>' : '') + '</div>';
+      '</div>';
   }
 
   /* =========================================================
@@ -1935,11 +1968,14 @@ const KT = (() => {
       const row = document.createElement('div');
       row.className = 'row';
 
+      const ow = document.createElement('div'); ow.className = 'win ord';
+      const ord = makeFlap(ow); row.appendChild(ow);
+
       const stw = document.createElement('div'); stw.className = 'win stype';
       const st = makeFlap(stw); row.appendChild(stw);
 
       const cw = document.createElement('div'); cw.className = 'win clock';
-      const clock = makeClock(cw); row.appendChild(cw);
+      const clock = makeFlap(cw); row.appendChild(cw);
 
       const pw = document.createElement('div'); pw.className = 'win pair';
       const pr = makeFlap(pw); row.appendChild(pw);
@@ -1957,7 +1993,7 @@ const KT = (() => {
       const ex = makeFlap(ew); row.appendChild(ew);
 
       rowsEl.appendChild(row);
-      ROWS.push({ st: st, clock: clock, pr: pr, num: num, ds: ds, nt: nt, ex: ex });
+      ROWS.push({ ord: ord, st: st, clock: clock, pr: pr, num: num, ds: ds, nt: nt, ex: ex });
     }
     fit();
   }
@@ -2024,6 +2060,7 @@ const KT = (() => {
   }
   function dummyFrame(kind, excludeId) {
     const t = dummyTrain(excludeId) || { type: rnd(TYPES_ALL), dest: '奈良', num: '230', cars: '4', platform: '1' };
+    if (kind === 'tm') return timeHTML({ h: 7 + Math.floor(Math.random() * 15), m: Math.floor(Math.random() * 60) });
     if (kind === 'pr') return pairHTML(t);
     if (kind === 'st') return stypeHTML(t);
     if (kind === 'nm') return numHTML(t);
@@ -2042,7 +2079,11 @@ const KT = (() => {
       const r = ROWS[i];
       const t = list[i];
       const base = spin ? i * (isShowcase ? 140 : 170) : 0;
-      r.clock.set(t ? clockPad(t.h % 24) + ':' + pad2(t.m) : '');
+      r.ord.set(t ? ordHTML(i) : '', { frames: 0 });
+      r.clock.set(t ? timeHTML(t) : '', {
+        delay: base + 0, frames: spin ? (isShowcase ? 10 : 6) + Math.floor(Math.random() * 4) : 0,
+        dummy: spin ? () => dummyFrame('tm', t && t.id) : null, dur: dur - 6, finalDur: 95
+      });
       r.st.set((hasNumCol && t) ? stypeHTML(t) : '', {
         delay: base + 0, frames: (spin && hasNumCol) ? (isShowcase ? 14 : 9) + Math.floor(Math.random() * 5) : 0,
         dummy: (spin && hasNumCol) ? () => dummyFrame('st', t && t.id) : null, dur: dur, finalDur: 110
