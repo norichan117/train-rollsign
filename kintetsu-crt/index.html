@@ -3190,10 +3190,11 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     function renderList() {
       var b = KT.byBoard[state.board];
       if (!b) return;
-      var curNow = (typeof now === 'function') ? now() : new Date();
+      var curNow = (typeof now === 'function') ? now() : Date.now();
       var sd = KT.serviceDay(curNow, state.dayOverride);
       var list = KT.schedule(b, sd.dayType) || [];
-      var curMin = curNow.getHours() * 60 + curNow.getMinutes();
+      var dObj = new Date(curNow);
+      var curMin = dObj.getHours() * 60 + dObj.getMinutes();
       if (titleEl) titleEl.textContent = b.station + '｜' + b.line + '（' + list.length + '本）';
 
       var filtered = list.filter(function (t) {
