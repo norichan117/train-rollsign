@@ -2511,7 +2511,7 @@ const KT = (() => {
     return full;
   }
 
-  function destBoxHTML(t) {
+  function destBoxHTML(t, noType) {
     const forceTj = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom);
     const orig = forceTj ? '鶴橋・京橋方面' : (t.dest || '');
     const label = forceTj ? '鶴橋･京橋方面' : destLabel(t);
@@ -2524,12 +2524,18 @@ const KT = (() => {
     const isHomen = /方面$/.test(name);
     if (isHomen || name.indexOf('・') >= 0) name = name.replace(/・/g, '･');
     const effN = name.length - (name.match(/･/g) || []).length * 0.45;
-    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 35 : Math.max(18, Math.min(35, Math.floor(278 / (Math.max(effN, 5.2) * 0.98))));
-    let gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
-      : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
-      : n === 4 ? Math.round(fs * (pre ? .18 : .32))
-      : n === 5 ? (pre ? 4 : 8)
-      : 0;
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 35 : Math.max(18, Math.min(35, Math.floor((noType ? 390 : 278) / (Math.max(effN, 5.2) * 0.98))));
+    let gap = noType
+      ? (n === 2 ? Math.round(fs * (pre ? 2.8 : 5.2))
+        : n === 3 ? Math.round(fs * (pre ? 1.1 : 2.1))
+        : n === 4 ? Math.round(fs * (pre ? .65 : 1.35))
+        : n === 5 ? (pre ? 16 : 30)
+        : 0)
+      : (n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
+        : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
+        : n === 4 ? Math.round(fs * (pre ? .32 : .72))
+        : n === 5 ? (pre ? 4 : 8)
+        : 0);
     let sx = isHomen ? 0.96 : (n >= 8 ? 1.0 : 1.14);
     if (isHomen) {
       const baseOnly = name.slice(0, -2);
@@ -2581,12 +2587,12 @@ const KT = (() => {
     const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
     if (hideTypeForBoard(curBoard) && !t.custom) {
       return '<div class="cn pr no-type" style="--bg:#17181a;--fg:#efe9d6">' +
-        destBoxHTML(t) + '</div>';
+        destBoxHTML(t, true) + '</div>';
     }
     const effType = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom) ? '普通' : t.type;
     const d = TDISP[effType] || TDISP['普通'];
     return '<div class="cn pr" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' +
-      badgeHTML(t) + destBoxHTML(t) + '</div>';
+      badgeHTML(t) + destBoxHTML(t, false) + '</div>';
   }
 
   function wrapPx(stops, avail, fs) {
