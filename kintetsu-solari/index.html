@@ -2580,7 +2580,7 @@ const KT = (() => {
   function hideTypeForBoard(b) {
     if (!b) return false;
     const comp = b.company || '';
-    return /地下鉄|メトロ/.test(comp) || comp === '伊予鉄道';
+    return /地下鉄|メトロ|Metro/i.test(comp) || comp === '伊予鉄道';
   }
 
   function pairHTML(t) {
