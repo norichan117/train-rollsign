@@ -1422,13 +1422,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const n = p.main.length || 1;
     const padX = 12;
     /* 実物のブラウン管は行先の漢字が少し横長（平体ではなく横長体）。短い駅名ほど広く組む */
-    let sx = n <= 2 ? 1.22 : (n === 3 ? 1.18 : 1.15);
+    let sx = n <= 2 ? 1.22 : (n === 3 ? 1.18 : (n <= 6 ? 1.15 : 1.0));
     /* 行先駅名は枠の高さいっぱい近くまで。短い駅名ほど大きく組む */
-    const hFactor = n <= 2 ? 0.70 : (n === 3 ? 0.66 : 0.62);
-    let size = Math.max(8, Math.floor(h * hFactor / DOT));
+    const hFactor = n <= 2 ? 0.70 : (n === 3 ? 0.66 : (n <= 6 ? 0.62 : 0.54));
+    let size = Math.max(5, Math.floor(h * hFactor / DOT));
     for (let guard = 0; guard < 60; guard++) {
       const preW = p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0;
-      if (size <= 8 || measure(p.main, size, true, sx) * DOT <= (w - padX * 2 - preW) * 0.97) break;
+      if (size <= 5 || measure(p.main, size, true, sx) * DOT <= (w - padX * 2 - preW) * 0.96) break;
       size--;
     }
     /* 長い駅名でどうしても入らないときは横長をゆるめて枠に収める */

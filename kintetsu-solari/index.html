@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=0.25,maximum-scale=4,user-scalable=yes,viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0d">
 <title>近鉄 ソラリー発車標（パタパタ）｜実時刻連動</title>
 <style>
@@ -260,14 +260,14 @@ a{color:#7cc4ff}
   position:absolute;left:0;right:0;bottom:7px;text-align:center;
   font-size:11.5px;letter-spacing:.14em;color:rgba(245,241,228,.94);font-weight:900;
 }
-/* 停車駅・備考 */
-.cn.nt{display:flex;align-items:center;gap:11px;padding:0 12px 0 13px}
-.cn.nt .lb{font-size:19px;letter-spacing:.01em;flex:none;line-height:1.1;margin-top:-1px}
-.cn.nt .body{display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:17px;letter-spacing:.01em;line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
+/* 停車駅・備考（真ん中の継ぎ目を避けて上部フラップから配置） */
+.cn.nt{display:flex;align-items:flex-start;gap:11px;padding:8px 12px 6px 13px}
+.cn.nt .lb{font-size:18px;letter-spacing:.01em;flex:none;line-height:1.15;margin-top:0}
+.cn.nt .body{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;font-size:16.5px;letter-spacing:.01em;line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
 .cn.nt .body span{white-space:nowrap}
-.cn.nt .adv{position:absolute;left:13px;bottom:5px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-.cn.nt.all{justify-content:flex-start}
-.cn.nt .alltxt{font-size:24px;letter-spacing:.06em;margin-left:2px}
+.cn.nt .adv{position:absolute;left:13px;bottom:6px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.cn.nt.all{justify-content:flex-start;align-items:flex-start;padding-top:10px}
+.cn.nt .alltxt{font-size:23px;letter-spacing:.06em;margin-left:2px;line-height:1.1}
 /* のりば：数字1つだけを大きく載せた1枚フラップ（中央のヒンジが数字の中央を横切る） */
 .cn.pf{position:relative;display:flex;align-items:center;justify-content:center}
 .cn.pf .pn{font-size:72px;line-height:1;letter-spacing:0;color:#f1ebd8;text-shadow:0 1px 0 rgba(0,0,0,.45)}
@@ -1697,11 +1697,17 @@ const KT = (() => {
       if (name.length > p.length && name.indexOf(p) === 0) { pre = p; name = name.slice(p.length); break; }
     }
     const n = name.length;
-    /* 行先は少し小ぶり・横長で、広めの4文字分の横幅に揃える */
-    const fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 36 : 31;
-    const gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.75)) : n === 3 ? Math.round(fs * (pre ? .50 : .95)) : n === 4 ? Math.round(fs * .26) : 0;
-    const preFs = Math.max(15, Math.round(fs * .50));
-    const chars = name.split('').map(c => '<i>' + esc(c) + '</i>').join('');
+    /* 行先：2文字〜5文字の全体の横幅（約224px）を揃えて、長い駅名（羽田空港第1・第2ターミナル等）ははみ出さず自動縮小 */
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(17, Math.min(30, Math.floor(296 / (Math.max(n, 6) * 1.14))));
+    let gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
+      : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
+      : n === 4 ? Math.round(fs * (pre ? .18 : .32))
+      : n === 5 ? (pre ? 4 : 8)
+      : 0;
+    let sx = n >= 8 ? 1.0 : 1.14;
+    if (pre && n >= 6) fs = Math.min(fs, 24);
+    const preFs = Math.max(14, Math.round(fs * .50));
+    const chars = name.split('').map(c => '<i style="transform:scaleX(' + sx + ')">' + esc(c) + '</i>').join('');
     let en;
     if (t.destEn != null && t.destEn !== '') en = String(t.destEn).toUpperCase();
     else if (label !== orig && SHORT_EN[orig]) en = SHORT_EN[orig];
@@ -1764,11 +1770,11 @@ const KT = (() => {
     return lines.filter(function (l) { return l.length; });
   }
 
-  /* 行数に収まるまでフォントを段階的に縮める（先着案内があるときは3行まで） */
+  /* 行数に収まるまでフォントを段階的に縮める（2段・3段書きに収める） */
   function fitNote(linesFn, avail, maxLines) {
-    let fs = 18.5, lines = linesFn(avail, fs);
-    while (fs > 12 && lines.length > maxLines) { fs -= 1.5; lines = linesFn(avail, fs); }
-    const lh = lines.length >= 4 ? 1.1 : 1.2;
+    let fs = 17.5, lines = linesFn(avail, fs);
+    while (fs > 11.5 && lines.length > maxLines) { fs -= 1.2; lines = linesFn(avail, fs); }
+    const lh = lines.length >= 3 ? 1.15 : 1.22;
     return { fs: Math.round(fs * 10) / 10, lines: lines, lh: lh };
   }
 
@@ -2072,8 +2078,8 @@ const KT = (() => {
     const cab = $('#cabinet');
     if (!stage || !cab) return;
     const W = 1240;
-    /* 実物の横長プロポーションを保つため、狭い画面では縮小しすぎず横スクロールにする */
-    const s = Math.min(1, Math.max(stage.clientWidth / W, 0.80));
+    /* スマホでも全体を見渡せて、指のピンチ操作で自由に拡大できるよう画面幅にフィットさせる */
+    const s = Math.min(1, stage.clientWidth / W);
     cab.style.transformOrigin = 'top left';
     cab.style.transform = 'scale(' + s + ')';
     const wrap = $('#wrap');
