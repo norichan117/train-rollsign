@@ -1882,7 +1882,7 @@ const KT = (() => {
           if (fi >= 1 && f.type === '特急') return s + 'で' + f.type + 'に連絡';
           continue;
         }
-        if (fi < 2) continue;                                /* 優等列車のまだ手前すぎる駅は飛ばす */
+        if (fi < 4 || s === '鶴橋' || s === '大阪上本町' || s === '近鉄日本橋') continue; /* 近すぎる駅（鶴橋など）の「まで先着」は出さない */
         if (destIdx >= 0 && fi > destIdx) continue;           /* 行先を越えた駅は案内しない */
         if (dpos >= 0) {
           const sp = order.indexOf(s);
