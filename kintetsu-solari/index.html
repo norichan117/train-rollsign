@@ -177,9 +177,15 @@ a{color:#7cc4ff}
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
 .row{display:grid;grid-template-columns:158px 480px 1fr 84px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:158px 404px 132px 1fr 84px}
-.win.num{display:none}
-.ap.shink .win.num{display:block}
+.ap.shink .row{grid-template-columns:154px 114px 152px 230px 1fr 84px}
+.win.num,.win.stype,.win.sdest{display:none}
+.ap.shink .win.pair{display:none}
+.ap.shink .win.stype{display:block;grid-column:1;grid-row:1}
+.ap.shink .win.num{display:block;grid-column:2;grid-row:1}
+.ap.shink .win.clock{grid-column:3;grid-row:1}
+.ap.shink .win.sdest{display:block;grid-column:4;grid-row:1}
+.ap.shink .win.note{grid-column:5;grid-row:1}
+.ap.shink .win.extra{grid-column:6;grid-row:1}
 .win{
   position:relative;overflow:hidden;background:#0a0a0b;border-radius:1px;
   box-shadow:0 0 0 1px rgba(30,25,15,.65),0 2px 7px rgba(0,0,0,.55) inset;
@@ -266,10 +272,23 @@ a{color:#7cc4ff}
 .cn.pf{position:relative;display:flex;align-items:center;justify-content:center}
 .cn.pf .pn{font-size:72px;line-height:1;letter-spacing:0;color:#f1ebd8;text-shadow:0 1px 0 rgba(0,0,0,.45)}
 .cn.pf small{position:absolute;right:6px;bottom:5px;font-size:10px;font-weight:800;letter-spacing:0;color:#cfc7b0;opacity:.9}
-/* 新幹線 号数（独立フラップ） */
-.cn.nmf{display:flex;align-items:baseline;justify-content:center;gap:3px;padding:0 6px}
-.cn.nmf .nval{font-size:52px;line-height:1;letter-spacing:-.02em;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-.cn.nmf .ngou{font-size:21px;line-height:1;color:#ded7c0;opacity:.95}
+/* 新幹線 号数（3桁独立フラップ・実物準拠） */
+.cn.nmf{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 5px;align-items:center;height:100%}
+.cn.nmf .ndg{
+  display:flex;align-items:center;justify-content:center;height:78px;border-radius:2px;
+  background:#111214;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  font-size:48px;line-height:1;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+/* 新幹線 列車名・行先独立フラップ */
+.cn.st,.cn.sd{display:flex;align-items:center;justify-content:center;padding:0 8px}
+.cn.st .bdg{width:100%;height:74px;border-radius:3px;border:none;background:#17181a;padding:0 6px}
+.cn.st .bdg .ty{color:#f3edd9}
+.cn.st .bdg .en{color:#cfc7b0}
+.cn.sd .dbox{width:100%;height:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cn.sd .drow{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-7px}
+.cn.sd .main{display:flex;align-items:center;justify-content:center;color:#f3edd9}
+.cn.sd .main i{font-style:normal;display:block;line-height:1}
+.cn.sd .den{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:11px;letter-spacing:.12em;color:rgba(245,241,228,.9);font-weight:900}
 
 /* ---- 7セグ時計 ---- */
 .led{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#050505}
@@ -1625,8 +1644,16 @@ const KT = (() => {
   function numHTML(t) {
     const num = (t && t.num != null) ? String(t.num).trim() : '';
     if (!num) return '<div class="cn nmf" style="--bg:#17181a;--fg:#efe9d6"></div>';
+    const d = num.slice(-3).padStart(3, ' ');
     return '<div class="cn nmf" style="--bg:#17181a;--fg:#efe9d6">' +
-      '<span class="nval">' + esc(num) + '</span><span class="ngou">号</span></div>';
+      [...d].map(function (c) { return '<span class="ndg">' + (c === ' ' ? '' : esc(c)) + '</span>'; }).join('') +
+      '</div>';
+  }
+  function stypeHTML(t) {
+    return '<div class="cn st" style="--bg:#17181a;--fg:#efe9d6">' + badgeHTML(t) + '</div>';
+  }
+  function sdestHTML(t) {
+    return '<div class="cn sd" style="--bg:#17181a;--fg:#efe9d6">' + destBoxHTML(t) + '</div>';
   }
 
   /* 当時の省略表記（設定でフル駅名と切替） */
@@ -1895,6 +1922,9 @@ const KT = (() => {
       const row = document.createElement('div');
       row.className = 'row';
 
+      const stw = document.createElement('div'); stw.className = 'win stype';
+      const st = makeFlap(stw); row.appendChild(stw);
+
       const cw = document.createElement('div'); cw.className = 'win clock';
       const clock = makeClock(cw); row.appendChild(cw);
 
@@ -1904,6 +1934,9 @@ const KT = (() => {
       const nmw = document.createElement('div'); nmw.className = 'win num';
       const num = makeFlap(nmw); row.appendChild(nmw);
 
+      const dsw = document.createElement('div'); dsw.className = 'win sdest';
+      const ds = makeFlap(dsw); row.appendChild(dsw);
+
       const nw = document.createElement('div'); nw.className = 'win note';
       const nt = makeFlap(nw); row.appendChild(nw);
 
@@ -1911,7 +1944,7 @@ const KT = (() => {
       const ex = makeFlap(ew); row.appendChild(ew);
 
       rowsEl.appendChild(row);
-      ROWS.push({ clock: clock, pr: pr, num: num, nt: nt, ex: ex });
+      ROWS.push({ st: st, clock: clock, pr: pr, num: num, ds: ds, nt: nt, ex: ex });
     }
     fit();
   }
@@ -1979,7 +2012,9 @@ const KT = (() => {
   function dummyFrame(kind, excludeId) {
     const t = dummyTrain(excludeId) || { type: rnd(TYPES_ALL), dest: '奈良', num: '230', cars: '4', platform: '1' };
     if (kind === 'pr') return pairHTML(t);
+    if (kind === 'st') return stypeHTML(t);
     if (kind === 'nm') return numHTML(t);
+    if (kind === 'sd') return sdestHTML(t);
     if (kind === 'nt') return noteHTML(t);
     return extraHTML(t);
   }
@@ -1995,13 +2030,21 @@ const KT = (() => {
       const t = list[i];
       const base = spin ? i * (isShowcase ? 140 : 170) : 0;
       r.clock.set(t ? clockPad(t.h % 24) + ':' + pad2(t.m) : '');
-      r.pr.set(t ? pairHTML(t) : '', {
-        delay: base + 0, frames: spin ? (isShowcase ? 18 : 10) + Math.floor(Math.random() * 6) : 0,
-        dummy: spin ? () => dummyFrame('pr', t && t.id) : null, dur: dur, finalDur: 115
+      r.st.set((hasNumCol && t) ? stypeHTML(t) : '', {
+        delay: base + 0, frames: (spin && hasNumCol) ? (isShowcase ? 14 : 9) + Math.floor(Math.random() * 5) : 0,
+        dummy: (spin && hasNumCol) ? () => dummyFrame('st', t && t.id) : null, dur: dur, finalDur: 110
+      });
+      r.pr.set((!hasNumCol && t) ? pairHTML(t) : '', {
+        delay: base + 0, frames: (spin && !hasNumCol) ? (isShowcase ? 18 : 10) + Math.floor(Math.random() * 6) : 0,
+        dummy: (spin && !hasNumCol) ? () => dummyFrame('pr', t && t.id) : null, dur: dur, finalDur: 115
       });
       r.num.set((hasNumCol && t) ? numHTML(t) : '', {
         delay: base + 45, frames: (spin && hasNumCol) ? (isShowcase ? 14 : 8) + Math.floor(Math.random() * 5) : 0,
         dummy: (spin && hasNumCol) ? () => dummyFrame('nm', t && t.id) : null, dur: dur, finalDur: 100
+      });
+      r.ds.set((hasNumCol && t) ? sdestHTML(t) : '', {
+        delay: base + 70, frames: (spin && hasNumCol) ? (isShowcase ? 16 : 10) + Math.floor(Math.random() * 5) : 0,
+        dummy: (spin && hasNumCol) ? () => dummyFrame('sd', t && t.id) : null, dur: dur, finalDur: 115
       });
       r.nt.set(t ? noteHTML(t) : '', {
         delay: base + 90, frames: spin ? (isShowcase ? 16 : 10) + Math.floor(Math.random() * 5) : 0,
