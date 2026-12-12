@@ -176,8 +176,8 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;gap:7px;padding:7px;
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row{display:grid;grid-template-columns:158px 480px 1fr 84px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:154px 114px 152px 230px 1fr 84px}
+.row{display:grid;grid-template-columns:158px 540px 1fr 84px;gap:7px;height:96px}
+.ap.shink .row{grid-template-columns:154px 114px 152px 260px 1fr 84px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
 .ap.shink .win.stype{display:block;grid-column:1;grid-row:1}
@@ -265,7 +265,7 @@ a{color:#7cc4ff}
 .cn.nt .lb{font-size:19px;letter-spacing:.01em;flex:none;line-height:1.1;margin-top:-1px}
 .cn.nt .body{display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:17px;letter-spacing:.01em;line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
 .cn.nt .body span{white-space:nowrap}
-.cn.nt .adv{position:absolute;right:10px;bottom:5px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.cn.nt .adv{position:absolute;left:13px;bottom:5px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .cn.nt.all{justify-content:flex-start}
 .cn.nt .alltxt{font-size:24px;letter-spacing:.06em;margin-left:2px}
 /* のりば：数字1つだけを大きく載せた1枚フラップ（中央のヒンジが数字の中央を横切る） */
@@ -1697,9 +1697,9 @@ const KT = (() => {
       if (name.length > p.length && name.indexOf(p) === 0) { pre = p; name = name.slice(p.length); break; }
     }
     const n = name.length;
-    /* 行先は少し小ぶり・横長で、4文字分の横幅に揃える */
-    const fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : 29;
-    const gap = n === 2 ? Math.round(fs * (pre ? 1.15 : 2.15)) : n === 3 ? Math.round(fs * (pre ? .32 : .68)) : n === 4 ? Math.round(fs * .12) : 0;
+    /* 行先は少し小ぶり・横長で、広めの4文字分の横幅に揃える */
+    const fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 36 : 31;
+    const gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.75)) : n === 3 ? Math.round(fs * (pre ? .50 : .95)) : n === 4 ? Math.round(fs * .26) : 0;
     const preFs = Math.max(15, Math.round(fs * .50));
     const chars = name.split('').map(c => '<i>' + esc(c) + '</i>').join('');
     let en;
