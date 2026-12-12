@@ -2075,7 +2075,7 @@ const KT = (() => {
     '近鉄弥富': 'YATOMI', '近鉄長島': 'NAGASHIMA', '近鉄富田': 'TOMINDA', '大和八木': 'YAGI',
     '大和高田': 'TAKADA', '大和朝倉': 'ASAKURA', '大和上市': 'KAMICHI', '河内長野': 'NAGANO',
     '河内松原': 'MATSUBARA', '河内天美': 'AMAMI', '河内国分': 'KOKUBU', '河内小阪': 'KOSAKA',
-    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '新田原': 'SHINDENBARU', '佐世保': 'SASEBO', '埴生': 'HABU', '南福岡': 'MINAMI-FUKUOKA', '宇部線経由 小郡': 'OGORI VIA UBE LINE', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
+    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '名谷': 'MYODANI', '新長田': 'SHIN-NAGATA', '三宮': 'SANNOMIYA', '板宿': 'ITAYADO', '新田原': 'SHINDENBARU', '佐世保': 'SASEBO', '埴生': 'HABU', '南福岡': 'MINAMI-FUKUOKA', '宇部線経由 小郡': 'OGORI VIA UBE LINE', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
   };
 
   function destLabel(t) {
@@ -2583,6 +2583,20 @@ const KT = (() => {
       { type: '急行', dest: '本八幡', platform: '4' },
       { type: '普通', dest: '都庁前', platform: '6' },
       { type: '普通', dest: '荻窪', platform: '1' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    kobe_subway: [
+      { type: '快速(赤)', dest: '西神中央', platform: '1' },
+      { type: '快速(赤)', dest: '名谷', platform: '1' },
+      { type: '快速(赤)', dest: '新神戸', platform: '2' },
+      { type: '快速(赤)', dest: '谷上', platform: '2' },
+      { type: '普通', dest: '西神中央', platform: '1' },
+      { type: '普通', dest: '名谷', platform: '1' },
+      { type: '普通', dest: '新長田', platform: '1' },
+      { type: '普通', dest: '板宿', platform: '1' },
+      { type: '普通', dest: '三宮', platform: '2' },
+      { type: '普通', dest: '新神戸', platform: '2' },
+      { type: '普通', dest: '谷上', platform: '2' },
       { type: '回送', dest: '', platform: '−' }
     ],
     kansai_private: [
