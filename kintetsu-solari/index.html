@@ -253,6 +253,10 @@ a{color:#7cc4ff}
   display:flex;align-items:baseline;justify-content:center;line-height:1;
   padding:0 4px;white-space:nowrap;
 }
+.cn.pr .drow.two{top:0;bottom:0;transform:none;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:11px;gap:14px}
+.cn.pr .drow.two .main{flex-direction:column;gap:14px;align-items:center}
+.cn.pr .drow.two .dline{display:flex;align-items:center;justify-content:center;line-height:1}
+.cn.pr .dbox.has-two .den{bottom:3px;font-size:10px}
 .cn.pr .pre{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-end;line-height:1;font-weight:900;letter-spacing:.02em;margin-right:7px;opacity:.98;transform:translateY(-.62em)}
 .cn.pr .pre i{font-style:normal;display:block}
 .cn.pr .main{display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 rgba(0,0,0,.5)}
@@ -266,7 +270,7 @@ a{color:#7cc4ff}
 .cn.nt .lb{font-size:18px;letter-spacing:.01em;flex:none;line-height:1.15;margin-top:0}
 .cn.nt .body{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;font-size:16.5px;letter-spacing:.01em;line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
 .cn.nt .body span{white-space:nowrap}
-.cn.nt .adv{position:absolute;left:13px;bottom:6px;font-size:12.5px;letter-spacing:.03em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.cn.nt .adv{position:absolute;left:13px;right:10px;bottom:6px;font-size:12.5px;letter-spacing:.02em;white-space:nowrap;opacity:.96;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .cn.nt.all{justify-content:flex-start;align-items:flex-start;padding-top:10px}
 .cn.nt .alltxt{font-size:23px;letter-spacing:.06em;margin-left:2px;line-height:1.1}
 /* のりば：左に「のりば / TRACK」、右に大きな白抜き番線数字（実物写真準拠） */
@@ -1723,6 +1727,18 @@ const KT = (() => {
     if (t.destEn != null && t.destEn !== '') en = String(t.destEn).toUpperCase();
     else if (label !== orig && SHORT_EN[orig]) en = SHORT_EN[orig];
     else en = DEST_EN[orig] || '';
+    /* 9文字以上の長い行先は、真ん中の継ぎ目を避けて上下のフラップに2段表示 */
+    if (!pre && n >= 9) {
+      const mid = name.indexOf('空港') >= 0 ? name.indexOf('空港') + 2 : Math.ceil(n / 2);
+      const l1 = name.slice(0, mid), l2 = name.slice(mid);
+      const maxLen = Math.max(l1.length, l2.length);
+      const fs2 = Math.max(16, Math.min(24, Math.floor(296 / (maxLen * 1.08))));
+      const mk = s => '<span class="dline">' + s.split('').map(c => '<i>' + esc(c) + '</i>').join('') + '</span>';
+      return '<span class="dbox has-two">' +
+        '<span class="drow two"><span class="main" style="font-size:' + fs2 + 'px">' + mk(l1) + mk(l2) + '</span></span>' +
+        '<span class="den">' + esc(en) + '</span>' +
+        '</span>';
+    }
     return '<span class="dbox">' +
       '<span class="drow">' +
       (pre ? '<span class="pre" style="font-size:' + preFs + 'px">' + pre.split('').map(c => '<i>' + esc(c) + '</i>').join('') + '</span>' : '') +
@@ -1792,7 +1808,10 @@ const KT = (() => {
   function advHTML(adv) {
     const s = String(adv || '').trim();
     if (!s) return '';
-    return '<span class="adv">' + esc(s.length > 22 ? s.slice(0, 22) + '…' : s) + '</span>';
+    const avail = noteWidth() + 34;
+    let fs = 12.5;
+    while (fs > 9.0 && measure(s, fs) > avail) fs -= 0.5;
+    return '<span class="adv" style="font-size:' + (Math.round(fs * 10) / 10) + 'px">' + esc(s) + '</span>';
   }
 
   function noteHTML(t) {
