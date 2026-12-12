@@ -521,7 +521,7 @@ a{color:#7cc4ff}
     </select>
   </div>
   <div class="pgroup"><h4>アナウンス音声</h4>
-    <select id="voiceSel"></select>
+    <select id="voiceSel"></select><span id="voiceGenderBadge" style="font-size:11px;color:#9cc2ff;margin-left:6px"></span>
     <select id="rateSel" title="アナウンスの速さ">
       <option value="0.88">ゆっくり</option>
       <option value="0.96" selected>標準</option>
@@ -1052,7 +1052,7 @@ const KT = (() => {
 
   /* ---------- 自然な日本語音声の選択 ---------- */
   const Voice = {
-    voices: [], manual: '', rate: 0.94, pitch: 0.82, onChange: null, _seq: 0, _chain: null,
+    voices: [], manual: '', rate: 0.94, pitch: 0.88, onChange: null, _seq: 0, _chain: null,
     refresh() {
       if (!('speechSynthesis' in window)) return;
       try {
@@ -1068,45 +1068,65 @@ const KT = (() => {
       setTimeout(() => this.refresh(), 400);
       setTimeout(() => this.refresh(), 1500);
     },
-    score(v) {
-      /* 津田英治さんのような落ち着いた男声を優先（Otoya・一郎・圭太・直紀 など） */
+    scoreFor(v, gender) {
       const n = v.name || '';
       let s = 0;
-      if (/Otoya|おとや/i.test(n)) s += 130;
-      if (/Ichiro|一郎/i.test(n)) s += 126;
-      if (/Keita|圭太/i.test(n)) s += 122;
-      if (/Naoki|直紀|直樹/i.test(n)) s += 118;
-      if (/Takumi|拓実|匠/i.test(n)) s += 112;
-      if (/Google\s*日本語|Google\s*Japanese/i.test(n)) s += 106;
-      if (/Microsoft/i.test(n)) s += 30;
-      if (/Natural|Neural/i.test(n)) s += 26;
+      const isMaleName = /Otoya|おとや|音也|Ichiro|一郎|Keita|圭太|Naoki|直紀|直樹|Takeshi|たけし|Daichi|大智|Takumi|拓実|匠/i.test(n);
+      const isFemaleName = /Nanami|七海|Haruka|遥|はるか|Kyoko|今日子|きょうこ|Ayumi|あゆみ|O-?ren|おれん|Sayaka|さやか|Mizuki|みずき|Mayu|まゆ/i.test(n);
+      if (gender === 'female') {
+        if (/Nanami|七海/i.test(n)) s += 140;
+        if (/Kyoko|今日子|きょうこ/i.test(n)) s += 134;
+        if (/Haruka|遥|はるか/i.test(n)) s += 128;
+        if (/Ayumi|あゆみ|Sayaka|さやか/i.test(n)) s += 122;
+        if (/O-?ren|おれん/i.test(n)) s += 116;
+        if (isMaleName) s -= 90;
+      } else {
+        if (/Otoya|おとや|音也/i.test(n)) s += 140;
+        if (/Ichiro|一郎/i.test(n)) s += 134;
+        if (/Keita|圭太/i.test(n)) s += 128;
+        if (/Naoki|直紀|直樹/i.test(n)) s += 122;
+        if (/Takumi|拓実|匠|Takeshi|たけし|Daichi|大智/i.test(n)) s += 116;
+        if (isFemaleName) s -= 90;
+      }
+      if (/Google\s*日本語|Google\s*Japanese/i.test(n)) s += 80;
+      if (/Microsoft/i.test(n)) s += 25;
+      if (/Natural|Neural/i.test(n)) s += 28;
       if (/^ja[-_]JP/i.test(v.lang || '')) s += 8;
-      if (/Nanami|七海|Haruka|遥|はるか|Kyoko|今日子|きょうこ|Ayumi|あゆみ|O-?ren|おれん/i.test(n)) s -= 60;
       return s;
     },
-    pick() {
+    pick(gender) {
       if (this.manual) {
         const v = this.voices.find(v => v.name === this.manual);
-        if (v) return v;
+        if (v) return { voice: v, dedicated: true };
       }
-      if (!this.voices.length) return null;
-      return this.voices.slice().sort((a, b) => this.score(b) - this.score(a))[0];
+      if (!this.voices.length) return { voice: null, dedicated: false };
+      const sorted = this.voices.slice().sort((a, b) => this.scoreFor(b, gender) - this.scoreFor(a, gender));
+      const v = sorted[0];
+      const n = v ? (v.name || '') : '';
+      const isMaleName = /Otoya|おとや|音也|Ichiro|一郎|Keita|圭太|Naoki|直紀|直樹|Takeshi|たけし|Daichi|大智|Takumi|拓実|匠/i.test(n);
+      const isFemaleName = /Nanami|七海|Haruka|遥|はるか|Kyoko|今日子|きょうこ|Ayumi|あゆみ|O-?ren|おれん|Sayaka|さやか|Mizuki|みずき|Mayu|まゆ/i.test(n);
+      const dedicated = (gender === 'female' && isFemaleName) || (gender === 'male' && isMaleName);
+      return { voice: v, dedicated };
     },
     setManual(name) { this.manual = name || ''; },
     setRate(r) { this.rate = r || 0.94; },
-    setPitch(p) { this.pitch = (p == null ? 0.82 : p); },
+    setPitch(p) { this.pitch = (p == null ? 0.88 : p); },
     cancel() {
       this._chain = null;
       if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) { } }
     },
-    /* 文ごとに間を入れて読み上げる */
     say(lines, opts) {
       if (!AudioSys.on || !('speechSynthesis' in window)) return;
       opts = opts || {};
       this.cancel();
+      const gender = opts.gender || 'male';
       const items = (Array.isArray(lines) ? lines : [lines]).map(x =>
         typeof x === 'string' ? { text: x, gap: 260 } : { text: x.text, gap: x.gap == null ? 260 : x.gap });
-      const voice = this.pick();
+      const picked = this.pick(gender);
+      const voice = picked.voice;
+      const autoPitch = picked.dedicated
+        ? (gender === 'female' ? 1.04 : 0.90)
+        : (gender === 'female' ? 1.22 : 0.78);
       const token = ++this._seq;
       let idx = 0;
       const next = () => {
@@ -1116,7 +1136,7 @@ const KT = (() => {
         try { u = new SpeechSynthesisUtterance(item.text); } catch (e) { return; }
         u.lang = 'ja-JP';
         u.rate = opts.rate == null ? this.rate : opts.rate;
-        u.pitch = opts.pitch == null ? this.pitch : opts.pitch;
+        u.pitch = opts.pitch == null ? autoPitch : opts.pitch;
         u.volume = 1;
         if (voice) u.voice = voice;
         let done = false;
@@ -1128,7 +1148,7 @@ const KT = (() => {
         };
         u.onend = finish;
         u.onerror = finish;
-        const watch = setTimeout(finish, item.text.length * 205 + 4500);
+        const watch = setTimeout(finish, item.text.length * 220 + 4500);
         try { speechSynthesis.speak(u); } catch (e) { finish(); }
       };
       setTimeout(next, opts.leadIn || 0);
@@ -1136,17 +1156,210 @@ const KT = (() => {
   };
   Voice.init();
 
-  /* ---------- アナウンス台本（近鉄の自動放送ふう・1文だけ） ---------- */
-  function typeLabel(t) { return (t.type === '普通') ? '各駅停車' : t.type; }
-  function announceLine(train) {
-    const plat = String(train.platform == null ? '' : train.platform).replace(/番$/, '') || '1';
-    if (train.num) {
-      return `まもなく、${plat}番のりばから、${read(train.type)}${train.num}号、${read(train.dest)}行きが、発車します。危ないですから、黄色い線の内側までお下がりください。`;
-    }
-    return `${plat}番のりばから、${read(train.dest)}ゆき、${read(typeLabel(train))}が、発車します。`;
+  /* ---------- 上り/下り・男女声分けマップ（全駅対応） ---------- */
+  const BOARD_GENDER = {
+    // 近鉄（上り/大阪・京都・難波方面=female, 下り/奈良・名古屋・伊勢・吉野方面=male）
+    'namba-nara': 'male', 'namba-hanshin': 'female',
+    'uehommachi-osaka': 'male', 'uehommachi-chika': 'female',
+    'saidaiji-nara': 'male', 'saidaiji-kyoto': 'female', 'saidaiji-kashihara': 'male',
+    'abeno': 'male', 'kashihara-abeno': 'female', 'kashihara-yoshino': 'male', 'kashihara-yamato': 'female',
+    'nagoya': 'female',
+    // 新幹線（上り/東京方面=female, 下り/博多・東北・上越・北陸方面=male）
+    'shinosaka-up': 'female', 'shinosaka-down': 'male',
+    'shinyamaguchi-shink-up': 'female', 'shinyamaguchi-shink-dn': 'male',
+    'tokyo-shink-tokaido': 'female', 'tokyo-shink-tohoku': 'male',
+    'tokyo-shink-akita': 'male', 'tokyo-shink-yamagata': 'male',
+    'tokyo-shink-joetsu': 'male', 'tokyo-shink-hokuriku': 'male',
+    // 京急（上り/品川方面=female, 下り/横浜・三崎口方面=male）
+    'keikyu-up': 'female', 'keikyu-down': 'male', 'keikyu-airport': 'female',
+    // JR西日本
+    'tennoji-loop-out': 'female', 'tennoji-loop-in': 'male',
+    'tennoji-yamato-up': 'female', 'tennoji-yamato-dn': 'male',
+    'tennoji-hanwa': 'male', 'tennoji-ltd-up': 'female', 'tennoji-ltd-dn': 'male',
+    'shinyamaguchi-sanyo-up': 'female', 'shinyamaguchi-sanyo-dn': 'male', 'shinyamaguchi-yamaguchi': 'male',
+    'shimonoseki-sanyo': 'female', 'shimonoseki-kyushu': 'male', 'shimonoseki-sanin': 'male',
+    'zeze-up': 'female', 'zeze-dn': 'male',
+    'osaka-kyoto': 'female', 'osaka-kobe': 'male', 'osaka-takarazuka': 'male',
+    'osaka-loop-in': 'female', 'osaka-loop-out': 'male',
+    'osaka-ltd-east': 'female', 'osaka-ltd-west': 'male', 'osaka-umekita': 'male',
+    'sannomiya-jr-osaka': 'female', 'sannomiya-jr-kobe': 'male', 'sannomiya-jr-ltd': 'male',
+    // 西武
+    'seibushinjuku-dn': 'male', 'higashimurayama-up': 'female', 'higashimurayama-dn': 'male',
+    'higashimurayama-kokubunji': 'male', 'higashimurayama-seibuen': 'female',
+    // 谷上・神戸市営・神鉄・ポートライナー
+    'tanigami-subway': 'female', 'tanigami-shinkaichi': 'female', 'tanigami-sanda': 'male',
+    'sannomiya-subway-seishin': 'female', 'sannomiya-subway-tanigami': 'male',
+    'sannomiya-kaigan': 'female', 'sannomiya-portliner': 'male',
+    // 阪急・阪神・Osaka Metro
+    'hankyu-umeda-kyoto': 'female', 'hankyu-umeda-kobe': 'male', 'hankyu-umeda-takarazuka': 'male',
+    'sannomiya-hankyu-umeda': 'female', 'sannomiya-hankyu-kobe': 'male',
+    'hanshin-umeda': 'male', 'sannomiya-hanshin-umeda': 'female', 'sannomiya-hanshin-kobe': 'male',
+    'metro-umeda-s': 'female', 'metro-umeda-n': 'male',
+    'metro-higashiumeda-n': 'female', 'metro-higashiumeda-s': 'male',
+    'metro-nishiumeda-s': 'male',
+    // JR東日本（新宿・東京）
+    'shinjuku-yamanote-out': 'female', 'shinjuku-yamanote-in': 'male',
+    'shinjuku-chuo-up': 'female', 'shinjuku-chuo-dn': 'male',
+    'shinjuku-sobu-e': 'female', 'shinjuku-sobu-w': 'male',
+    'shinjuku-saikyo-up': 'female', 'shinjuku-saikyo-dn': 'male',
+    'shinjuku-shonan-n': 'female', 'shinjuku-shonan-s': 'male',
+    'shinjuku-chuo-ltd': 'male', 'shinjuku-nex': 'male', 'shinjuku-sotetsu': 'male',
+    'tokyo-yamanote-in': 'female', 'tokyo-yamanote-out': 'male',
+    'tokyo-keihin-n': 'female', 'tokyo-keihin-s': 'male',
+    'tokyo-chuo': 'male', 'tokyo-tokaido': 'male',
+    'tokyo-utl-takasaki': 'female', 'tokyo-utl-joban': 'female',
+    'tokyo-yokosuka': 'male', 'tokyo-sobu-rapid': 'female', 'tokyo-keiyo': 'male',
+    'tokyo-nex-narita': 'female', 'tokyo-nex-ofuna': 'male',
+    // 新宿私鉄・地下鉄
+    'shinjuku-odakyu-dn': 'male', 'shinjuku-keio-dn': 'male', 'shinjuku-keionew-dn': 'male',
+    'shinjuku-keionew-up': 'female', 'shinjuku-toei-shinjuku': 'female',
+    'shinjuku-toei-oedo-in': 'female', 'shinjuku-toei-oedo-out': 'male',
+    'shinjuku-metro-maru-e': 'female', 'shinjuku-metro-maru-w': 'male',
+  };
+  function boardGender(boardKey) {
+    if (boardKey && BOARD_GENDER[boardKey]) return BOARD_GENDER[boardKey];
+    if (/(up|in|east|nara-w|umeda|kyoto|osaka)$/i.test(String(boardKey || ''))) return 'female';
+    return 'male';
   }
-  function announceApproach(train) { return [{ text: announceLine(train), gap: 240 }]; }
-  function announceDeparture(train) { return [{ text: announceLine(train), gap: 240 }]; }
+
+  /* ---------- 各社・各駅のリアル自動放送台本 ---------- */
+  function typeLabel(t) { return (t.type === '普通') ? '各駅停車' : t.type; }
+  function companyKind(boardKey, board) {
+    const k = String(boardKey || '');
+    const co = String((board && board.company) || '');
+    const ln = String((board && board.line) || '');
+    if (ln === 'shinkansen' || /shink|shinosaka/.test(k)) return 'shinkansen';
+    if (/JR西日本/.test(co) || ln === 'jrwest') return 'jrwest';
+    if (/JR東日本/.test(co) || ln === 'jreast') return 'jreast';
+    if (/阪急/.test(co) || ln === 'hankyu') return 'hankyu';
+    if (/阪神/.test(co) || ln === 'hanshin') return 'hanshin';
+    if (/Osaka Metro/.test(co) || ln === 'osakametro') return 'osakametro';
+    if (/神戸市営/.test(co) || ln === 'kobe_sub' || ln === 'subway') return 'kobe_sub';
+    if (/神戸新交通|ポートライナー/.test(co) || ln === 'portliner') return 'portliner';
+    if (/神戸電鉄/.test(co) || ln === 'shintetsu') return 'shintetsu';
+    if (/西武/.test(co) || ln === 'seibu') return 'seibu';
+    if (/京急/.test(co) || ln === 'keikyu') return 'keikyu';
+    if (/小田急/.test(co) || /odakyu/.test(k)) return 'odakyu';
+    if (/京王/.test(co) || /keio/.test(k)) return 'keio';
+    if (/都営/.test(co) || /toei/.test(k)) return 'toei';
+    if (/東京メトロ/.test(co) || /metro-maru/.test(k)) return 'tokyometro';
+    return 'kintetsu';
+  }
+  function announceReal(kind, train, boardKey) {
+    const board = boardKey ? byBoard[boardKey] : null;
+    const co = companyKind(boardKey, board);
+    const plat = String(train.platform == null ? '' : train.platform).replace(/[番線号]/g, '') || '1';
+    const dest = read(train.dest || '');
+    const tp = read(typeLabel(train));
+    const rawTp = read(train.type || '');
+    const hm = (train.h != null && train.m != null) ? `${train.h % 24}時${train.m ? train.m + '分' : 'ちょうど'}発、` : '';
+    const cars = train.cars ? `${String(train.cars).replace(/[^0-9]/g, '')}両編成で、` : '';
+    const carsPlain = train.cars ? `${String(train.cars).replace(/[^0-9]/g, '')}両で、` : '';
+    const isApp = (kind === 'approach');
+
+    if (co === 'shinkansen' || train.num) {
+      const num = train.num ? `${train.num}号` : '';
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番のりばに、${hm}${rawTp}${num}、${dest}ゆきが、まいります。危ないですから、黄色い線の内側でお待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番のりばから、${rawTp}${num}、${dest}ゆきが、発車いたします。黄色い線までお下がりください。`, gap: 240 }];
+    }
+    if (co === 'jrwest') {
+      if (isApp) {
+        const head = (train.type === '特急') ? 'お待たせいたしました。' : 'まもなく、';
+        return [{ text: `${head}${plat}番のりばに、${hm}${rawTp}、${dest}ゆきが、${carsPlain}まいります。危ないですから、黄色い点字ブロックまでお下がりください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番のりばから、${rawTp}、${dest}ゆきが、発車します。ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'jreast') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${tp}、${dest}ゆきが、${cars}まいります。危ないですから、黄色い点字ブロックまで、お下がりください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'hankyu') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}号線に、${tp}、${dest}ゆきが、まいります。白線の内側でお待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}号線から、${tp}、${dest}ゆきが、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'hanshin') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${dest}ゆき、${tp}が、まいります。黄色い線の内側にお下がりください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線の、${dest}ゆき、${tp}が、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'osakametro') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${dest}ゆきが、到着します。危険ですので、ホーム柵から身を出したり、物を立てかけたりしないでください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線から、${dest}ゆきが、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'kobe_sub') {
+      if (isApp) {
+        return [{ text: `${plat}番線に、${dest}ゆき電車が、まいります。白線の内側までお下がりください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線から、${dest}ゆき電車が、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'portliner') {
+      if (isApp) {
+        return [{ text: `${plat}番線に、${rawTp === '普通' ? '' : rawTp + '、'}${dest}ゆき電車が、まいります。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線の、${dest}ゆきが、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'shintetsu') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番のりばに、${tp}、${dest}ゆきが、まいります。黄色い線の内側でお待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番のりばから、${tp}、${dest}ゆきが、発車します。扉にご注意ください。`, gap: 240 }];
+    }
+    if (co === 'seibu') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番ホームに、${tp}、${dest}ゆきが、${cars}まいります。黄色い点字ブロックの内側で、お待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番ホーム、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'keikyu') {
+      if (isApp) {
+        return [{ text: `まもなく、${tp}、${dest}ゆき、電車がまいります。危険ですから、黄色い線の内側にお下がりください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線、${tp}、${dest}ゆき、ドアが閉まります。駆け込み乗車はおやめください。`, gap: 240 }];
+    }
+    if (co === 'odakyu') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番ホームに、${tp}、${dest}ゆきが、まいります。黄色い点字ブロックの内側で、お待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番ホーム、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'keio') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${tp}、${dest}ゆきが、まいります。黄色い線の内側でお待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'toei') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${tp}、${dest}ゆきが、${cars}到着します。白線の内側でお待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    if (co === 'tokyometro') {
+      if (isApp) {
+        return [{ text: `まもなく、${plat}番線に、${tp}、${dest}ゆきが、まいります。黄色いブロックの内側で、お待ちください。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番線、ドアが閉まります。ご注意ください。`, gap: 240 }];
+    }
+    // 近鉄（標準）
+    if (isApp) {
+      if (train.type === '特急') {
+        return [{ text: `${plat}番のりばに、${dest}ゆき特急、${dest}ゆきの特急が、${cars}まいります。危険ですから、黄色い線までお下がりください。特急には乗車券のほかに特急券が必要です。`, gap: 240 }];
+      }
+      return [{ text: `${plat}番のりばに、${dest}ゆき${tp}が、${cars}まいります。危険ですから、黄色い線までお下がりください。`, gap: 240 }];
+    }
+    return [{ text: `${plat}番のりばから、${dest}ゆき、${tp}が、発車します。`, gap: 240 }];
+  }
+  function announceApproach(train, boardKey) { return announceReal('approach', train, boardKey); }
+  function announceDeparture(train, boardKey) { return announceReal('departure', train, boardKey); }
 
   /* ---------- ブザー選択 ---------- */
   function playBell(mode) {
@@ -1158,7 +1371,7 @@ const KT = (() => {
     TYPES, STATIONS, BOARDS, DATA, byBoard,
     schedule, upcoming, serviceDay, depMs, hhmm, pad2, tokyoParts,
     findStation, findBoard, read, READINGS,
-    AudioSys, Voice, announceApproach, announceDeparture, playBell
+    AudioSys, Voice, announceApproach, announceDeparture, playBell, boardGender
   };
 })();
 
@@ -2792,7 +3005,7 @@ const KT = (() => {
     }
     const mode = state.bell === 'auto' ? autoBell() : state.bell;
     KT.playBell(mode);
-    KT.Voice.say(KT.announceDeparture(t), { leadIn: 620 });
+    KT.Voice.say(KT.announceDeparture(t, state.board), { leadIn: 620, gender: KT.boardGender(state.board) });
     state.departing = { train: t, until: now() + 4200 };
     state.holdUntil = now() + 2600;      /* 発車後もしばらく先発を表示 → それから繰り上がり */
     const lamp = $('#depLamp');
@@ -2808,6 +3021,7 @@ const KT = (() => {
     if (sec <= 42 && sec > -2 && !has(t.id + ':chime')) {
       mark(t.id + ':chime');
       KT.AudioSys.chime();
+      KT.Voice.say(KT.announceApproach(t, state.board), { leadIn: 900, gender: KT.boardGender(state.board) });
     }
     if (sec <= 12 && sec > -2 && !has(t.id + ':door')) {
       mark(t.id + ':door');
@@ -3261,7 +3475,7 @@ const KT = (() => {
     sel.innerHTML = '';
     const auto = document.createElement('option');
     auto.value = '';
-    auto.textContent = '自動（最も自然な声）';
+    auto.textContent = '自動（上下で男女を切替）';
     sel.appendChild(auto);
     voices.forEach(function (v) {
       const o = document.createElement('option');
