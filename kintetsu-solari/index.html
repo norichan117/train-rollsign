@@ -2334,22 +2334,22 @@ const KT = (() => {
   const PREFIX = ['大阪', '大和', '河内', '近鉄', '神戸'];
   const BADGE_W = 194;
 
-  function badgeHTML(t) {
+  function badgeHTML(t, narrow) {
     const effType = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom) ? '普通' : t.type;
     const d = TDISP[effType] || (t.tyColor
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
     const nm = (effType === '特急' || effType === '通勤特急') ? trainName(t) : '';
     const isShink = /^(のぞみ|ひかり|こだま|みずほ|さくら|はやぶさ|やまびこ|なすの|つばさ|とき|たにがわ|かがやき|はくたか|あさま)$/.test(effType);
-    const jrNum = (nm && t && t.num && !isShink) ? String(t.num).trim() : '';
+    const jrNum = (nm && t && t.num && !isShink && !narrow) ? String(t.num).trim() : '';
     if (jrNum || (nm && /^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと)/.test(nm))) {
       const lbl = nm + (jrNum ? ' ' + jrNum : '');
-      const inner = BADGE_W - 16;
-      let fs = 24;
-      while (fs > 12 && measure(lbl, fs) > inner) fs -= 0.5;
+      const inner = narrow ? 128 : (BADGE_W - 16);
+      let fs = narrow ? 22 : 24;
+      while (fs > 10 && measure(lbl, fs) > inner) fs -= 0.5;
       const subEn = (effType === '通勤特急' ? 'COMMUTER ' : '特急 ') + (d.en || 'LTD.EXP.');
       return '<span class="bdg" style="--ink:' + d.ink + '">' +
-        '<span class="r1"><span class="ty" style="font-size:' + fs.toFixed(1) + 'px;letter-spacing:-.02em">' + esc(lbl) + '</span></span>' +
+        '<span class="r1"><span class="ty" style="font-size:' + fs.toFixed(1) + 'px;letter-spacing:-.02em;transform:none">' + esc(lbl) + '</span></span>' +
         '<span class="en" style="font-size:9.5px">' + esc(subEn) + '</span></span>';
     }
     const inner = BADGE_W - 18;                 /* 枠線＋内側の余白を除いた実効幅 */
@@ -2406,7 +2406,7 @@ const KT = (() => {
   }
   function stypeHTML(t) {
     const d = TDISP[t.type] || TDISP['のぞみ'];
-    return '<div class="cn st" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' + badgeHTML(t) + '</div>';
+    return '<div class="cn st" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' + badgeHTML(t, true) + '</div>';
   }
   function sdestHTML(t) {
     return '<div class="cn sd" style="--bg:#17181a;--fg:#efe9d6">' + destBoxHTML(t) + '</div>';
