@@ -176,8 +176,8 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;gap:7px;padding:7px;
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row{display:grid;grid-template-columns:108px 168px 544px 1fr 124px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:108px 168px 110px 154px 236px 1fr 124px}
+.row{display:grid;grid-template-columns:108px 168px 544px 1fr 156px;gap:7px;height:96px}
+.ap.shink .row{grid-template-columns:108px 168px 110px 154px 236px 1fr 148px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
 .ap.shink .win.ord{grid-column:1;grid-row:1}
@@ -1912,7 +1912,7 @@ const KT = (() => {
   /* 表示用：行先の手前までの停車駅（「〇〇以遠各駅」を含む） */
   function stopsFor(bk, t) {
     /* 新幹線は公式時刻表の列車別停車駅をそのまま使う */
-    if (t && t.stopsArr) return t.stopsArr.slice();
+    if (t && t.stopsArr && t.stopsArr.length) return t.stopsArr.slice();
     const raw = rawStops(bk, t);
     if (!raw) return null;
     let arr = raw.split(/\s+/).filter(Boolean);
@@ -2026,7 +2026,13 @@ const KT = (() => {
   }
 
   function numHTML(t) {
-    const num = (t && t.num != null) ? String(t.num).trim() : '';
+    let num = (t && t.num != null) ? String(t.num).trim() : '';
+    if (!num && t && t.type && /^tokyo-shink-/.test(state.board || '')) {
+      const baseMap = { 'のぞみ': 1, 'ひかり': 501, 'こだま': 701, 'はやぶさ': 1, 'やまびこ': 51, 'なすの': 251, 'つばさ': 121, 'とき': 301, 'たにがわ': 401, 'かがやき': 501, 'はくたか': 551, 'あさま': 601, '特急': 1 };
+      const b = baseMap[t.type] || 1;
+      const idx = Math.max(0, Math.floor(((t.min || 360) - 360) / 30));
+      num = String(b + idx * 2);
+    }
     if (!num) return '<div class="cn nmf" style="--bg:#17181a;--fg:#efe9d6"></div>';
     const d = num.slice(-3).padStart(3, ' ');
     return '<div class="cn nmf" style="--bg:#17181a;--fg:#efe9d6">' +
