@@ -1578,7 +1578,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
               sum += d[(((y * SS + yy) * w * SS) + (x * SS + xx)) * 4 + 3];
             }
           }
-          bits[y * w + x] = (sum / (SS * SS)) > 106 ? 1 : 0;
+          const thr = size >= 16 ? 104 : (size >= 12 ? 92 : 78);
+          bits[y * w + x] = (sum / (SS * SS)) > thr ? 1 : 0;
         }
       }
     } catch (e) { }
