@@ -2075,7 +2075,7 @@ const KT = (() => {
     '近鉄弥富': 'YATOMI', '近鉄長島': 'NAGASHIMA', '近鉄富田': 'TOMINDA', '大和八木': 'YAGI',
     '大和高田': 'TAKADA', '大和朝倉': 'ASAKURA', '大和上市': 'KAMICHI', '河内長野': 'NAGANO',
     '河内松原': 'MATSUBARA', '河内天美': 'AMAMI', '河内国分': 'KOKUBU', '河内小阪': 'KOSAKA',
-    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
+    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '新田原': 'SHINDENBARU', '佐世保': 'SASEBO', '埴生': 'HABU', '南福岡': 'MINAMI-FUKUOKA', '宇部線経由 小郡': 'OGORI VIA UBE LINE', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
   };
 
   function destLabel(t) {
@@ -2534,7 +2534,16 @@ const KT = (() => {
     jrwest_chugoku: [
       { type: '普通', dest: '荒尾', platform: '7' },
       { type: '普通', dest: '大牟田', platform: '7' },
+      { type: '普通', dest: '新田原', platform: '8' },
+      { type: '普通', dest: '佐世保', platform: '7' },
+      { type: '普通', dest: '南福岡', platform: '8' },
       { type: '普通', dest: '三石', platform: '3' },
+      { type: '普通', dest: '岡山', platform: '3' },
+      { type: '普通', dest: '埴生', platform: '4' },
+      { type: '普通', dest: '厚狭', platform: '4' },
+      { type: '普通', dest: '厚東', platform: '4' },
+      { type: '普通', dest: '益田', platform: '3' },
+      { type: '普通', dest: '宇部線経由 小郡', platform: '5' },
       { type: '特急', name: 'おき', dest: '米子', platform: '6' },
       { type: '特急', name: 'おき', dest: '鳥取', platform: '6' },
       { type: '特急', name: 'いそかぜ', dest: '益田', platform: '6' },
@@ -2542,7 +2551,6 @@ const KT = (() => {
       { type: '普通', dest: '小郡', platform: '4' },
       { type: '普通', dest: '下関', platform: '1' },
       { type: '普通', dest: '広島', platform: '2' },
-      { type: '普通', dest: '小倉', platform: '8' },
       { type: '回送', dest: '', platform: '−' }
     ],
     jreast: [
