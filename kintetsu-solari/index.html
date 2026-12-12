@@ -679,9 +679,18 @@ const KT = (() => {
     '特快速':   { en: 'SPECIAL RAPID', color: '#c8102e', fg: '#ffffff', crt: '#ff4b36', code: 'tk' },
     '通勤急行': { en: 'COMMUTER EXP.', color: '#d86a14', fg: '#ffffff', crt: '#ff9a3c', code: 'ck' },
     '拝島ライナー':{ en: 'HAIJIMA LINER',color: '#0066a4', fg: '#ffffff', crt: '#4ca6ff', code: 'hl' },
+    'はやぶさ': { en: 'HAYABUSA', color: '#008c45', fg: '#ffffff', crt: '#28c76f', code: 'hy' },
+    'やまびこ': { en: 'YAMABIKO', color: '#008c45', fg: '#ffffff', crt: '#28c76f', code: 'ym' },
+    'なすの':   { en: 'NASUNO',   color: '#008c45', fg: '#ffffff', crt: '#28c76f', code: 'ns' },
+    'つばさ':   { en: 'TSUBASA',  color: '#e05a1b', fg: '#ffffff', crt: '#ff8a3d', code: 'tb' },
+    'とき':     { en: 'TOKI',     color: '#e05a1b', fg: '#ffffff', crt: '#ff8a3d', code: 'tk_s' },
+    'たにがわ': { en: 'TANIGAWA', color: '#e05a1b', fg: '#ffffff', crt: '#ff8a3d', code: 'tg' },
+    'かがやき': { en: 'KAGAYAKI', color: '#0068b7', fg: '#ffffff', crt: '#4ca6ff', code: 'kg' },
+    'はくたか': { en: 'HAKUTAKA', color: '#e05a1b', fg: '#ffffff', crt: '#ff8a3d', code: 'ht' },
+    'あさま':   { en: 'ASAMA',    color: '#5a6270', fg: '#ffffff', crt: '#9aa4b2', code: 'as' },
   };
   /* 新幹線の種別（号数を種別板に併記する） */
-  const SHINK = { 'のぞみ': 1, 'ひかり': 1, 'こだま': 1, 'みずほ': 1, 'さくら': 1 };
+  const SHINK = { 'のぞみ': 1, 'ひかり': 1, 'こだま': 1, 'みずほ': 1, 'さくら': 1, 'はやぶさ': 1, 'やまびこ': 1, 'なすの': 1, 'つばさ': 1, 'とき': 1, 'たにがわ': 1, 'かがやき': 1, 'はくたか': 1, 'あさま': 1 };
   const TYPE_BY_CODE = {};
   for (const k in TYPES) TYPE_BY_CODE[TYPES[k].code] = k;
 
@@ -1361,6 +1370,15 @@ const KT = (() => {
     '特快速':   { main: '特快速',   en: 'SPECIAL RAPID',  ink: '#c8102e' },
     '通勤急行': { main: '通勤急行', en: 'COMMUTER EXP.',  ink: '#d86a14' },
     '拝島ライナー':{ main: '拝島ライナー', en: 'HAIJIMA LINER', ink: '#0066a4' },
+    'はやぶさ': { main: 'はやぶさ', en: 'HAYABUSA', ink: '#008c45' },
+    'やまびこ': { main: 'やまびこ', en: 'YAMABIKO', ink: '#008c45' },
+    'なすの':   { main: 'なすの',   en: 'NASUNO',   ink: '#008c45' },
+    'つばさ':   { main: 'つばさ',   en: 'TSUBASA',  ink: '#e05a1b' },
+    'とき':     { main: 'とき',     en: 'TOKI',     ink: '#e05a1b' },
+    'たにがわ': { main: 'たにがわ', en: 'TANIGAWA', ink: '#e05a1b' },
+    'かがやき': { main: 'かがやき', en: 'KAGAYAKI', ink: '#0068b7' },
+    'はくたか': { main: 'はくたか', en: 'HAKUTAKA', ink: '#e05a1b' },
+    'あさま':   { main: 'あさま',   en: 'ASAMA',    ink: '#5a6270' },
   };
 
   const DEST_EN = {
