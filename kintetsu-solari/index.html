@@ -236,10 +236,10 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
 }
 .cn.pr .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
-.cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block}
+.cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.15);transform-origin:center}
 /* 2文字の種別フラップは実物どおり中央に寄せて、文字の間に1字近い空白を入れる（特　急・普　通） */
-.cn.pr .bdg .ty.wide{display:flex;justify-content:center;align-items:baseline;width:100%;padding:0 4px;column-gap:var(--tygap,.82em)}
-.cn.pr .bdg .ty.wide i{font-style:normal;display:block}
+.cn.pr .bdg .ty.wide{display:flex;justify-content:center;align-items:baseline;width:100%;padding:0 4px;column-gap:var(--tygap,.82em);transform:none}
+.cn.pr .bdg .ty.wide i{font-style:normal;display:block;transform:scaleX(1.16)}
 .cn.pr .bdg .nm{letter-spacing:0;white-space:nowrap;line-height:1.1}
 .cn.pr .bdg .en{font-size:10px;letter-spacing:.05em;opacity:.95;margin-top:1px;white-space:nowrap}
 .cn.pr .bdg.has-no{gap:1px}
@@ -255,7 +255,7 @@ a{color:#7cc4ff}
 .cn.pr .pre{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-end;line-height:1;font-weight:900;letter-spacing:.02em;margin-right:7px;opacity:.98;transform:translateY(-.62em)}
 .cn.pr .pre i{font-style:normal;display:block}
 .cn.pr .main{display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-.cn.pr .main i{font-style:normal;display:block;line-height:1}
+.cn.pr .main i{font-style:normal;display:block;line-height:1;transform:scaleX(1.14)}
 .cn.pr .den{
   position:absolute;left:0;right:0;bottom:7px;text-align:center;
   font-size:11.5px;letter-spacing:.14em;color:rgba(245,241,228,.94);font-weight:900;
@@ -287,7 +287,7 @@ a{color:#7cc4ff}
 .cn.sd .dbox{width:100%;height:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cn.sd .drow{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-7px}
 .cn.sd .main{display:flex;align-items:center;justify-content:center;color:#f3edd9}
-.cn.sd .main i{font-style:normal;display:block;line-height:1}
+.cn.sd .main i{font-style:normal;display:block;line-height:1;transform:scaleX(1.14)}
 .cn.sd .den{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:11px;letter-spacing:.12em;color:rgba(245,241,228,.9);font-weight:900}
 
 /* ---- 7セグ時計 ---- */
@@ -1633,6 +1633,8 @@ const KT = (() => {
     const tyHTML = wide
       ? [...txt].map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('')
       : esc(txt);
+    /* 種別は少し小ぶり＋横長気味に */
+    mainFs = mainFs * 0.85;
     const tyStyle = 'font-size:' + mainFs.toFixed(1) + 'px;' + (gapEm ? '--tygap:' + gapEm.toFixed(2) + 'em;' : '') + (wide ? '' : 'letter-spacing:' + ls + 'em');
     return '<span class="bdg" style="--ink:' + d.ink + '">' +
       '<span class="r1"><span class="ty' + (wide ? ' wide' : '') + '" style="' + tyStyle + '">' + tyHTML + '</span>' +
@@ -1689,11 +1691,10 @@ const KT = (() => {
       if (name.length > p.length && name.indexOf(p) === 0) { pre = p; name = name.slice(p.length); break; }
     }
     const n = name.length;
-    const fs = n <= 1 ? 64 : n === 2 ? 58 : n === 3 ? 52 : n === 4 ? 45 : n === 5 ? 39 : 34;
-    /* 二文字の行先は実物と同じく大きく間を空ける（「奈　　良」「吉　　野」）。
-       旧国名などの前置きがあるときは枠が狭いので控えめに */
-    const gap = n === 2 ? Math.round(fs * (pre ? .55 : 1.05)) : n === 3 ? Math.round(fs * .22) : n === 4 ? Math.round(fs * .04) : 0;
-    const preFs = Math.max(17, Math.round(fs * .52));
+    /* 行先は少し小ぶり・横長で、4文字分の横幅に揃える */
+    const fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : 29;
+    const gap = n === 2 ? Math.round(fs * (pre ? 1.15 : 2.15)) : n === 3 ? Math.round(fs * (pre ? .32 : .68)) : n === 4 ? Math.round(fs * .12) : 0;
+    const preFs = Math.max(15, Math.round(fs * .50));
     const chars = name.split('').map(c => '<i>' + esc(c) + '</i>').join('');
     let en;
     if (t.destEn != null && t.destEn !== '') en = String(t.destEn).toUpperCase();
