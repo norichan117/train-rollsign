@@ -2593,9 +2593,9 @@ const KT = (() => {
         '<div class="body" style="font-size:' + fit.fs + 'px;line-height:' + fit.lh + '">' + body + '</div>' +
         advHTML(adv) + '</div>';
     }
-    if (state.board === 'zeze-up' && !t.custom) {
+    if (state.board === 'zeze-up' && !t.custom && tjThru) {
       const restAdv = baseAdv;
-      return '<div class="cn nt all" style="' + bg + '"><span class="alltxt" style="display:flex;flex-direction:column;gap:3px"><span>各駅にとまります</span><span>高槻から快速</span></span>' + advHTML(restAdv) + '</div>';
+      return '<div class="cn nt all" style="' + bg + '"><span class="alltxt" style="display:flex;flex-direction:column;gap:3px"><span>各駅にとまります</span><span>' + tjThru + '</span></span>' + advHTML(restAdv) + '</div>';
     }
     if (t.type === '普通' || state.board === 'tennoji-loop-out') {
       return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">各駅にとまります</span>' + advHTML(adv) + '</div>';
