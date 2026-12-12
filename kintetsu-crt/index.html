@@ -2395,7 +2395,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     g.lineWidth = 2.6;
     g.strokeStyle = 'rgba(206,226,232,.62)';
     const layouts = [
-      { geo: { tx: 24, tw: 214, dx: 250, dw: 506, kx: 768, kw: 144 }, rows: [[104, 190], [406, 190]] },
+      { geo: { tx: 24, tw: 214, dx: 250, dw: 506, kx: 768, kw: 144 }, rows: [[106, 196], [408, 140]] },
       { geo: { tx: 24, tw: 226, dx: 262, dw: 528, kx: 778, kw: 134 }, rows: [[140, 212]] }
     ];
     layouts.forEach(function (L) {
@@ -2415,10 +2415,10 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     g.fillStyle = 'rgba(236,214,206,.52)';
     g.font = '700 44px ' + F;
     g.fillText('先発', 24, 44);
-    g.fillText('次発', 24, 346);
+    g.fillText('次発', 24, 352);
     g.font = '700 15px ' + F;
     g.fillText('DEP.1st', 26, 88);
-    g.fillText('DEP.2nd', 26, 390);
+    g.fillText('DEP.2nd', 26, 392);
     g.textAlign = 'right';
     g.fillStyle = 'rgba(214,232,226,.50)';
     g.font = '700 27px ' + F;
@@ -2434,7 +2434,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     g.fillText('車', 76, 526);
     g.fillText('駅', 76, 618);
     /* 時刻の焼け（7セグがにじんだ帯） */
-    [56, 358].forEach(function (cy) {
+    [56, 366].forEach(function (cy) {
       const gr = g.createRadialGradient(480, cy, 6, 480, cy, 170);
       gr.addColorStop(0, 'rgba(230,240,236,.15)');
       gr.addColorStop(0.55, 'rgba(230,240,236,.07)');
@@ -2534,7 +2534,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (f.mode === 'two') {
       const x = 24, w = 912;
       const geo = { tx: x, tw: 214, dx: x + 226, dw: 506, kx: x + 744, kw: 144 };
-      const h1 = 92, b1 = 190, gap = 20, h2 = 92, b2 = 190, top = 12;
+      const h1 = 94, b1 = 196, gap = 22, h2 = 84, b2 = 140, top = 12;
       drawHeader(top, '先発', 'DEP.1st', f.trains[0] ? f.trains[0].time : '--:--', true, x, w, h1, f.blink1);
       drawTrainRows(f.trains[0], top + h1, b1, geo, f.blink1);
       const y2 = top + h1 + b1 + gap;
@@ -2542,7 +2542,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       drawTrainRows(f.trains[1], y2 + h2, b2, geo, true, false);
       /* 案内コメント（先着・連絡）は次発の下には出さない。先発の画面（1列車＋停車駅）だけで見せる */
       if (f.message) {
-        const my = f.subMessage ? 628 : 648;
+        const my = f.subMessage ? 604 : 624;
         const ms = fitSize(f.message, 11, 860, true);
         tMid(480, my, f.message, ms, f.messageColor, 1, true);
         if (f.subMessage) tMid(480, my + 38, f.subMessage, 8, C.pale, 0.9, true);
