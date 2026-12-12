@@ -672,8 +672,7 @@ const KT = (() => {
   'use strict';
 
   const TYPES = {
-    'ミュースカイ': { bg: '#0068b7', fg: '#ffffff', en: 'μSKY' },
-    '快速特急': { bg: '#d32f2f', fg: '#ffffff', en: 'LIMITED EXP.' },
+    'ミュースカイ': { en: 'μSKY', color: '#0068b7', fg: '#ffffff', crt: '#4ca6ff', code: 'ms' },
     '特急':     { en: 'LIMITED EXP.', color: '#cf0016', fg: '#ffffff', crt: '#ff4b36', code: '7' },
     '快速急行': { en: 'RAPID EXP.',   color: '#98001c', fg: '#ffffff', crt: '#ff3b2f', code: '5' },
     '急行':     { en: 'EXPRESS',      color: '#e97b00', fg: '#ffffff', crt: '#ffb23c', code: '3' },
@@ -713,7 +712,6 @@ const KT = (() => {
     '準特急':   { en: 'SEMI LTD.EXP.',     color: '#d9531e', fg: '#ffffff', crt: '#ff8533', code: 'jt' },
     '快速特急': { en: 'RAPID LTD.EXP.',    color: '#a31b4d', fg: '#ffffff', crt: '#ff5288', code: 'kt' },
     '直通特急': { en: 'THROUGH LTD.EXP.',  color: '#c8102e', fg: '#ffffff', crt: '#ff4b36', code: 'dt' },
-    '区間急行': { en: 'SEMI EXPRESS',      color: '#0073cf', fg: '#ffffff', crt: '#5bb4ff', code: 'ke' },
     '丹波路快速':{ en: 'TAMBAJI RAPID',    color: '#d98c00', fg: '#ffffff', crt: '#ffd140', code: 'tr' },
     '関空/紀州路快速':{ en: 'KANKU/KISHUJI RAPID', color: '#0068b7', fg: '#ffffff', crt: '#5bb4ff', code: 'kkj' },
     '特快速':   { en: 'SPECIAL RAPID', color: '#c8102e', fg: '#ffffff', crt: '#ff4b36', code: 'tk' },
@@ -732,7 +730,8 @@ const KT = (() => {
   /* 新幹線の種別（号数を種別板に併記する） */
   const SHINK = { 'のぞみ': 1, 'ひかり': 1, 'こだま': 1, 'みずほ': 1, 'さくら': 1, 'はやぶさ': 1, 'やまびこ': 1, 'なすの': 1, 'つばさ': 1, 'とき': 1, 'たにがわ': 1, 'かがやき': 1, 'はくたか': 1, 'あさま': 1 };
   const TYPE_BY_CODE = {};
-  for (const k in TYPES) TYPE_BY_CODE[TYPES[k].code] = k;
+  for (const k in TYPES) if (TYPES[k].code) TYPE_BY_CODE[TYPES[k].code] = k;
+  TYPE_BY_CODE['ke'] = '区間急行';
 
   /* ---------- 祝日（近鉄の土休日ダイヤ判定） ---------- */
   const HOLIDAYS = new Set([
@@ -1632,7 +1631,6 @@ const KT = (() => {
     '準特急':   { en: 'SEMI LTD.EXP.',     color: '#d9531e', fg: '#ffffff', crt: '#ff8533', code: 'jt' },
     '快速特急': { en: 'RAPID LTD.EXP.',    color: '#a31b4d', fg: '#ffffff', crt: '#ff5288', code: 'kt' },
     '直通特急': { en: 'THROUGH LTD.EXP.',  color: '#c8102e', fg: '#ffffff', crt: '#ff4b36', code: 'dt' },
-    '区間急行': { en: 'SEMI EXPRESS',      color: '#0073cf', fg: '#ffffff', crt: '#5bb4ff', code: 'ke' },
     '丹波路快速':{ en: 'TAMBAJI RAPID',    color: '#d98c00', fg: '#ffffff', crt: '#ffd140', code: 'tr' },
     '関空/紀州路快速':{ en: 'KANKU/KISHUJI RAPID', color: '#0068b7', fg: '#ffffff', crt: '#5bb4ff', code: 'kkj' },
     '特快速':   { main: '特快速',   en: 'SPECIAL RAPID',  ink: '#c8102e' },
