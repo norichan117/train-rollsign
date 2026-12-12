@@ -1983,7 +1983,7 @@ const KT = (() => {
   const BADGE_W = 194;
 
   function badgeHTML(t) {
-    const d = (TDISP[t.type] || (t.tyColor
+    const d = TDISP[t.type] || (t.tyColor
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
     const nm = (t.type === '特急') ? trainName(t) : '';
