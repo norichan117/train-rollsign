@@ -2075,7 +2075,7 @@ const KT = (() => {
     '近鉄弥富': 'YATOMI', '近鉄長島': 'NAGASHIMA', '近鉄富田': 'TOMINDA', '大和八木': 'YAGI',
     '大和高田': 'TAKADA', '大和朝倉': 'ASAKURA', '大和上市': 'KAMICHI', '河内長野': 'NAGANO',
     '河内松原': 'MATSUBARA', '河内天美': 'AMAMI', '河内国分': 'KOKUBU', '河内小阪': 'KOSAKA',
-    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA'
+    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
   };
 
   function destLabel(t) {
@@ -2519,14 +2519,30 @@ const KT = (() => {
     jrwest: [
       { type: '新快速', dest: '姫路', platform: '5' },
       { type: '新快速', dest: '米原', platform: '8' },
+      { type: '新快速', dest: '木ノ本', platform: '8' },
       { type: '快速', dest: '網干', platform: '6' },
-      { type: '快速', dest: '野洲', platform: '9' },
+      { type: '快速', dest: '上郡', platform: '5' },
       { type: '大和路快速', dest: '奈良', platform: '1' },
       { type: '関空快速', dest: '関西空港', platform: '1' },
       { type: '紀州路快速', dest: '和歌山', platform: '1' },
+      { type: '特急', name: '雷鳥', dest: '金沢', platform: '11' },
+      { type: '急行', name: 'きたぐに', dest: '新潟', platform: '11' },
       { type: '普通', dest: '京都', platform: '7' },
       { type: '普通', dest: '西明石', platform: '6' },
-      { type: '特急', dest: '関西空港', platform: '11' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    jrwest_chugoku: [
+      { type: '普通', dest: '荒尾', platform: '7' },
+      { type: '普通', dest: '大牟田', platform: '7' },
+      { type: '普通', dest: '三石', platform: '3' },
+      { type: '特急', name: 'おき', dest: '米子', platform: '6' },
+      { type: '特急', name: 'おき', dest: '鳥取', platform: '6' },
+      { type: '特急', name: 'いそかぜ', dest: '益田', platform: '6' },
+      { type: '快速', dest: '岩国', platform: '2' },
+      { type: '普通', dest: '小郡', platform: '4' },
+      { type: '普通', dest: '下関', platform: '1' },
+      { type: '普通', dest: '広島', platform: '2' },
+      { type: '普通', dest: '小倉', platform: '8' },
       { type: '回送', dest: '', platform: '−' }
     ],
     jreast: [
@@ -2582,7 +2598,7 @@ const KT = (() => {
     let fam = 'kintetsu';
     if (b && b.line === 'shinkansen') fam = /^tokyo-shink-(tohoku|akita|yamagata|joetsu|hokuriku)/.test(bid) ? 'shinkansen_east' : 'shinkansen';
     else if (b && b.line === 'keikyu') fam = 'keikyu';
-    else if (b && b.line === 'jrwest') fam = 'jrwest';
+    else if (b && b.line === 'jrwest') fam = /^(shinyamaguchi|shimonoseki)-/.test(bid) ? 'jrwest_chugoku' : 'jrwest';
     else if (/^(shinjuku|tokyo)-/.test(bid) && b && /JR/.test(b.company || '')) fam = 'jreast';
     else if (/^(seibushinjuku|higashimurayama)-/.test(bid)) fam = 'seibu';
     else if (/^shinjuku-(odakyu|keio|toei|marunouchi)/.test(bid)) fam = 'tokyo_private';
