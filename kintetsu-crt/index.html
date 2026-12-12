@@ -1850,7 +1850,6 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   /* ---------------- メッセージ（コンコースの案内文のみ） ---------------- */
   const GENERAL = [
-    '本日も近鉄をご利用いただきありがとうございます',
     'お忘れ物のないようご注意ください',
     'きっぷはお求めのうえ、のりばへお進みください'
   ];
@@ -1930,7 +1929,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   }
 
   /* ---------------- 先着・連絡案内 ---------------- */
-  const TYPE_RANK = { '特急': 5, '快速急行': 4, '急行': 3, '区間急行': 2, '準急': 1, '区間準急': 1, '普通': 0, '回送': -1 };
+  const TYPE_RANK = { 'ウィング': 6, '快特': 5.5, '特急': 5, '快速急行': 4, '急行': 3, '区間急行': 2, '準急': 1, '区間準急': 1, '普通': 0, '回送': -1 };
   /* 近鉄で実際に待避・連絡が多い駅 */
   const OVERTAKE = new Set([
     '東花園', '布施', '高安', '河内国分', '五位堂', '大和高田', '大和八木', '古市', '尺土', '伊勢中川',
@@ -1990,10 +1989,39 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     return STOPS.list(boardKey, t.type, t.dest);
   }
 
-  /* 優等列車：先着案内は出さない／普通・準急・区間準急：後続の優等に連絡する待避駅だけ案内する */
+  /* 優等列車：先着案内は出さない／新幹線以外：後続の優等に連絡・先着される場合を案内する */
+  const KEIKYU_MAJOR = {
+    'keikyu-down': ['横浜', '上大岡', '金沢文庫', '横須賀中央', '浦賀', '三崎口'],
+    'keikyu-up': ['品川', '泉岳寺'],
+    'keikyu-airport': ['羽田空港第1・第2ターミナル', '羽田空港第3ターミナル']
+  };
+
   function guideFor(boardKey, lead, followers) {
-    if (!lead) return '';
-    /* 先着・連絡案内は普通・準急・区間準急のときだけ（特急・快速急行・急行・区間急行などには出さない） */
+    if (!lead || String(boardKey || '').startsWith('shinosaka-')) return '';
+    const isKeikyu = String(boardKey || '').startsWith('keikyu-');
+    if (isKeikyu) {
+      if (lead.type !== '普通' && lead.type !== '急行' && lead.type !== '特急') return '';
+      const r = TYPE_RANK[lead.type];
+      const majors = KEIKYU_MAJOR[boardKey] || [];
+      for (let i = 0; i < followers.length; i++) {
+        const f = followers[i];
+        if ((TYPE_RANK[f.type] || 0) <= r) continue;
+        if (f.dep - lead.dep > 18 * 60000) continue;
+        const fs = stopsOf(boardKey, f);
+        const fsNames = (fs && fs.names) ? fs.names.map(function (x) { return String(x).replace(/以遠各駅$/, ''); }) : [];
+        if (lead.type === '普通' && f.type === '特急' && lead.dest === '神奈川新町' && fsNames.indexOf('神奈川新町') >= 0) {
+          return '神奈川新町で特急に連絡';
+        }
+        for (let m = 0; m < majors.length; m++) {
+          const mj = majors[m];
+          if (fsNames.indexOf(mj) >= 0 || f.dest === mj) {
+            return mj + 'へはあとの' + f.type + 'が先着';
+          }
+        }
+      }
+      return '';
+    }
+    /* 近鉄：先着・連絡案内は普通・準急・区間準急のときだけ（特急・快速急行・急行・区間急行などには出さない） */
     if (lead.type !== '普通' && lead.type !== '準急' && lead.type !== '区間準急') return '';
     const r = TYPE_RANK[lead.type];
     if (r == null || r < 0) return '';

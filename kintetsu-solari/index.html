@@ -1786,17 +1786,48 @@ const KT = (() => {
   /* =========================================================
      先着案内（先行列車を追い抜く優等列車から判定）
      ========================================================= */
-  const RANK = { '特急': 6, '快速急行': 5, '急行': 4, '区間急行': 3, '準急': 2, '区間準急': 1.5, '普通': 1, '回送': 0 };
+  const RANK = { 'ウィング': 7, '快特': 6.5, '特急': 6, '快速急行': 5, '急行': 4, '区間急行': 3, '準急': 2, '区間準急': 1.5, '普通': 1, '回送': 0 };
+  const KEIKYU_MAJOR = {
+    'keikyu-down': ['横浜', '上大岡', '金沢文庫', '横須賀中央', '浦賀', '三崎口'],
+    'keikyu-up': ['品川', '泉岳寺'],
+    'keikyu-airport': ['羽田空港第1・第2ターミナル', '羽田空港第3ターミナル']
+  };
   let ADV_CTX = { list: [] };
 
   function adviceFor(t) {
-    /* 先着案内は普通・準急・区間準急だけ（特急・快速急行・急行などには出さない） */
-    if (t.type !== '普通' && t.type !== '準急' && t.type !== '区間準急') return '';
+    if (String(state.board || '').startsWith('shinosaka-')) return '';
+    const isKeikyu = String(state.board || '').startsWith('keikyu-');
+    /* 先着案内は新幹線以外（近鉄は普通・準急・区間準急、京急は普通・急行・特急） */
+    if (isKeikyu) {
+      if (t.type !== '普通' && t.type !== '急行' && t.type !== '特急') return '';
+    } else {
+      if (t.type !== '普通' && t.type !== '準急' && t.type !== '区間準急') return '';
+    }
     const list = ADV_CTX.list || [];
     let i = -1;
     for (let k = 0; k < list.length; k++) if (list[k].id === t.id) { i = k; break; }
     if (i < 0) return '';
     const myRank = RANK[t.type] || 0;
+    if (isKeikyu) {
+      const majors = KEIKYU_MAJOR[state.board] || [];
+      for (let j = i + 1; j < list.length; j++) {
+        const f = list[j];
+        if (f.dep - t.dep > 18 * 60000) break;
+        if ((RANK[f.type] || 0) <= myRank) continue;
+        const fs = stopsFor(state.board, f) || [];
+        const fsClean = fs.map(function (x) { return String(x).replace(/以遠各駅$/, ''); });
+        if (t.type === '普通' && f.type === '特急' && t.dest === '神奈川新町' && fsClean.indexOf('神奈川新町') >= 0) {
+          return '神奈川新町で特急に連絡';
+        }
+        for (let m = 0; m < majors.length; m++) {
+          const mj = majors[m];
+          if (fsClean.indexOf(mj) >= 0 || f.dest === mj) {
+            return mj + 'へはあとの' + f.type + 'が先着';
+          }
+        }
+      }
+      return '';
+    }
     const myStops = expandStops(state.board, t);
     for (let j = i + 1; j < list.length; j++) {
       const f = list[j];
