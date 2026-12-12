@@ -2842,7 +2842,9 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (typeof EXTRA_STOPS2 !== 'undefined' && Array.isArray(EXTRA_STOPS2[exactKey])) {
       return stripRes({ names: EXTRA_STOPS2[exactKey] });
     }
-    const ex = (typeof EXTRA_STOPS2 !== 'undefined' && EXTRA_STOPS2[boardKey]) || (typeof JRW_STOPS !== 'undefined' && JRW_STOPS[boardKey]);
+    const ex1 = (typeof JRW_STOPS !== 'undefined' && JRW_STOPS[boardKey]) || null;
+    const ex2 = (typeof EXTRA_STOPS2 !== 'undefined' && EXTRA_STOPS2[boardKey]) || null;
+    const ex = (ex1 || ex2) ? Object.assign({}, ex1 || {}, ex2 || {}) : null;
     if (ex) {
       if (t.type === '普通') return null;
       const arr = ex[t.type];
