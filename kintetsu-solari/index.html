@@ -176,7 +176,7 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;gap:7px;padding:7px;
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row{display:grid;grid-template-columns:108px 168px 544px 1fr 156px;gap:7px;height:96px}
+.row{display:grid;grid-template-columns:108px 176px 536px 1fr 156px;gap:7px;height:96px}
 .ap.shink .row{grid-template-columns:108px 168px 110px 154px 276px 1fr 148px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
@@ -285,14 +285,14 @@ a{color:#7cc4ff}
 .cn.ord .ok{font-size:34px;font-weight:900;line-height:1;letter-spacing:.05em;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
 .cn.ord .oe{font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.06em;opacity:.95;white-space:nowrap}
 /* 時刻フラップ：時(2桁まとめ)・分十(1桁)・分一(1桁)の3窓＋半角数字・元の字体 */
-.win.clock{display:grid;grid-template-columns:1.6fr 12px 1fr 1fr;gap:3px;padding:6px 6px;background:#0a0a0b;align-items:stretch}
+.win.clock{display:grid;grid-template-columns:1.75fr 10px 1fr 1fr;gap:3px;padding:6px 5px;background:#0a0a0b;align-items:stretch}
 .win.clock .cpart{position:relative;overflow:hidden;background:#111214;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);perspective:900px}
-.win.clock .ccol{display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800;color:#f2ecd8;line-height:1;padding-bottom:6px;text-shadow:0 1px 0 rgba(0,0,0,.55)}
-.cn.tm{display:flex;align-items:center;justify-content:center;padding:0}
-.cn.tm .tmval{font-size:56px;font-weight:800;line-height:1;letter-spacing:.03em;color:#f2ecd8;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
-.ap.shink .win.clock{grid-template-columns:1.6fr 10px 1fr 1fr;padding:6px 5px}
-.ap.shink .win.clock .ccol{font-size:40px}
-.ap.shink .cn.tm .tmval{font-size:48px}
+.win.clock .ccol{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#f2ecd8;line-height:1;padding-bottom:5px;text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.cn.tm{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.cn.tm .tmval{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.01em;color:#f2ecd8;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
+.ap.shink .win.clock{grid-template-columns:1.75fr 9px 1fr 1fr;padding:6px 4px}
+.ap.shink .win.clock .ccol{font-size:36px}
+.ap.shink .cn.tm .tmval{font-size:38px}
 /* 新幹線 号数（3桁独立フラップ・実物準拠） */
 .cn.nmf{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 5px;align-items:center;height:100%}
 .cn.nmf .ndg{
