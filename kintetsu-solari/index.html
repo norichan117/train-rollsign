@@ -283,10 +283,15 @@ a{color:#7cc4ff}
 .cn.ord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px}
 .cn.ord .ok{font-size:34px;font-weight:900;line-height:1;letter-spacing:.05em;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
 .cn.ord .oe{font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.06em;opacity:.95;white-space:nowrap}
-/* 時刻フラップ：黒地に白文字ゴシック数字の反転フラップ（実物写真準拠） */
-.cn.tm{display:flex;align-items:center;justify-content:center;padding:0 6px}
-.cn.tm .tmval{font-size:56px;font-weight:800;line-height:1;letter-spacing:.03em;color:#f2ecd8;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
-.ap.shink .cn.tm .tmval{font-size:48px}
+/* 時刻フラップ：時(2桁まとめ)・分十(1桁)・分一(1桁)の3窓＋全角数字（実物ソラリ準拠） */
+.win.clock{display:grid;grid-template-columns:1.85fr 14px 1fr 1fr;gap:3px;padding:6px 6px;background:#0a0a0b;align-items:stretch}
+.win.clock .cpart{position:relative;overflow:hidden;background:#111214;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);perspective:900px}
+.win.clock .ccol{display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#f2ecd8;line-height:1;padding-bottom:4px;text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.cn.tm{display:flex;align-items:center;justify-content:center;padding:0}
+.cn.tm .tmval{font-size:52px;font-weight:900;line-height:1;letter-spacing:-.04em;color:#f2ecd8;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
+.ap.shink .win.clock{grid-template-columns:1.85fr 12px 1fr 1fr;padding:6px 5px}
+.ap.shink .win.clock .ccol{font-size:34px}
+.ap.shink .cn.tm .tmval{font-size:44px}
 /* 新幹線 号数（3桁独立フラップ・実物準拠） */
 .cn.nmf{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 5px;align-items:center;height:100%}
 .cn.nmf .ndg{
@@ -1946,11 +1951,46 @@ const KT = (() => {
       '</div>';
   }
 
-  /* 時刻も黒地白文字ゴシックのパタパタ */
-  function timeHTML(t) {
-    const s = t ? (clockPad(t.h % 24) + ':' + pad2(t.m)).trim() : '';
+  /* 全角数字変換（時：2桁まとめて1枚、分：十の位・一の位それぞれ1枚ずつ） */
+  function toZen(s) {
+    return String(s).replace(/[0-9]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) + 0xFEE0);
+    }).replace(/ /g, '\u3000');
+  }
+  function tmPartHTML(s) {
     return '<div class="cn tm" style="--bg:#151618;--fg:#f2ecd8">' +
-      '<span class="tmval">' + esc(s) + '</span></div>';
+      '<span class="tmval">' + esc(toZen(s)) + '</span></div>';
+  }
+  function makeSplitClock(cw) {
+    const hEl = document.createElement('div'); hEl.className = 'cpart';
+    const col = document.createElement('div'); col.className = 'ccol'; col.textContent = '：';
+    const m1El = document.createElement('div'); m1El.className = 'cpart';
+    const m2El = document.createElement('div'); m2El.className = 'cpart';
+    cw.appendChild(hEl); cw.appendChild(col); cw.appendChild(m1El); cw.appendChild(m2El);
+    const hf = makeFlap(hEl), m1f = makeFlap(m1El), m2f = makeFlap(m2El);
+    return {
+      set: function (t, opts) {
+        if (!t) { hf.set('', opts); m1f.set('', opts); m2f.set('', opts); return; }
+        const hStr = clockPad(t.h % 24);
+        const mStr = pad2(t.m);
+        const o = opts || {};
+        hf.set(tmPartHTML(hStr), {
+          delay: o.delay || 0, frames: o.frames || 0,
+          dummy: o.frames ? function () { return tmPartHTML(clockPad(Math.floor(Math.random() * 24))); } : null,
+          dur: o.dur || 44, finalDur: o.finalDur || 95
+        });
+        m1f.set(tmPartHTML(mStr.charAt(0)), {
+          delay: (o.delay || 0) + 20, frames: o.frames || 0,
+          dummy: o.frames ? function () { return tmPartHTML(String(Math.floor(Math.random() * 6))); } : null,
+          dur: o.dur || 44, finalDur: o.finalDur || 95
+        });
+        m2f.set(tmPartHTML(mStr.charAt(1)), {
+          delay: (o.delay || 0) + 40, frames: o.frames || 0,
+          dummy: o.frames ? function () { return tmPartHTML(String(Math.floor(Math.random() * 10))); } : null,
+          dur: o.dur || 44, finalDur: o.finalDur || 95
+        });
+      }
+    };
   }
 
   /* 右端は「のりば / TRACK」＋大きな番線数字（実物写真準拠） */
@@ -1996,7 +2036,7 @@ const KT = (() => {
       const st = makeFlap(stw); row.appendChild(stw);
 
       const cw = document.createElement('div'); cw.className = 'win clock';
-      const clock = makeFlap(cw); row.appendChild(cw);
+      const clock = makeSplitClock(cw); row.appendChild(cw);
 
       const pw = document.createElement('div'); pw.className = 'win pair';
       const pr = makeFlap(pw); row.appendChild(pw);
@@ -2081,7 +2121,6 @@ const KT = (() => {
   }
   function dummyFrame(kind, excludeId) {
     const t = dummyTrain(excludeId) || { type: rnd(TYPES_ALL), dest: '奈良', num: '230', cars: '4', platform: '1' };
-    if (kind === 'tm') return timeHTML({ h: 7 + Math.floor(Math.random() * 15), m: Math.floor(Math.random() * 60) });
     if (kind === 'pr') return pairHTML(t);
     if (kind === 'st') return stypeHTML(t);
     if (kind === 'nm') return numHTML(t);
@@ -2101,9 +2140,9 @@ const KT = (() => {
       const t = list[i];
       const base = spin ? i * (isShowcase ? 140 : 170) : 0;
       r.ord.set(t ? ordHTML(i) : '', { frames: 0 });
-      r.clock.set(t ? timeHTML(t) : '', {
+      r.clock.set(t || null, {
         delay: base + 0, frames: spin ? (isShowcase ? 10 : 6) + Math.floor(Math.random() * 4) : 0,
-        dummy: spin ? () => dummyFrame('tm', t && t.id) : null, dur: dur - 6, finalDur: 95
+        dur: dur - 6, finalDur: 95
       });
       r.st.set((hasNumCol && t) ? stypeHTML(t) : '', {
         delay: base + 0, frames: (spin && hasNumCol) ? (isShowcase ? 14 : 9) + Math.floor(Math.random() * 5) : 0,
