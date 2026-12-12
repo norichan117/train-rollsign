@@ -225,6 +225,7 @@ body.no-scan .scanlines{display:none}
 .tlTab.sel{background:#2563eb;border-color:#3b82f6;color:#fff;font-weight:700}
 .tlBody{overflow-y:auto;padding:8px 12px;flex:1}
 .tlItem{display:grid;grid-template-columns:56px 94px 1fr 44px;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;width:100%;background:transparent;color:inherit;font:inherit}
+.tlItem.no-type{grid-template-columns:56px 1fr 44px}
 .tlItem:hover{background:rgba(59,130,246,.16)}
 .tlItem.cur{background:rgba(250,204,21,.12);border-left:3px solid #facc15}
 .tlTime{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:#fde68a}
@@ -2308,8 +2309,20 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     }
   }
 
+  function hideTypeForBoard(b) {
+    if (!b) return false;
+    const comp = b.company || '';
+    return /地下鉄|メトロ/.test(comp) || comp === '伊予鉄道';
+  }
+
   function drawTrainRows(t, y, bh, geo, on, showRomaji) {
     if (!t) return;
+    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    if (hideTypeForBoard(curBoard) && !t.custom) {
+      drawDest(geo.tx, y, geo.dx + geo.dw - geo.tx, bh, t.dest, on, t.romaji, showRomaji === false);
+      drawTrack(geo.kx, y, geo.kw, bh, t.track || t.platform, on);
+      return;
+    }
     let tstyle = null;
     if (t.typeColor) {
       const base = TYPE_STYLE[t.type];
@@ -3258,15 +3271,17 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         if (filtered[i].h * 60 + filtered[i].m >= curMin) { firstNextIdx = i; break; }
       }
 
+      var noType = hideTypeForBoard(DATA.boards[state.board]);
       body.innerHTML = filtered.map(function (t, idx) {
         var hh = String(t.h % 24).padStart(2, '0');
         var mm = String(t.m).padStart(2, '0');
         var tp = (t.type || '普通') + (t.num ? ' ' + t.num + '号' : '');
         var plat = t.platform ? (String(t.platform).replace(/番$/, '') + '番') : '';
         var cls = (idx === firstNextIdx) ? 'tlItem cur' : 'tlItem';
+        if (noType) cls += ' no-type';
         return '<button class="' + cls + '" data-hh="' + hh + '" data-mm="' + mm + '">' +
           '<span class="tlTime">' + hh + ':' + mm + '</span>' +
-          '<span class="tlType" style="background:' + typeBg(t.type || '') + '">' + tp + '</span>' +
+          (noType ? '' : '<span class="tlType" style="background:' + typeBg(t.type || '') + '">' + tp + '</span>') +
           '<span class="tlDest">' + (t.dest || '') + '</span>' +
           '<span class="tlPlat">' + plat + '</span>' +
           '</button>';
