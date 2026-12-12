@@ -1,0 +1,70 @@
+{
+  "updated": "2026-12-12 12:44:04 JST",
+  "lines": {
+    "hokurikubiwako": {
+      "status": "遅延",
+      "cause": "車内の確認",
+      "section": "京都〜草津",
+      "maxDelay": 11,
+      "delaysByDest": {
+        "近江塩津": 1,
+        "敦賀": 2,
+        "加古川": 4,
+        "姫路": 11
+      },
+      "avgDelay": 4,
+      "delayedCount": 4
+    },
+    "kyoto": {
+      "status": "遅延",
+      "cause": "車内の確認",
+      "section": "京都〜大阪",
+      "maxDelay": 26,
+      "delaysByDest": {
+        "敦賀": 2,
+        "加古川": 4,
+        "姫路": 15,
+        "網干": 13,
+        "土山": 26,
+        "米原": 1,
+        "近江塩津": 1,
+        "高槻": 3,
+        "須磨": 2,
+        "宝塚": 3,
+        "野洲": 3
+      },
+      "avgDelay": 6,
+      "delayedCount": 15
+    },
+    "kobesanyo": {
+      "status": "遅延",
+      "cause": "",
+      "section": "",
+      "maxDelay": 3,
+      "delaysByDest": {
+        "宝塚": 3,
+        "須磨": 2,
+        "高槻": 3,
+        "野洲": 3,
+        "網干": 2,
+        "大阪": 1,
+        "姫路": 1,
+        "四条畷": 1
+      },
+      "avgDelay": 2,
+      "delayedCount": 11
+    },
+    "takarazuka": {
+      "status": "遅延",
+      "cause": "",
+      "section": "",
+      "maxDelay": 1,
+      "delaysByDest": {
+        "大阪": 1,
+        "新三田": 1
+      },
+      "avgDelay": 1,
+      "delayedCount": 2
+    }
+  }
+}

@@ -594,19 +594,45 @@ const KT = (() => {
   function depMs(t, baseMs) { return baseMs + (t.h * 60 + t.m) * 60000; }
   function hhmm(t) { return fmtTime(t.h, t.m); }
 
+
+  window.LIVE_DELAY = null;
+  window.DELAY_ENABLED = true;
+  const BOARD_DELAY_LINE = {
+    'osaka-kyoto': 'kyoto', 'zeze-up': 'hokurikubiwako', 'zeze-dn': 'hokurikubiwako',
+    'osaka-kobe': 'kobesanyo', 'osaka-takarazuka': 'takarazuka',
+    'osaka-loop-in': 'osakaloop', 'osaka-loop-out': 'osakaloop',
+    'tennoji-loop-in': 'osakaloop', 'tennoji-loop-out': 'osakaloop',
+    'tennoji-yamatoji': 'yamatoji', 'tennoji-hanwa': 'hanwa',
+    'tennoji-ltd-hanwa': 'hanwa', 'osaka-umekita': 'hanwa',
+  };
+  function getTrainDelayInfo(boardKey, dest) {
+    if (!window.DELAY_ENABLED || !window.LIVE_DELAY || !window.LIVE_DELAY.lines) return null;
+    const lk = BOARD_DELAY_LINE[boardKey];
+    if (!lk) return null;
+    const info = window.LIVE_DELAY.lines[lk];
+    if (!info || (!info.maxDelay && !info.avgDelay)) return null;
+    const byD = info.delaysByDest || {};
+    const dMin = byD[dest] != null ? byD[dest] : (info.avgDelay || 0);
+    if (dMin <= 0 && info.status !== '遅延') return null;
+    return { min: dMin, cause: info.cause || '列車遅延', status: info.status || '遅延', updated: window.LIVE_DELAY.updated || '' };
+  }
+
   function upcoming(board, dayType, nowMs, count, dwellMs) {
     const sd = serviceDay(nowMs, dayType);
     const list = schedule(board, sd.dayType);
     const limit = nowMs - (dwellMs || 0);
-    const res = [];
+    const cand = [];
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
-      const dep = depMs(t, sd.baseMs);
+      const dInfo = getTrainDelayInfo(board.key, t.dest);
+      const dMin = dInfo ? dInfo.min : 0;
+      const dep = depMs(t, sd.baseMs) + dMin * 60000;
       if (dep + 1500 < limit) continue;
-      res.push(Object.assign({}, t, { dep }));
-      if (res.length >= count) break;
+      cand.push(Object.assign({}, t, { dep, delayMin: dMin, delayCause: dInfo ? dInfo.cause : '' }));
+      if (cand.length >= count + 12) break;
     }
-    return { list: res, service: sd };
+    cand.sort((a, b) => a.dep - b.dep);
+    return { list: cand.slice(0, count), service: sd };
   }
 
   function findStation(key) { return STATIONS.find(s => s.key === key) || STATIONS[0]; }
@@ -1676,7 +1702,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   const SPLIT_TYPES = {};
 
   function drawType(x, y, w, h, type, on, styleOverride, num) {
-    const st = styleOverride || TYPE_STYLE[type] || TYPE_STYLE['普通'];
+    const isJRLoc = !styleOverride && type === '普通' && KT.byBoard[state.board] && /JR/.test(KT.byBoard[state.board].company || '');
+    const st = styleOverride || (isJRLoc ? { bg: '#2e3136', en: 'LOCAL' } : (TYPE_STYLE[type] || TYPE_STYLE['普通']));
     const a = (on === false) ? 0.14 : 1;
     sctx.globalAlpha = a; box(x, y, w, h, 14, st.bg, 'rgba(255,255,255,.5)', 2); sctx.globalAlpha = 1;
     const na = (on === false) ? 0.05 : 1;
@@ -2552,8 +2579,20 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     $('#hdrStation').textContent = state.custom.station || 'カスタム';
     $('#hdrDir').textContent = state.custom.sub || '';
   }
+  function syncBoardPersistence(key) {
+    try { localStorage.setItem('rs_board', key); } catch (e) {}
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('b', key);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+    const sw = document.querySelector('nav.xnav a[href*="kintetsu-solari"]');
+    if (sw) sw.href = '../kintetsu-solari/index.html?b=' + encodeURIComponent(key);
+  }
   function selectBoard(key) {
+    if (!KT.byBoard[key]) key = KT.STATIONS[0].boards[0].key;
     state.board = key;
+    syncBoardPersistence(key);
     state.test = null; state.departing = null;
     state.suppressed = new Set(); state.fired = new Set();
     lastKey = '';
@@ -2852,7 +2891,27 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   fillBoards();
   $('#metaAsOf').textContent = KT.DATA.meta.asOf;
   $('#metaFetched').textContent = KT.DATA.meta.fetched;
-  selectBoard(KT.STATIONS[0].boards[0].key);
+  (function initBoardAndDelay() {
+    let initB = null;
+    try { initB = new URLSearchParams(location.search).get('b') || localStorage.getItem('rs_board'); } catch (e) {}
+    if (initB && KT.byBoard[initB]) {
+      const bObj = KT.byBoard[initB];
+      state.station = bObj.station;
+      if ($('#stSel')) $('#stSel').value = bObj.station;
+      fillBoards();
+      selectBoard(initB);
+    } else {
+      selectBoard(KT.STATIONS[0].boards[0].key);
+    }
+    async function loadDelay() {
+      try {
+        const res = await fetch('../delay.json?t=' + Date.now());
+        if (res.ok) { window.LIVE_DELAY = await res.json(); loop(); }
+      } catch (e) {}
+    }
+    loadDelay();
+    setInterval(loadDelay, 60000);
+  })();
 
   /* 画面サイズに合わせて解像度を保つ（DPR対応はCSS側で等倍表示） */
   window.addEventListener('resize', function () { lastKey = ''; });

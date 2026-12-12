@@ -276,9 +276,9 @@ a{color:#7cc4ff}
 /* のりば：左に「のりば / TRACK」、右に大きな白抜き番線数字（実物写真準拠） */
 .cn.pf{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 10px}
 .cn.pf .pflb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;margin-top:4px}
-.cn.pf .pflb b{font-size:16px;font-weight:800;letter-spacing:.02em;color:#f1ebd8;white-space:nowrap}
-.cn.pf .pflb small{position:static;font-size:10px;font-weight:800;letter-spacing:.05em;color:#d6ceb8;opacity:.92;margin-top:2px}
-.cn.pf .pn{font-size:68px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+.cn.pf .pflb b{font-size:21px;font-weight:900;letter-spacing:.02em;color:#f1ebd8;white-space:nowrap}
+.cn.pf .pflb small{position:static;font-size:13px;font-weight:900;letter-spacing:.05em;color:#d6ceb8;opacity:.95;margin-top:2px}
+.cn.pf .pn{font-size:62px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#f3edd9;text-shadow:0 1px 0 rgba(0,0,0,.45)}
 /* 左端：先発 DEP.1ST / 次発 DEP.2ND / 次々発 DEP.3RD */
 .cn.ord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px}
 .cn.ord .ok{font-size:34px;font-weight:900;line-height:1;letter-spacing:.05em;text-shadow:0 1px 0 rgba(0,0,0,.55);white-space:nowrap}
@@ -816,19 +816,45 @@ const KT = (() => {
   function depMs(t, baseMs) { return baseMs + (t.h * 60 + t.m) * 60000; }
   function hhmm(t) { return pad2(t.h % 24) + ':' + pad2(t.m); }
 
+
+  window.LIVE_DELAY = null;
+  window.DELAY_ENABLED = true;
+  const BOARD_DELAY_LINE = {
+    'osaka-kyoto': 'kyoto', 'zeze-up': 'hokurikubiwako', 'zeze-dn': 'hokurikubiwako',
+    'osaka-kobe': 'kobesanyo', 'osaka-takarazuka': 'takarazuka',
+    'osaka-loop-in': 'osakaloop', 'osaka-loop-out': 'osakaloop',
+    'tennoji-loop-in': 'osakaloop', 'tennoji-loop-out': 'osakaloop',
+    'tennoji-yamatoji': 'yamatoji', 'tennoji-hanwa': 'hanwa',
+    'tennoji-ltd-hanwa': 'hanwa', 'osaka-umekita': 'hanwa',
+  };
+  function getTrainDelayInfo(boardKey, dest) {
+    if (!window.DELAY_ENABLED || !window.LIVE_DELAY || !window.LIVE_DELAY.lines) return null;
+    const lk = BOARD_DELAY_LINE[boardKey];
+    if (!lk) return null;
+    const info = window.LIVE_DELAY.lines[lk];
+    if (!info || (!info.maxDelay && !info.avgDelay)) return null;
+    const byD = info.delaysByDest || {};
+    const dMin = byD[dest] != null ? byD[dest] : (info.avgDelay || 0);
+    if (dMin <= 0 && info.status !== '遅延') return null;
+    return { min: dMin, cause: info.cause || '列車遅延', status: info.status || '遅延', updated: window.LIVE_DELAY.updated || '' };
+  }
+
   function upcoming(board, dayType, nowMs, count, dwellMs) {
     const sd = serviceDay(nowMs, dayType);
     const list = schedule(board, sd.dayType);
     const limit = nowMs - (dwellMs || 0);
-    const res = [];
+    const cand = [];
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
-      const dep = depMs(t, sd.baseMs);
+      const dInfo = getTrainDelayInfo(board.key, t.dest);
+      const dMin = dInfo ? dInfo.min : 0;
+      const dep = depMs(t, sd.baseMs) + dMin * 60000;
       if (dep + 1500 < limit) continue;
-      res.push(Object.assign({}, t, { dep }));
-      if (res.length >= count) break;
+      cand.push(Object.assign({}, t, { dep, delayMin: dMin, delayCause: dInfo ? dInfo.cause : '' }));
+      if (cand.length >= count + 12) break;
     }
-    return { list: res, service: sd };
+    cand.sort((a, b) => a.dep - b.dep);
+    return { list: cand.slice(0, count), service: sd };
   }
 
   function findStation(key) { return STATIONS.find(s => s.key === key) || STATIONS[0]; }
@@ -2048,14 +2074,14 @@ const KT = (() => {
       if (name.length > p.length && name.indexOf(p) === 0) { pre = p; name = name.slice(p.length); break; }
     }
     const n = name.length;
-    /* 行先：2文字〜5文字の全体の横幅（約224px）を揃えて、長い駅名（羽田空港第1・第2ターミナル等）ははみ出さず自動縮小 */
-    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(16, Math.min(28, Math.floor(276 / (Math.max(n, 6) * 1.05))));
+    const isHomen = /方面$/.test(name);
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(16, Math.min(28, Math.floor(274 / (Math.max(n, 6) * 1.02))));
     let gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
       : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
       : n === 4 ? Math.round(fs * (pre ? .18 : .32))
       : n === 5 ? (pre ? 4 : 8)
       : 0;
-    let sx = n >= 8 ? 1.0 : 1.14;
+    let sx = isHomen ? 0.96 : (n >= 8 ? 1.0 : 1.14);
     if (pre && n >= 6) fs = Math.min(fs, 24);
     const preFs = Math.max(14, Math.round(fs * .50));
     const chars = name.split('').map(c => '<i style="transform:scaleX(' + sx + ')">' + esc(c) + '</i>').join('');
@@ -2063,9 +2089,9 @@ const KT = (() => {
     if (t.destEn != null && t.destEn !== '') en = String(t.destEn).toUpperCase();
     else if (label !== orig && SHORT_EN[orig]) en = SHORT_EN[orig];
     else en = DEST_EN[orig] || '';
-    /* 9文字以上の長い行先は、真ん中の継ぎ目を避けて上下のフラップに2段表示 */
-    if (!pre && n >= 9) {
-      const mid = name.indexOf('空港') >= 0 ? name.indexOf('空港') + 2 : Math.ceil(n / 2);
+    /* 10文字以上の長い行先（または空港など）は、継ぎ目を避けて自然な区切りで上下2段表示 */
+    if (!pre && (n >= 10 || (n >= 9 && !isHomen))) {
+      let mid = name.indexOf('空港') >= 0 ? name.indexOf('空港') + 2 : (name.indexOf('・') >= 3 ? name.indexOf('・') + 1 : Math.ceil(n / 2));
       const l1 = name.slice(0, mid), l2 = name.slice(mid);
       const maxLen = Math.max(l1.length, l2.length);
       const fs2 = Math.max(16, Math.min(24, Math.floor(296 / (maxLen * 1.08))));
@@ -2084,7 +2110,8 @@ const KT = (() => {
   }
 
   function pairHTML(t) {
-    const d = TDISP[t.type] || TDISP['普通'];
+    const isJRLoc = t.type === '普通' && KT.byBoard[state.board] && /JR/.test(KT.byBoard[state.board].company || '');
+    const d = isJRLoc ? { en: 'LOCAL', ink: '#282b2f' } : (TDISP[t.type] || TDISP['普通']);
     return '<div class="cn pr" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' +
       badgeHTML(t) + destBoxHTML(t) + '</div>';
   }
@@ -2152,7 +2179,7 @@ const KT = (() => {
 
   function noteHTML(t) {
     const bg = '--bg:#17181a;--fg:#efe9d6;';
-    const adv = t.custom ? (t.adv || '') : adviceFor(t);
+    const adv = (t.delayMin > 0 ? '約' + t.delayMin + '分遅れ' + (t.delayCause ? '（' + t.delayCause + '）' : '') : '') || (t.custom ? (t.adv || '') : adviceFor(t));
     if (t.custom) {
       const txt = String(t.note || '').trim();
       if (!txt) {
@@ -2949,8 +2976,20 @@ const KT = (() => {
     });
     sel.value = state.board;
   }
+  function syncBoardPersistence(key) {
+    try { localStorage.setItem('rs_board', key); } catch (e) {}
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('b', key);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+    const sw = document.querySelector('nav.xnav a[href*="kintetsu-crt"]');
+    if (sw) sw.href = '../kintetsu-crt/index.html?b=' + encodeURIComponent(key);
+  }
   function selectBoard(key) {
+    if (!KT.byBoard[key]) key = KT.STATIONS[0].boards[0].key;
     state.board = key;
+    syncBoardPersistence(key);
     state.test = null;
     state.departing = null;
     state.suppressed = new Set();
@@ -3201,7 +3240,27 @@ const KT = (() => {
   fillBoards();
   $('#metaAsOf').textContent = KT.DATA.meta.asOf;
   $('#metaFetched').textContent = KT.DATA.meta.fetched;
-  selectBoard(KT.STATIONS[0].boards[0].key);
+  (function initBoardAndDelay() {
+    let initB = null;
+    try { initB = new URLSearchParams(location.search).get('b') || localStorage.getItem('rs_board'); } catch (e) {}
+    if (initB && KT.byBoard[initB]) {
+      const bObj = KT.byBoard[initB];
+      state.station = bObj.station;
+      if ($('#stSel')) $('#stSel').value = bObj.station;
+      fillBoards();
+      selectBoard(initB);
+    } else {
+      selectBoard(KT.STATIONS[0].boards[0].key);
+    }
+    async function loadDelay() {
+      try {
+        const res = await fetch('../delay.json?t=' + Date.now());
+        if (res.ok) { window.LIVE_DELAY = await res.json(); tick(); }
+      } catch (e) {}
+    }
+    loadDelay();
+    setInterval(loadDelay, 60000);
+  })();
   setInterval(fit, 800);
 })();
 
