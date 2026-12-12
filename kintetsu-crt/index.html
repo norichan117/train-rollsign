@@ -282,7 +282,7 @@ body.no-scan .scanlines{display:none}
     <button data-day="holiday">土休日</button>
   </div>
   <div class="pgroup"><h4>行先表記</h4>
-    <button data-name="short" class="sel">省略（西大寺）</button>
+    <button data-name="short" class="sel">省略（西大寺・あべの橋）</button>
     <button data-name="full">フル（大和西大寺）</button>
   </div>
   <div class="pgroup"><h4>画面</h4>
@@ -1537,7 +1537,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   const _mCtx = document.createElement('canvas').getContext('2d');
   function glyph(ch, size, bold, sxw) {
     const ascii = ch.charCodeAt(0) < 0x2000;
-    const wt = bold ? ((size >= 20 && ch >= '0' && ch <= '9') ? '600 ' : '500 ') : '400 ';
+    const wt = bold ? ((size >= 20 && ch >= '0' && ch <= '9') ? '700 ' : '600 ') : '500 ';
     const fontStr = wt + Math.round(size * SS * 1.02) + 'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
     let baseW = size;
     if (ascii) {
@@ -1578,7 +1578,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
               sum += d[(((y * SS + yy) * w * SS) + (x * SS + xx)) * 4 + 3];
             }
           }
-          const thr = size >= 16 ? 104 : (size >= 12 ? 92 : 78);
+          const thr = size >= 16 ? 88 : (size >= 12 ? 80 : 72);
           bits[y * w + x] = (sum / (SS * SS)) > thr ? 1 : 0;
         }
       }
@@ -1604,7 +1604,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     sctx.fillStyle = color;
     sctx.globalAlpha = alpha == null ? 1 : alpha;
     sctx.beginPath();
-    const r = DOT * 0.41;
+    const r = DOT * 0.43;
     for (const ch of str) {
       if (ch === ' ') { px += glyph(ch, size, bold, sxw).w; continue; }
       const g = glyph(ch, size, bold, sxw);
@@ -2042,7 +2042,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     }
   }
 
-  function drawDest(x, y, w, h, dest, on, romajiIn) {
+  function drawDest(x, y, w, h, dest, on, romajiIn, noRomaji) {
     const la = (on === false) ? 0.16 : 1;
     const ta = (on === false) ? 0.05 : 1;
     sctx.globalAlpha = la; box(x, y, w, h, 14, '#05070a', C.soft, 3.2); sctx.globalAlpha = 1;
@@ -2071,13 +2071,13 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const hw = measure('方', hmSize, true, 0.90) * DOT;
       const totalW = bw + 6 + hw;
       const startX = x + padX + Math.max(0, (availW - totalW) / 2);
-      const mainCy = y + h * 0.38;
+      const mainCy = noRomaji ? (y + h * 0.50) : (y + h * 0.38);
       drawSpaced(startX, mainCy, base, bSize, C.white, ta, true, 0, sxB);
       const hmX = startX + bw + 6;
       const hmGap = hmSize * DOT * 0.52;
       tMidSX(hmX + hw / 2, mainCy - hmGap, '方', hmSize, C.white, ta * 0.92, true, 0.90);
       tMidSX(hmX + hw / 2, mainCy + hmGap, '面', hmSize, C.white, ta * 0.92, true, 0.90);
-      const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
+      const romaji = noRomaji ? '' : ((romajiIn == null ? ROMAJI[dest] : romajiIn) || '');
       if (romaji) {
         let rs = 12;
         while (rs > 8 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.7) > (availW - 6)) rs--;
@@ -2099,11 +2099,11 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       while (s2 > 5 && measure(l2, s2, true, 1.04) * DOT > availW * 0.96) s2--;
       const w1 = measure(l1, s1, true, 1.12) * DOT;
       const g1 = l1.length > 1 ? Math.min(s1 * DOT * 0.14, (availW * 0.92 - w1) / (l1.length - 1)) : 0;
-      drawSpaced(x + padX + (availW - (w1 + g1 * (l1.length - 1))) / 2, y + h * 0.24, l1, s1, C.white, ta, true, Math.max(0, g1), 1.12);
+      drawSpaced(x + padX + (availW - (w1 + g1 * (l1.length - 1))) / 2, y + h * (noRomaji ? 0.34 : 0.24), l1, s1, C.white, ta, true, Math.max(0, g1), 1.12);
       const w2 = measure(l2, s2, true, 1.04) * DOT;
       const g2 = l2.length > 1 ? Math.min(s2 * DOT * 0.06, (availW * 0.94 - w2) / (l2.length - 1)) : 0;
-      drawSpaced(x + padX + (availW - (w2 + g2 * (l2.length - 1))) / 2, y + h * 0.54, l2, s2, C.white, ta, true, Math.max(0, g2), 1.04);
-      const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
+      drawSpaced(x + padX + (availW - (w2 + g2 * (l2.length - 1))) / 2, y + h * (noRomaji ? 0.68 : 0.54), l2, s2, C.white, ta, true, Math.max(0, g2), 1.04);
+      const romaji = noRomaji ? '' : ((romajiIn == null ? ROMAJI[dest] : romajiIn) || '');
       if (romaji) {
         let rs = 12;
         while (rs > 8 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.7) > (availW - 6)) rs--;
@@ -2114,7 +2114,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     /* 実物のブラウン管は行先の漢字が少し横長（平体ではなく横長体）。短い駅名ほど広く組む */
     let sx = n <= 2 ? 1.22 : (n === 3 ? 1.18 : (n <= 6 ? 1.15 : 1.0));
     /* 行先駅名は枠の高さいっぱい近くまで。短い駅名ほど大きく組む */
-    const hFactor = n <= 2 ? 0.70 : (n === 3 ? 0.66 : (n <= 6 ? 0.62 : 0.54));
+    const hFactor = noRomaji ? (n <= 2 ? 0.78 : (n === 3 ? 0.74 : (n <= 6 ? 0.68 : 0.60))) : (n <= 2 ? 0.70 : (n === 3 ? 0.66 : (n <= 6 ? 0.62 : 0.54)));
     let size = Math.max(5, Math.floor(h * hFactor / DOT));
     for (let guard = 0; guard < 60; guard++) {
       const preW = p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0;
@@ -2131,7 +2131,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const preSX = 1.10;
     const preW = p.pre ? Math.round(preSize * preSX * DOT * 1.06) : 0;
     const availW = w - padX * 2 - preW;
-    const mainCy = y + h * 0.37;
+    const mainCy = y + h * (noRomaji ? 0.50 : 0.37);
     /* 前置き小文字（大阪・大和など）は参考写真くらいの大きさで本文字の左に縦積み */
     if (p.pre) {
       const preH = 2 * preSize * DOT + preSize * DOT * 0.10;
@@ -2148,7 +2148,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if (n > 1) gap = Math.max(0, Math.min(size * DOT * gapEm, (availW * 0.96 - nameW) / (n - 1)));
     const totalW = nameW + gap * (n - 1);
     drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap, sx);
-    const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
+    const romaji = noRomaji ? '' : ((romajiIn == null ? ROMAJI[dest] : romajiIn) || '');
     if (romaji) {
       let rs = Math.max(11, Math.min(16, Math.round(size * 0.34)));
       while (rs > 8 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.8) > (availW - 6)) rs--;
@@ -2193,7 +2193,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     }
   }
 
-  function drawTrainRows(t, y, bh, geo, on) {
+  function drawTrainRows(t, y, bh, geo, on, showRomaji) {
     if (!t) return;
     let tstyle = null;
     if (t.typeColor) {
@@ -2201,7 +2201,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       tstyle = base ? Object.assign({}, base, { bg: t.typeColor }) : { bg: t.typeColor, en: '' };
     }
     drawType(geo.tx, y, geo.tw, bh, t.type, on, tstyle, t.num);
-    drawDest(geo.dx, y, geo.dw, bh, t.dest, on, t.romaji);
+    drawDest(geo.dx, y, geo.dw, bh, t.dest, on, t.romaji, showRomaji === false);
     drawTrack(geo.kx, y, geo.kw, bh, t.track || t.platform, on);
   }
 
@@ -2410,7 +2410,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       drawTrainRows(f.trains[0], top + h1, b1, geo, f.blink1);
       const y2 = top + h1 + b1 + gap;
       drawHeader(y2, '次発', 'DEP.2nd', f.trains[1] ? f.trains[1].time : '--:--', false, x, w, h2);
-      drawTrainRows(f.trains[1], y2 + h2, b2, geo);
+      drawTrainRows(f.trains[1], y2 + h2, b2, geo, true, false);
       /* 案内コメント（先着・連絡）は次発の下には出さない。先発の画面（1列車＋停車駅）だけで見せる */
       if (f.message) {
         const my = f.subMessage ? 628 : 648;
