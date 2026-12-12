@@ -2126,7 +2126,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       if (f.dep - lead.dep > 22 * 60000) continue;
       const fs = stopsOf(boardKey, f);
       if (!fs || !fs.names) continue;
-      const fsNames = fs.names.map(function (x) { return String(x).replace(/以遠各駅$/, ''); }));
+      const fsNames = fs.names.map(function (x) { return String(x).replace(/以遠各駅$/, ''); });
       for (let k = 1; k < names.length - 1; k++) {
         const n = String(names[k]).replace(/以遠各駅$/, '');
         if (!OVERTAKE.has(n)) continue;
