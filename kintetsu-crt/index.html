@@ -1364,8 +1364,8 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       while (ns2 > 8 && measure(numStr, ns2, true) * DOT > w - 22) ns2--;
       tMid(x + w / 2, y + h * 0.59, numStr, ns2, '#ffffff', na, true);
     }
-    const es = fitSize(st.en, hasNum ? 6 : 8, w - 18, true);
-    tMid(x + w / 2, y + h * (hasNum ? 0.885 : 0.83), st.en, es, '#fff6e0', na * 0.96, true);
+    const es = fitSize(st.en, hasNum ? 8 : 11, w - 16, true);
+    tMid(x + w / 2, y + h * (hasNum ? 0.88 : 0.825), st.en, es, '#fff6e0', na * 0.96, true);
   }
 
   /* 快速急行：左にベタ塗り＋白文字「快速」／右に白地＋色文字縦書きの「急行」
@@ -1441,7 +1441,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const preSX = 1.10;
     const preW = p.pre ? Math.round(preSize * preSX * DOT * 1.06) : 0;
     const availW = w - padX * 2 - preW;
-    const mainCy = y + h * 0.395;
+    const mainCy = y + h * 0.37;
     /* 前置き小文字（大阪・大和など）は参考写真くらいの大きさで本文字の左に縦積み */
     if (p.pre) {
       const preH = 2 * preSize * DOT + preSize * DOT * 0.10;
@@ -1460,9 +1460,9 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     drawSpaced(x + padX + preW + (availW - totalW) / 2, mainCy, p.main, size, C.white, ta, true, gap, sx);
     const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
     if (romaji) {
-      let rs = Math.max(7, Math.min(12, Math.round(size * 0.24)));
-      while (rs > 6 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.8) > (availW - 8)) rs--;
-      romajiTracked(x + padX + preW + availW / 2, y + h * 0.845, romaji, rs, C.white, 0.92 * ta);
+      let rs = Math.max(11, Math.min(16, Math.round(size * 0.34)));
+      while (rs > 8 && (measure(romaji, rs, false) * DOT + (romaji.length - 1) * DOT * 0.8) > (availW - 6)) rs--;
+      romajiTracked(x + padX + preW + availW / 2, y + h * 0.835, romaji, rs, C.white, 0.96 * ta);
     }
   }
 
