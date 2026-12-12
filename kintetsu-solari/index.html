@@ -1709,6 +1709,12 @@ const KT = (() => {
     '丹波路快速':{ main: '丹波路快速', en: 'TAMBAJI RAPID',  ink: '#d98c00' },
     '関空/紀州路快速':{ main: '関空/紀州路', en: 'KANKU/KISHUJI RAPID', ink: '#0068b7' },
     '特快速':   { main: '特快速',   en: 'SPECIAL RAPID',  ink: '#c8102e' },
+    '特別快速': { main: '特別快速', en: 'SPECIAL RAPID',  ink: '#0068b7' },
+    '中央特快': { main: '中央特快', en: 'CHUO SPL.RAPID', ink: '#0068b7' },
+    '青梅特快': { main: '青梅特快', en: 'OME SPL.RAPID',  ink: '#008c45' },
+    '通勤特快': { main: '通勤特快', en: 'COMMUTER SPL.RAPID', ink: '#c8102e' },
+    '通勤快速': { main: '通勤快速', en: 'COMMUTER RAPID', ink: '#d86a14' },
+    'ミュースカイ': { main: 'ミュースカイ', en: 'μSKY',      ink: '#0b4ea2' },
     '通勤急行': { main: '通勤急行', en: 'COMMUTER EXP.',  ink: '#d86a14' },
     '拝島ライナー':{ main: '拝島ライナー', en: 'HAIJIMA LINER', ink: '#0066a4' },
     'はやぶさ': { main: 'はやぶさ', en: 'HAYABUSA', ink: '#008c45' },
@@ -2411,7 +2417,7 @@ const KT = (() => {
     const d = TDISP[effType] || (t.tyColor
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
-    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    const curBoard = (typeof KT !== 'undefined' && KT.byBoard && typeof state !== 'undefined') ? KT.byBoard[state.board] : null;
     const isKintetsu = !curBoard || !curBoard.company || /近鉄/.test(curBoard.company);
     const nm = (!isKintetsu && (effType === '特急' || effType === '通勤特急')) ? trainName(t) : '';
     const isShink = /^(のぞみ|ひかり|こだま|みずほ|さくら|はやぶさ|やまびこ|なすの|つばさ|とき|たにがわ|かがやき|はくたか|あさま)$/.test(effType);
@@ -2584,7 +2590,7 @@ const KT = (() => {
   }
 
   function pairHTML(t) {
-    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    const curBoard = (typeof KT !== 'undefined' && KT.byBoard && typeof state !== 'undefined') ? KT.byBoard[state.board] : null;
     if (hideTypeForBoard(curBoard) && !t.custom) {
       return '<div class="cn pr no-type" style="--bg:#17181a;--fg:#efe9d6">' +
         destBoxHTML(t, true) + '</div>';
@@ -3952,7 +3958,7 @@ const KT = (() => {
         if (filtered[i].h * 60 + filtered[i].m >= curMin) { firstNextIdx = i; break; }
       }
 
-      var noType = hideTypeForBoard(DATA.boards[state.board]);
+      var noType = hideTypeForBoard(b);
       body.innerHTML = filtered.map(function (t, idx) {
         var hh = String(t.h % 24).padStart(2, '0');
         var mm = String(t.m).padStart(2, '0');

@@ -1209,6 +1209,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     '通勤特快': { bg: '#c8102e', en: 'COMMUTER SPL.RAPID' },
     '通勤快速': { bg: '#d86a14', en: 'COMMUTER RAPID' },
     '特別快速': { bg: '#0068b7', en: 'SPECIAL RAPID' },
+    'ミュースカイ': { bg: '#0b4ea2', en: 'μSKY' },
     'はやぶさ': { bg: '#007d4f', en: 'HAYABUSA' },
     'やまびこ': { bg: '#007d4f', en: 'YAMABIKO' },
     'なすの':   { bg: '#007d4f', en: 'NASUNO' },
@@ -2317,7 +2318,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   function drawTrainRows(t, y, bh, geo, on, showRomaji) {
     if (!t) return;
-    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    const curBoard = (typeof KT !== 'undefined' && KT.byBoard && typeof state !== 'undefined') ? KT.byBoard[state.board] : null;
     if (hideTypeForBoard(curBoard) && !t.custom) {
       drawDest(geo.tx, y, geo.dx + geo.dw - geo.tx, bh, t.dest, on, t.romaji, showRomaji === false);
       drawTrack(geo.kx, y, geo.kw, bh, t.track || t.platform, on);
@@ -3271,7 +3272,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
         if (filtered[i].h * 60 + filtered[i].m >= curMin) { firstNextIdx = i; break; }
       }
 
-      var noType = hideTypeForBoard(DATA.boards[state.board]);
+      var noType = hideTypeForBoard(b);
       body.innerHTML = filtered.map(function (t, idx) {
         var hh = String(t.h % 24).padStart(2, '0');
         var mm = String(t.m).padStart(2, '0');
