@@ -3741,7 +3741,7 @@ const KT = (() => {
       if (titleEl) titleEl.textContent = b.station + '｜' + b.line + '（' + list.length + '本）';
 
       var filtered = list.filter(function (t) {
-        var h = Math.floor(t.dep / 60);
+        var h = t.h;
         if (curFilter === 'morning') return h < 10;
         if (curFilter === 'day') return h >= 10 && h < 17;
         if (curFilter === 'evening') return h >= 17;
@@ -3750,12 +3750,12 @@ const KT = (() => {
 
       var firstNextIdx = -1;
       for (var i = 0; i < filtered.length; i++) {
-        if (filtered[i].dep >= curMin) { firstNextIdx = i; break; }
+        if (filtered[i].h * 60 + filtered[i].m >= curMin) { firstNextIdx = i; break; }
       }
 
       body.innerHTML = filtered.map(function (t, idx) {
-        var hh = String(Math.floor(t.dep / 60) % 24).padStart(2, '0');
-        var mm = String(t.dep % 60).padStart(2, '0');
+        var hh = String(t.h % 24).padStart(2, '0');
+        var mm = String(t.m).padStart(2, '0');
         var tp = (t.type || '普通') + (t.num ? ' ' + t.num + '号' : '');
         var plat = t.platform ? (String(t.platform).replace(/番$/, '') + '番') : '';
         var cls = (idx === firstNextIdx) ? 'tlItem cur' : 'tlItem';
