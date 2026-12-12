@@ -628,7 +628,7 @@ const KT = (() => {
       const dMin = dInfo ? dInfo.min : 0;
       const dep = depMs(t, sd.baseMs) + dMin * 60000;
       if (dep + 1500 < limit) continue;
-      cand.push(Object.assign({}, t, { dep, delayMin: dMin, delayCause: dInfo ? dInfo.cause : '' }));
+      cand.push(Object.assign({}, t, { dep }));
       if (cand.length >= count + 12) break;
     }
     cand.sort((a, b) => a.dep - b.dep);
@@ -2401,6 +2401,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
 
   function stopsOf(boardKey, t) {
     if (!t) return null;
+    if (boardKey === 'zeze-up') return null;
     const ex = (typeof EXTRA_STOPS2 !== 'undefined' && EXTRA_STOPS2[boardKey]) || (typeof JRW_STOPS !== 'undefined' && JRW_STOPS[boardKey]);
     if (ex) {
       if (t.type === '普通') return null;

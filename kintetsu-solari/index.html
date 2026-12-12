@@ -859,7 +859,7 @@ const KT = (() => {
       const dMin = dInfo ? dInfo.min : 0;
       const dep = depMs(t, sd.baseMs) + dMin * 60000;
       if (dep + 1500 < limit) continue;
-      cand.push(Object.assign({}, t, { dep, delayMin: dMin, delayCause: dInfo ? dInfo.cause : '' }));
+      cand.push(Object.assign({}, t, { dep }));
       if (cand.length >= count + 12) break;
     }
     cand.sort((a, b) => a.dep - b.dep);
@@ -2230,7 +2230,7 @@ const KT = (() => {
     } else if ((state.board === 'osaka-kyoto' || state.board === 'osaka-kobe') && !t.custom && /快速/.test(t.type || '')) {
       tjThru = '高槻から快速';
     }
-    const baseAdv = (t.delayMin > 0 ? '約' + t.delayMin + '分遅れ' + (t.delayCause ? '（' + t.delayCause + '）' : '') : '') || (t.custom ? (t.adv || '') : adviceFor(t));
+    const baseAdv = (t.custom ? (t.adv || '') : adviceFor(t));
     const adv = [tjThru, baseAdv].filter(Boolean).join('　');
     if (t.custom) {
       const txt = String(t.note || '').trim();
@@ -2249,7 +2249,7 @@ const KT = (() => {
         '<div class="body" style="font-size:' + fit.fs + 'px;line-height:' + fit.lh + '">' + body + '</div>' +
         advHTML(adv) + '</div>';
     }
-    if ((t.type === '普通' || state.board === 'tennoji-loop-out') && state.board !== 'zeze-up') {
+    if (t.type === '普通' || state.board === 'tennoji-loop-out' || state.board === 'zeze-up') {
       return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">各駅にとまります</span>' + advHTML(adv) + '</div>';
     }
     const st = stopsFor(state.board, t);
