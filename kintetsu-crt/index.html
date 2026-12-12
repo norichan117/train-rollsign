@@ -1789,11 +1789,11 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     const padX = 12;
     /* 「〇〇方面」は駅名を大きく、最後の「方面」を小さめにして1行で組む */
     if (!p.pre && /方面$/.test(p.main) && p.main.length >= 4) {
-      const base = p.main.slice(0, -2);
+      const base = p.main.slice(0, -2).replace(/・/g, '･');
       const availW = w - padX * 2;
-      let sxB = base.length <= 4 ? 1.14 : 1.02;
-      let bSize = Math.max(7, Math.floor(h * 0.56 / DOT));
-      let hmSize = Math.max(6, Math.round(bSize * 0.54));
+      let sxB = base.length <= 4 ? 1.16 : 1.05;
+      let bSize = Math.max(8, Math.floor(h * 0.62 / DOT));
+      let hmSize = Math.max(5, Math.round(bSize * 0.44));
       for (let g = 0; g < 60; g++) {
         const bw = measure(base, bSize, true, sxB) * DOT;
         const hw = measure('方面', hmSize, true, 0.94) * DOT;
@@ -1807,7 +1807,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       const startX = x + padX + Math.max(0, (availW - totalW) / 2);
       const mainCy = y + h * 0.37;
       drawSpaced(startX, mainCy, base, bSize, C.white, ta, true, 0, sxB);
-      drawSpaced(startX + bw + 4, mainCy + bSize * DOT * 0.14, '方面', hmSize, C.white, ta * 0.92, true, 0, 0.94);
+      drawSpaced(startX + bw + 3, mainCy + bSize * DOT * 0.22, '方面', hmSize, C.white, ta * 0.92, true, 0, 0.92);
       const romaji = (romajiIn == null ? ROMAJI[dest] : romajiIn) || '';
       if (romaji) {
         let rs = 12;

@@ -177,7 +177,7 @@ a{color:#7cc4ff}
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
 .row{display:grid;grid-template-columns:108px 168px 544px 1fr 156px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:108px 168px 110px 154px 236px 1fr 148px}
+.ap.shink .row{grid-template-columns:108px 168px 110px 154px 276px 1fr 148px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
 .ap.shink .win.ord{grid-column:1;grid-row:1}
@@ -2001,10 +2001,11 @@ const KT = (() => {
   const BADGE_W = 194;
 
   function badgeHTML(t) {
-    const d = TDISP[t.type] || (t.tyColor
+    const effType = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom) ? '普通' : t.type;
+    const d = TDISP[effType] || (t.tyColor
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
-    const nm = (t.type === '特急') ? trainName(t) : '';
+    const nm = (effType === '特急') ? trainName(t) : '';
     const inner = BADGE_W - 18;                 /* 枠線＋内側の余白を除いた実効幅 */
     const txt = d.main;
     const n = txt.length;
@@ -2090,8 +2091,9 @@ const KT = (() => {
   }
 
   function destBoxHTML(t) {
-    const orig = t.dest || '';
-    const label = destLabel(t);
+    const forceTj = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom);
+    const orig = forceTj ? '鶴橋・京橋方面' : (t.dest || '');
+    const label = forceTj ? '鶴橋･京橋方面' : destLabel(t);
     let name = label, pre = '';
     for (let i = 0; i < PREFIX.length; i++) {
       const p = PREFIX[i];
@@ -2099,7 +2101,9 @@ const KT = (() => {
     }
     const n = name.length;
     const isHomen = /方面$/.test(name);
-    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 34 : Math.max(16, Math.min(28, Math.floor(274 / (Math.max(n, 6) * 1.02))));
+    if (isHomen || name.indexOf('・') >= 0) name = name.replace(/・/g, '･');
+    const effN = name.length - (name.match(/･/g) || []).length * 0.45;
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 35 : Math.max(18, Math.min(35, Math.floor(278 / (Math.max(effN, 5.2) * 0.98))));
     let gap = n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
       : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
       : n === 4 ? Math.round(fs * (pre ? .18 : .32))
@@ -2107,17 +2111,18 @@ const KT = (() => {
       : 0;
     let sx = isHomen ? 0.96 : (n >= 8 ? 1.0 : 1.14);
     if (isHomen) {
-      const bn = Math.max(2, n - 2);
-      fs = Math.max(24, Math.min(36, Math.floor(252 / (bn * 1.02))));
+      const baseOnly = name.slice(0, -2);
+      const effBase = Math.max(2, baseOnly.length - (baseOnly.match(/･/g) || []).length * 0.45);
+      fs = Math.max(26, Math.min(40, Math.floor(262 / (effBase * 0.96))));
     }
     if (pre && n >= 6) fs = Math.min(fs, 24);
     const preFs = Math.max(14, Math.round(fs * .50));
     let chars;
     if (isHomen) {
       const baseName = name.slice(0, -2);
-      const hmFs = Math.max(14, Math.round(fs * 0.56));
+      const hmFs = Math.max(13, Math.round(fs * 0.44));
       chars = baseName.split('').map(c => '<i style="transform:scaleX(' + sx + ')">' + esc(c) + '</i>').join('') +
-        '<span style="display:inline-flex;align-items:baseline;font-size:' + hmFs + 'px;margin-left:3px;opacity:.92"><i>方</i><i>面</i></span>';
+        '<span style="display:inline-flex;align-self:flex-end;margin-bottom:2px;font-size:' + hmFs + 'px;margin-left:3px;opacity:.92"><i>方</i><i>面</i></span>';
     } else {
       chars = name.split('').map(c => '<i style="transform:scaleX(' + sx + ')">' + esc(c) + '</i>').join('');
     }
@@ -2146,7 +2151,8 @@ const KT = (() => {
   }
 
   function pairHTML(t) {
-    const d = TDISP[t.type] || TDISP['普通'];
+    const effType = (typeof state !== 'undefined' && state.board === 'tennoji-loop-out' && !t.custom) ? '普通' : t.type;
+    const d = TDISP[effType] || TDISP['普通'];
     return '<div class="cn pr" style="--bg:#17181a;--fg:#efe9d6;--ink:' + d.ink + '">' +
       badgeHTML(t) + destBoxHTML(t) + '</div>';
   }
@@ -2214,7 +2220,14 @@ const KT = (() => {
 
   function noteHTML(t) {
     const bg = '--bg:#17181a;--fg:#efe9d6;';
-    const adv = (t.delayMin > 0 ? '約' + t.delayMin + '分遅れ' + (t.delayCause ? '（' + t.delayCause + '）' : '') : '') || (t.custom ? (t.adv || '') : adviceFor(t));
+    let tjThru = '';
+    if (state.board === 'tennoji-loop-out' && !t.custom) {
+      if (/大和路|区間快速/.test(t.type || '')) tjThru = '大阪から大和路線直通（' + t.type + '）';
+      else if (/関空|紀州路|直通快速/.test(t.type || '')) tjThru = '大阪から阪和線直通（' + t.type + '）';
+      else if (/桜島/.test(t.dest || '')) tjThru = '西九条から桜島線直通（ユニバーサルシティ･桜島）';
+    }
+    const baseAdv = (t.delayMin > 0 ? '約' + t.delayMin + '分遅れ' + (t.delayCause ? '（' + t.delayCause + '）' : '') : '') || (t.custom ? (t.adv || '') : adviceFor(t));
+    const adv = [tjThru, baseAdv].filter(Boolean).join('　');
     if (t.custom) {
       const txt = String(t.note || '').trim();
       if (!txt) {
@@ -2232,7 +2245,7 @@ const KT = (() => {
         '<div class="body" style="font-size:' + fit.fs + 'px;line-height:' + fit.lh + '">' + body + '</div>' +
         advHTML(adv) + '</div>';
     }
-    if (t.type === '普通') {
+    if (t.type === '普通' || state.board === 'tennoji-loop-out') {
       return '<div class="cn nt all" style="' + bg + '"><span class="alltxt">各駅にとまります</span>' + advHTML(adv) + '</div>';
     }
     const st = stopsFor(state.board, t);
