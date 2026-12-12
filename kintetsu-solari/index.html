@@ -2409,7 +2409,9 @@ const KT = (() => {
     const d = TDISP[effType] || (t.tyColor
       ? { main: String(t.type || '種別'), en: '', ink: t.tyColor }
       : TDISP['普通']);
-    const nm = (effType === '特急' || effType === '通勤特急') ? trainName(t) : '';
+    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    const isKintetsu = !curBoard || !curBoard.company || /近鉄/.test(curBoard.company);
+    const nm = (!isKintetsu && (effType === '特急' || effType === '通勤特急')) ? trainName(t) : '';
     const isShink = /^(のぞみ|ひかり|こだま|みずほ|さくら|はやぶさ|やまびこ|なすの|つばさ|とき|たにがわ|かがやき|はくたか|あさま)$/.test(effType);
     const jrNum = (nm && t && t.num && !isShink && !narrow) ? String(t.num).trim() : '';
     if (jrNum || (nm && /^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと)/.test(nm))) {
@@ -2453,8 +2455,6 @@ const KT = (() => {
     /* 種別は少し小ぶり＋横長気味に */
     mainFs = mainFs * 0.85;
     const tyStyle = 'font-size:' + mainFs.toFixed(1) + 'px;' + (gapEm ? '--tygap:' + gapEm.toFixed(2) + 'em;' : '') + (wide ? '' : 'letter-spacing:' + ls + 'em');
-    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
-    const isKintetsu = !curBoard || !curBoard.company || /近鉄/.test(curBoard.company);
     const invCls = (isKintetsu && effType === '特急') ? ' inv' : '';
     return '<span class="bdg' + invCls + '" style="--ink:' + d.ink + '">' +
       '<span class="r1"><span class="ty' + (wide ? ' wide' : '') + '" style="' + tyStyle + '">' + tyHTML + '</span>' +
