@@ -817,11 +817,11 @@ const KT = (() => {
       const isNumOnly = /^\d+$/.test(p[3] || '');
       list.push({
         id: boardKey + '#' + (i++), h, m, type,
-        dest: p[2] || '', name: ltdName || (p[3] || ''),
+        dest: p[2] || '', name: ltdName || (isNumOnly ? '' : (p[3] || '')),
         num: (shink || (isNumOnly && (type === '特急' || type === '通勤特急'))) ? (p[3] || '') : '',
         stopsArr: shink ? String(p[5] || '').split(' ').filter(Boolean) : null,
         platform: p[4] || '', cars: shink ? '' : (p[5] || ''),
-        note: noteFor(boardKey, type, p[2] || '', ltdName || (p[3] || ''))
+        note: noteFor(boardKey, type, p[2] || '', ltdName || (isNumOnly ? '' : (p[3] || '')))
       });
     }
     parseCache[boardKey] = list;

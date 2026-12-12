@@ -586,11 +586,11 @@ const KT = (() => {
       const isNumOnly = /^\d+$/.test(p[3] || '');
       list.push({
         id: boardKey + '#' + (i++), h, m, type,
-        dest: p[2] || '', name: ltdName || (p[3] || ''),
+        dest: p[2] || '', name: ltdName || (isNumOnly ? '' : (p[3] || '')),
         num: (shink || (isNumOnly && (type === '特急' || type === '通勤特急'))) ? (p[3] || '') : '',
         stopsNames: stopsArr,
         platform: p[4] || '', cars: shink ? '' : (p[5] || ''),
-        note: noteFor(boardKey, type, p[2] || '', ltdName || (p[3] || ''))
+        note: noteFor(boardKey, type, p[2] || '', ltdName || (isNumOnly ? '' : (p[3] || '')))
       });
     }
     parseCache[boardKey] = list;
@@ -2081,7 +2081,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
       }
       return;
     }
-    if ((type === '特急' || type === '通勤特急') && trainName && !/^(UL|ISL|SL|V\d|ひのとり|しまかぜ|あをによし)$/.test(trainName)) {
+    if ((type === '特急' || type === '通勤特急') && trainName && !/^\d+$/.test(trainName) && !/^(UL|ISL|SL|V\d|ひのとり|しまかぜ|あをによし)$/.test(trainName)) {
       type = trainName;
     }
     /* 種別名は英字表記の上の帯いっぱいに、横並び1行で組む。4文字は平体（長体）で枠に収める。
