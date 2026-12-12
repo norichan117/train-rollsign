@@ -1174,7 +1174,6 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     '準特急':   { bg: '#d9531e', en: 'SEMI LTD.EXP.' },
     '快速特急': { bg: '#a31b4d', en: 'RAPID LTD.EXP.' },
     '直通特急': { bg: '#c8102e', en: 'THROUGH LTD.EXP.' },
-    '区間急行': { bg: '#0073cf', en: 'SEMI EXPRESS' },
     '丹波路快速':{ bg: '#d98c00', en: 'TAMBAJI RAPID' },
     '関空/紀州路快速':{ bg: '#0068b7', en: 'KANKU/KISHUJI RAPID' },
     '特快速':   { bg: '#c8102e', en: 'SPECIAL RAPID' },
@@ -1535,18 +1534,29 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
   const glyphs = new Map();
   const SS = 3; /* 高解像度で描いてドット格子に落とす */
   /* sxw: 横だけ詰める率（ドット格子のまま幅を縮める＝実物の平体と同じ作り方） */
+  const _mCtx = document.createElement('canvas').getContext('2d');
   function glyph(ch, size, bold, sxw) {
     const ascii = ch.charCodeAt(0) < 0x2000;
-    const baseW = ascii ? Math.max(4, Math.round(size * (ch === ':' ? 0.40 : ch === '.' ? 0.32 : 0.54))) : size;
+    const wt = bold ? ((size >= 20 && ch >= '0' && ch <= '9') ? '600 ' : '500 ') : '400 ';
+    const fontStr = wt + Math.round(size * SS * 1.02) + 'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
+    let baseW = size;
+    if (ascii) {
+      if (ch === ':') baseW = Math.max(3, Math.round(size * 0.36));
+      else if (ch === '.') baseW = Math.max(3, Math.round(size * 0.30));
+      else if (ch >= '0' && ch <= '9') baseW = Math.max(4, Math.round(size * 0.56));
+      else {
+        _mCtx.font = fontStr;
+        const mw = Math.ceil(_mCtx.measureText(ch).width / SS) + 1;
+        baseW = Math.max(4, Math.min(Math.round(size * 1.05), Math.max(Math.round(size * 0.48), mw)));
+      }
+    }
     const w = Math.max(3, Math.round(baseW * (sxw == null ? 1 : sxw)));
     const key = size + '|' + w + '|' + ch + '|' + (bold ? 1 : 0);
     if (glyphs.has(key)) return glyphs.get(key);
     const c = document.createElement('canvas');
     c.width = w * SS; c.height = size * SS;
     const g = c.getContext('2d');
-    /* 大きな数字は太めのウェイトで、実物のドット数字らしい肉太さにする */
-    const wt = bold ? ((size >= 20 && ch >= '0' && ch <= '9') ? '800 ' : '700 ') : '600 ';
-    g.font = wt + Math.round(size * SS * 1.04) + 'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
+    g.font = fontStr;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
@@ -1568,7 +1578,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
               sum += d[(((y * SS + yy) * w * SS) + (x * SS + xx)) * 4 + 3];
             }
           }
-          bits[y * w + x] = (sum / (SS * SS)) > 66 ? 1 : 0;
+          bits[y * w + x] = (sum / (SS * SS)) > 106 ? 1 : 0;
         }
       }
     } catch (e) { }
@@ -1593,7 +1603,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     sctx.fillStyle = color;
     sctx.globalAlpha = alpha == null ? 1 : alpha;
     sctx.beginPath();
-    const r = DOT * 0.44;
+    const r = DOT * 0.41;
     for (const ch of str) {
       if (ch === ' ') { px += glyph(ch, size, bold, sxw).w; continue; }
       const g = glyph(ch, size, bold, sxw);
