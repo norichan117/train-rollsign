@@ -2075,7 +2075,7 @@ const KT = (() => {
     '近鉄弥富': 'YATOMI', '近鉄長島': 'NAGASHIMA', '近鉄富田': 'TOMINDA', '大和八木': 'YAGI',
     '大和高田': 'TAKADA', '大和朝倉': 'ASAKURA', '大和上市': 'KAMICHI', '河内長野': 'NAGANO',
     '河内松原': 'MATSUBARA', '河内天美': 'AMAMI', '河内国分': 'KOKUBU', '河内小阪': 'KOSAKA',
-    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', '名谷': 'MYODANI', '新長田': 'SHIN-NAGATA', '三宮': 'SANNOMIYA', '板宿': 'ITAYADO', '新田原': 'SHINDENBARU', '佐世保': 'SASEBO', '埴生': 'HABU', '南福岡': 'MINAMI-FUKUOKA', '宇部線経由 小郡': 'OGORI VIA UBE LINE', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
+    '河内花園': 'HANAZONO', '河内永和': 'EIWA', '神戸三宮': 'SANNOMIYA', 'あおば': 'AOBA', 'あさひ': 'ASAHI', 'マックスとき': 'MAX TOKI', '銀河': 'GINGA', '日本海': 'NIHONKAI', 'トワイライト': 'TWILIGHT EXP.', '白鳥': 'HAKUTYO', 'しなの': 'SHINANO', 'スーパーくろしお': 'SUPER KUROSHIO', '踊り子': 'ODORIKO', 'わかしお': 'WAKASHIO', 'さざなみ': 'SAZANAMI', '小江戸': 'KOEDO', 'ロマンスカー': 'ROMANCECAR', '永原': 'NAGAHARA', '松井山手': 'MATSUIYAMATE', '南小谷': 'MINAMI-OTARI', '館山': 'TATEYAMA', '西武遊園地': 'SEIBU-YUENCHI', '西武球場前': 'SEIBUKYUJO-MAE', '河原町': 'KAWARAMACHI', '梅田': 'UMEDA', '粟生': 'AO', '新逗子': 'SHIN-ZUSHI', '小島新田': 'KOJIMASHINDEN', '湯の山温泉': 'YUNOYAMA-ONSEN', '八尾': 'YAO', '大倉山': 'OKURAYAMA', '札幌': 'SAPPORO', '名谷': 'MYODANI', '新長田': 'SHIN-NAGATA', '三宮': 'SANNOMIYA', '板宿': 'ITAYADO', '新田原': 'SHINDENBARU', '佐世保': 'SASEBO', '埴生': 'HABU', '南福岡': 'MINAMI-FUKUOKA', '宇部線経由 小郡': 'OGORI VIA UBE LINE', '荒尾': 'ARAO', '大牟田': 'OMUTA', '三石': 'MITSUISHI', '小郡': 'OGORI', '木ノ本': 'KINOMOTO', '青森': 'AOMORI', '黒磯': 'KUROISO'
   };
 
   function destLabel(t) {
@@ -2467,68 +2467,49 @@ const KT = (() => {
   }
 
   const DRUM_VARIETY = {
-    kintetsu: [
-      { type: '特急', name: 'しまかぜ', dest: '賢島', platform: '1' },
-      { type: '快速急行', dest: '神戸三宮', platform: '3' },
-      { type: '急行', dest: '五十鈴川', platform: '2' },
-      { type: '区間急行', dest: '榛原', platform: '1' },
-      { type: '準急', dest: '高安', platform: '2' },
-      { type: '区間準急', dest: '大和西大寺', platform: '1' },
-      { type: '普通', dest: '東花園', platform: '1' },
-      { type: '特急', dest: '京都', platform: '2' },
-      { type: '急行', dest: '吉野', platform: '4' },
-      { type: '特急', dest: '近鉄名古屋', platform: '1' },
-      { type: '快速急行', dest: '奈良', platform: '2' },
-      { type: '特急', name: 'ひのとり', dest: '大阪難波', platform: '1' },
-      { type: '回送', dest: '', platform: '−' }
-    ],
-    keikyu: [
-      { type: '快特', dest: '三崎口', platform: '3' },
-      { type: 'ウィング', dest: '三崎口', platform: '3' },
-      { type: '特急', dest: '浦賀', platform: '2' },
-      { type: '急行', dest: '逗子・葉山', platform: '2' },
-      { type: '普通', dest: '神奈川新町', platform: '3' },
-      { type: '快特', dest: '羽田空港第1・第2ターミナル', platform: '1' },
-      { type: '特急', dest: '品川', platform: '6' },
-      { type: '急行', dest: '泉岳寺', platform: '5' },
-      { type: '普通', dest: '京急川崎', platform: '2' },
-      { type: '快特', dest: '成田空港', platform: '4' },
-      { type: '回送', dest: '', platform: '−' }
-    ],
     shinkansen: [
-      { type: 'のぞみ', num: '10', dest: '東京', platform: '25' },
-      { type: 'ひかり', num: '506', dest: '東京', platform: '24' },
-      { type: 'こだま', num: '718', dest: '東京', platform: '23' },
-      { type: 'みずほ', num: '605', dest: '鹿児島中央', platform: '20' },
-      { type: 'さくら', num: '549', dest: '鹿児島中央', platform: '21' },
-      { type: 'のぞみ', num: '25', dest: '博多', platform: '22' },
-      { type: 'ひかり', num: '509', dest: '岡山', platform: '20' },
-      { type: 'こだま', num: '847', dest: '博多', platform: '21' }
+      { type: 'のぞみ', dest: '博多', platform: '23' },
+      { type: 'ひかり', dest: '博多', platform: '21' },
+      { type: 'ひかり', dest: '広島', platform: '21' },
+      { type: 'ひかり', dest: '岡山', platform: '22' },
+      { type: 'ひかり', dest: '名古屋', platform: '25' },
+      { type: 'こだま', dest: '西明石', platform: '20' },
+      { type: 'こだま', dest: '姫路', platform: '20' },
+      { type: 'こだま', dest: '静岡', platform: '26' },
+      { type: 'こだま', dest: '浜松', platform: '26' },
+      { type: 'こだま', dest: '三島', platform: '25' },
+      { type: 'みずほ', dest: '鹿児島中央', platform: '20' },
+      { type: 'さくら', dest: '熊本', platform: '21' },
+      { type: '回送', dest: '', platform: '−' }
     ],
     shinkansen_east: [
-      { type: 'はやぶさ', num: '1', dest: '新函館・秋田', platform: '21' },
-      { type: 'やまびこ', num: '51', dest: '盛岡', platform: '21' },
-      { type: 'なすの', num: '251', dest: '郡山', platform: '21' },
-      { type: 'つばさ', num: '121', dest: '新庄', platform: '22' },
-      { type: 'とき', num: '301', dest: '新潟', platform: '20' },
-      { type: 'たにがわ', num: '401', dest: '越後湯沢', platform: '20' },
-      { type: 'かがやき', num: '501', dest: '敦賀', platform: '20' },
-      { type: 'はくたか', num: '551', dest: '金沢', platform: '20' },
-      { type: 'あさま', num: '601', dest: '長野', platform: '20' }
+      { type: 'はやぶさ', dest: '新函館北斗', platform: '21' },
+      { type: 'あおば', dest: '仙台', platform: '20' },
+      { type: 'あおば', dest: '那須塩原', platform: '20' },
+      { type: 'あさひ', dest: '新潟', platform: '22' },
+      { type: 'あさま', dest: '長野', platform: '23' },
+      { type: 'やまびこ', dest: '盛岡', platform: '21' },
+      { type: 'つばさ', dest: '山形', platform: '22' },
+      { type: 'こまち', dest: '秋田', platform: '21' },
+      { type: 'とき', dest: '新潟', platform: '23' },
+      { type: 'かがやき', dest: '敦賀', platform: '20' },
+      { type: '回送', dest: '', platform: '−' }
     ],
     jrwest: [
-      { type: '新快速', dest: '姫路', platform: '5' },
-      { type: '新快速', dest: '米原', platform: '8' },
-      { type: '新快速', dest: '木ノ本', platform: '8' },
-      { type: '快速', dest: '網干', platform: '6' },
-      { type: '快速', dest: '上郡', platform: '5' },
-      { type: '大和路快速', dest: '奈良', platform: '1' },
-      { type: '関空快速', dest: '関西空港', platform: '1' },
-      { type: '紀州路快速', dest: '和歌山', platform: '1' },
       { type: '特急', name: '雷鳥', dest: '金沢', platform: '11' },
-      { type: '急行', name: 'きたぐに', dest: '新潟', platform: '11' },
-      { type: '普通', dest: '京都', platform: '7' },
-      { type: '普通', dest: '西明石', platform: '6' },
+      { type: '特急', name: '雷鳥', dest: '富山', platform: '11' },
+      { type: '寝台特急', name: '日本海', dest: '青森', platform: '11' },
+      { type: '寝台特急', name: 'トワイライト', dest: '札幌', platform: '10' },
+      { type: '寝台特急', name: '銀河', dest: '東京', platform: '10' },
+      { type: '特急', name: '白鳥', dest: '青森', platform: '11' },
+      { type: '特急', name: 'しなの', dest: '長野', platform: '11' },
+      { type: '特急', name: 'くろしお', dest: '新宮', platform: '1' },
+      { type: '新快速', dest: '播州赤穂', platform: '5' },
+      { type: '新快速', dest: '永原', platform: '9' },
+      { type: '快速', dest: '上郡', platform: '5' },
+      { type: '快速', dest: '木ノ本', platform: '9' },
+      { type: '普通', dest: '甲子園口', platform: '5' },
+      { type: '普通', dest: '松井山手', platform: '7' },
       { type: '回送', dest: '', platform: '−' }
     ],
     jrwest_chugoku: [
@@ -2550,39 +2531,45 @@ const KT = (() => {
       { type: '快速', dest: '岩国', platform: '2' },
       { type: '普通', dest: '小郡', platform: '4' },
       { type: '普通', dest: '下関', platform: '1' },
-      { type: '普通', dest: '広島', platform: '2' },
       { type: '回送', dest: '', platform: '−' }
     ],
     jreast: [
+      { type: '特急', name: 'あずさ', dest: '南小谷', platform: '9' },
+      { type: '特急', name: 'あずさ', dest: '松本', platform: '9' },
+      { type: '特急', name: '踊り子', dest: '伊豆急下田', platform: '9' },
+      { type: '特急', name: 'わかしお', dest: '安房鴨川', platform: '1' },
+      { type: '特急', name: 'さざなみ', dest: '館山', platform: '1' },
+      { type: 'ライナー', dest: '小田原', platform: '10' },
       { type: '中央特快', dest: '高尾', platform: '12' },
-      { type: '青梅特快', dest: '青梅', platform: '12' },
-      { type: '快速', dest: '東京', platform: '7' },
-      { type: '快速', dest: '大宮', platform: '3' },
-      { type: '快速', dest: '大船', platform: '6' },
-      { type: '普通', dest: '渋谷・品川方面', platform: '14' },
-      { type: '普通', dest: '池袋・上野方面', platform: '15' },
-      { type: '特別快速', dest: '小田原', platform: '10' },
-      { type: '特急', dest: '松本', platform: '9' },
+      { type: '特別快速', dest: '黒磯', platform: '4' },
+      { type: '快速', dest: '河口湖', platform: '11' },
+      { type: '快速', dest: '君津', platform: '1' },
+      { type: '普通', dest: '横須賀', platform: '9' },
       { type: '回送', dest: '', platform: '−' }
     ],
     seibu: [
-      { type: '特急', dest: '本川越', platform: '2' },
+      { type: '特急', name: '小江戸', dest: '本川越', platform: '2' },
       { type: '拝島ライナー', dest: '拝島', platform: '2' },
-      { type: '急行', dest: '本川越', platform: '1' },
-      { type: '通勤急行', dest: '西武新宿', platform: '1' },
-      { type: '準急', dest: '新所沢', platform: '1' },
-      { type: '普通', dest: '玉川上水', platform: '3' },
-      { type: '普通', dest: '国分寺', platform: '2' },
+      { type: '快速急行', dest: '本川越', platform: '3' },
+      { type: '通勤急行', dest: '本川越', platform: '3' },
+      { type: '急行', dest: '拝島', platform: '3' },
+      { type: '準急', dest: '田無', platform: '1' },
+      { type: '普通', dest: '西武遊園地', platform: '1' },
+      { type: '普通', dest: '西武球場前', platform: '1' },
+      { type: '普通', dest: '上石神井', platform: '1' },
+      { type: '普通', dest: '新所沢', platform: '2' },
       { type: '回送', dest: '', platform: '−' }
     ],
     tokyo_private: [
-      { type: '快速急行', dest: '小田原', platform: '4' },
-      { type: '特急', dest: '箱根湯本', platform: '2' },
-      { type: '特急', dest: '京王八王子', platform: '3' },
-      { type: '準特急', dest: '橋本', platform: '2' },
-      { type: '急行', dest: '本八幡', platform: '4' },
-      { type: '普通', dest: '都庁前', platform: '6' },
+      { type: 'ﾛﾏﾝｽｶｰ', dest: '箱根湯本', platform: '2' },
+      { type: 'ﾛﾏﾝｽｶｰ', dest: '片瀬江ノ島', platform: '2' },
+      { type: '特急', dest: '高尾山口', platform: '2' },
+      { type: '特急', dest: '新松田', platform: '4' },
+      { type: '急行', dest: '唐木田', platform: '4' },
+      { type: '快速', dest: '橋本', platform: '3' },
+      { type: '急行', dest: '本八幡', platform: '1' },
       { type: '普通', dest: '荻窪', platform: '1' },
+      { type: '普通', dest: '方南町', platform: '2' },
       { type: '回送', dest: '', platform: '−' }
     ],
     kobe_subway: [
@@ -2594,20 +2581,48 @@ const KT = (() => {
       { type: '普通', dest: '名谷', platform: '1' },
       { type: '普通', dest: '新長田', platform: '1' },
       { type: '普通', dest: '板宿', platform: '1' },
+      { type: '普通', dest: '大倉山', platform: '2' },
       { type: '普通', dest: '三宮', platform: '2' },
       { type: '普通', dest: '新神戸', platform: '2' },
       { type: '普通', dest: '谷上', platform: '2' },
       { type: '回送', dest: '', platform: '−' }
     ],
     kansai_private: [
-      { type: '特急', dest: '神戸三宮', platform: '8' },
-      { type: '特急', dest: '京都河原町', platform: '1' },
-      { type: '直通特急', dest: '姫路', platform: '1' },
+      { type: '直通特急', dest: '姫路', platform: '2' },
+      { type: '特急', dest: '須磨浦公園', platform: '1' },
+      { type: '特急', dest: '河原町', platform: '1' },
+      { type: '特急', dest: '東須磨', platform: '2' },
+      { type: '快速急行', dest: '梅田', platform: '3' },
       { type: '急行', dest: '宝塚', platform: '4' },
-      { type: '準急', dest: '茨木市', platform: '3' },
-      { type: '普通', dest: 'なかもず', platform: '1' },
-      { type: '特快速', dest: '新開地', platform: '5' },
-      { type: '急行', dest: '三田', platform: '3' },
+      { type: '急行', dest: '新開地', platform: '5' },
+      { type: '準急', dest: '三田', platform: '1' },
+      { type: '普通', dest: '西宮北口', platform: '7' },
+      { type: '普通', dest: '粟生', platform: '5' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    keikyu: [
+      { type: 'ｴｱﾎﾟｰﾄ快特', dest: '成田空港', platform: '1' },
+      { type: '快特', dest: '三崎口', platform: '4' },
+      { type: '快特', dest: '京急久里浜', platform: '4' },
+      { type: '特急', dest: '浦賀', platform: '4' },
+      { type: 'ｴｱﾎﾟｰﾄ急行', dest: '新逗子', platform: '4' },
+      { type: '急行', dest: '羽田空港', platform: '1' },
+      { type: '普通', dest: '神奈川新町', platform: '6' },
+      { type: '普通', dest: '小島新田', platform: '6' },
+      { type: '回送', dest: '', platform: '−' }
+    ],
+    kintetsu: [
+      { type: '特急', dest: '湯の山温泉', platform: '1' },
+      { type: '特急', dest: '賢島', platform: '1' },
+      { type: '特急', dest: '鳥羽', platform: '2' },
+      { type: '特急', dest: '吉野', platform: '4' },
+      { type: '快速急行', dest: '宇治山田', platform: '2' },
+      { type: '快速急行', dest: '上本町', platform: '3' },
+      { type: '急行', dest: '青山町', platform: '2' },
+      { type: '急行', dest: '松阪', platform: '2' },
+      { type: '準急', dest: '富田林', platform: '5' },
+      { type: '普通', dest: '八尾', platform: '6' },
+      { type: '普通', dest: '瓢箪山', platform: '6' },
       { type: '回送', dest: '', platform: '−' }
     ]
   };
@@ -2624,6 +2639,7 @@ const KT = (() => {
     else if (/^(shinjuku|tokyo)-/.test(bid) && b && /JR/.test(b.company || '')) fam = 'jreast';
     else if (/^(seibushinjuku|higashimurayama)-/.test(bid)) fam = 'seibu';
     else if (/^shinjuku-(odakyu|keio|toei|marunouchi)/.test(bid)) fam = 'tokyo_private';
+    else if (bid === 'tanigami-subway') fam = 'kobe_subway';
     else if (/^(hankyu|hanshin|metro|tanigami)-/.test(bid)) fam = 'kansai_private';
     const variety = DRUM_VARIETY[fam] || DRUM_VARIETY.kintetsu;
     const pool = boardPool();
