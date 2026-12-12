@@ -236,6 +236,9 @@ a{color:#7cc4ff}
   background:linear-gradient(180deg,#f7f2e4,#ece6d3);color:var(--ink);border:2px solid var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
 }
+.cn.pr .bdg.inv,.cn.st .bdg.inv{
+  background:linear-gradient(180deg,#d8271c,#bd1912);color:#f7f2e4;border-color:#b3160f;
+}
 .cn.pr .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
 .cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.28);transform-origin:center}
 /* 2文字の種別フラップは実物どおり中央に寄せて、文字の間に広めの空白を入れる（特　　急・普　　通） */
@@ -829,7 +832,6 @@ const KT = (() => {
       if (/^UL/.test(name)) return 'アーバンライナー';
       if (/^ISL/.test(name)) return '伊勢志摩ライナー';
       if (/^SL/.test(name)) return 'さくらライナー';
-      if (/^V/.test(name)) return 'ビスタカー';
       if (/しまかぜ/.test(name)) return 'しまかぜ';
       if (/あをによし/.test(name)) return 'あをによし';
       return '全車指定席';
@@ -1672,8 +1674,8 @@ const KT = (() => {
      ========================================================= */
   /* 種別板は縦積みなしの1行表記（快速急行・区間急行・区間準急も横並び） */
   const TDISP = {
-    '特急':     { main: '特急',   en: 'LIMITED EXP.',  ink: '#c01a28' },
-    '快速急行': { main: '快速急行', en: 'RAPID EXPRESS', ink: '#d33a2c' },
+    '特急':     { main: '特急',   en: 'LIMITED EXP.',  ink: '#cf1e1a' },
+    '快速急行': { main: '快速急行', en: 'RAPID EXPRESS', ink: '#cf1e1a' },
     '急行':     { main: '急行',   en: 'EXPRESS',       ink: '#d9701a' },
     '区間急行': { main: '区間急行', en: 'S. EXPRESS',    ink: '#e08a18' },
     '準急':     { main: '準急',   en: 'SEMI-EXPRESS',  ink: '#0f7b4c' },
@@ -2393,7 +2395,6 @@ const KT = (() => {
     if (/^UL/.test(n)) return 'アーバンライナー';
     if (/^ISL/.test(n)) return '伊勢志摩ライナー';
     if (/^SL/.test(n)) return 'さくらライナー';
-    if (/^V/.test(n)) return 'ビスタカー';
     if (/しまかぜ/.test(n)) return 'しまかぜ';
     if (/あをによし/.test(n)) return 'あをによし';
     if (/^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと)/.test(n)) return n;
@@ -2452,7 +2453,10 @@ const KT = (() => {
     /* 種別は少し小ぶり＋横長気味に */
     mainFs = mainFs * 0.85;
     const tyStyle = 'font-size:' + mainFs.toFixed(1) + 'px;' + (gapEm ? '--tygap:' + gapEm.toFixed(2) + 'em;' : '') + (wide ? '' : 'letter-spacing:' + ls + 'em');
-    return '<span class="bdg" style="--ink:' + d.ink + '">' +
+    const curBoard = (typeof DATA !== 'undefined' && typeof state !== 'undefined') ? DATA.boards[state.board] : null;
+    const isKintetsu = !curBoard || !curBoard.company || /近鉄/.test(curBoard.company);
+    const invCls = (isKintetsu && effType === '特急') ? ' inv' : '';
+    return '<span class="bdg' + invCls + '" style="--ink:' + d.ink + '">' +
       '<span class="r1"><span class="ty' + (wide ? ' wide' : '') + '" style="' + tyStyle + '">' + tyHTML + '</span>' +
       (nameFs ? '<span class="nm" style="font-size:' + nameFs.toFixed(1) + 'px">' + esc(nm) + '</span>' : '') +
       '</span>' +
