@@ -176,8 +176,8 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;gap:7px;padding:7px;
   background:linear-gradient(180deg,#c9c2ab,#bcb59d 50%,#c6bfa8);
 }
-.row{display:grid;grid-template-columns:158px 540px 1fr 84px;gap:7px;height:96px}
-.ap.shink .row{grid-template-columns:154px 114px 152px 260px 1fr 84px}
+.row{display:grid;grid-template-columns:158px 566px 1fr 84px;gap:7px;height:96px}
+.ap.shink .row{grid-template-columns:176px 114px 152px 260px 1fr 84px}
 .win.num,.win.stype,.win.sdest{display:none}
 .ap.shink .win.pair{display:none}
 .ap.shink .win.stype{display:block;grid-column:1;grid-row:1}
@@ -231,15 +231,15 @@ a{color:#7cc4ff}
 /* 種別＋行先：1枚の横長フラップ（左に白地の種別板） */
 .cn.pr{display:flex;align-items:center}
 .cn.pr .bdg{
-  position:relative;flex:none;width:168px;height:78px;margin-left:8px;border-radius:1px;
+  position:relative;flex:none;width:194px;height:78px;margin-left:8px;border-radius:1px;
   background:linear-gradient(180deg,#f7f2e4,#ece6d3);color:var(--ink);border:2px solid var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
 }
 .cn.pr .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
-.cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.15);transform-origin:center}
+.cn.pr .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.28);transform-origin:center}
 /* 2文字の種別フラップは実物どおり中央に寄せて、文字の間に1字近い空白を入れる（特　急・普　通） */
-.cn.pr .bdg .ty.wide{display:flex;justify-content:center;align-items:baseline;width:100%;padding:0 4px;column-gap:var(--tygap,.82em);transform:none}
-.cn.pr .bdg .ty.wide i{font-style:normal;display:block;transform:scaleX(1.16)}
+.cn.pr .bdg .ty.wide{display:flex;justify-content:center;align-items:baseline;width:100%;padding:0 4px;column-gap:var(--tygap,.95em);transform:none}
+.cn.pr .bdg .ty.wide i{font-style:normal;display:block;transform:scaleX(1.28)}
 .cn.pr .bdg .nm{letter-spacing:0;white-space:nowrap;line-height:1.1}
 .cn.pr .bdg .en{font-size:10px;letter-spacing:.05em;opacity:.95;margin-top:1px;white-space:nowrap}
 .cn.pr .bdg.has-no{gap:1px}
@@ -287,7 +287,7 @@ a{color:#7cc4ff}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;
 }
 .cn.st .bdg .r1{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1;max-width:100%}
-.cn.st .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.15);transform-origin:center}
+.cn.st .bdg .ty{white-space:nowrap;line-height:1;display:block;transform:scaleX(1.26);transform-origin:center}
 .cn.st .bdg .en{font-size:10px;letter-spacing:.05em;opacity:.95;margin-top:1px;white-space:nowrap}
 .cn.sd .dbox{width:100%;height:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cn.sd .drow{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-7px}
