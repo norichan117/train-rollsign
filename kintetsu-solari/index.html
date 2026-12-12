@@ -43,10 +43,10 @@ a{color:#7cc4ff}
 .xnav a:hover{border-color:#3f5a75;color:#cfe6ff}
 
 /* ============ 筐体 ============ */
-.stage{max-width:1240px;margin:0 auto;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.stage{max-width:1390px;margin:0 auto;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .wrap{margin:0 auto;position:relative}
 .case{
-  position:relative;width:1240px;transform-origin:top left;
+  position:relative;width:1390px;transform-origin:top left;
   padding:13px 13px 24px;border-radius:8px;
   background:
     linear-gradient(180deg,#efe9d6 0%,#e0d9c3 3%,#cdc6af 42%,#c3bca4 55%,#d9d2bc 90%,#bab39a 100%);
@@ -2137,7 +2137,7 @@ const KT = (() => {
     const stage = $('.stage');
     const cab = $('#cabinet');
     if (!stage || !cab) return;
-    const W = 1240;
+    const W = 1390;
     /* スマホでも全体を見渡せて、指のピンチ操作で自由に拡大できるよう画面幅にフィットさせる */
     const s = Math.min(1, stage.clientWidth / W);
     cab.style.transformOrigin = 'top left';
