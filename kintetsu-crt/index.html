@@ -2336,12 +2336,14 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     let size = Math.max(5, Math.floor(h * hFactor / DOT));
     for (let guard = 0; guard < 60; guard++) {
       const preW = p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0;
-      if (size <= 5 || measure(p.main, size, true, sx) * DOT <= (w - padX * 2 - preW) * 0.96) break;
+      const planeRes = hasPlane ? (Math.round(size * DOT * 0.88) + 12) : 0;
+      if (size <= 5 || measure(p.main, size, true, sx) * DOT <= (w - padX * 2 - preW - planeRes) * 0.96) break;
       size--;
     }
     /* 長い駅名でどうしても入らないときは横長をゆるめて枠に収める */
     if (p.main) {
-      const room = (w - padX * 2 - (p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0)) * 0.97;
+      const planeRes = hasPlane ? (Math.round(size * DOT * 0.88) + 12) : 0;
+      const room = (w - padX * 2 - (p.pre ? Math.round(size * 0.52) * DOT * 1.04 : 0) - planeRes) * 0.97;
       const need = measure(p.main, size, true, sx) * DOT;
       if (need > room && need > 0) sx = Math.max(0.84, sx * (room / need));
     }
