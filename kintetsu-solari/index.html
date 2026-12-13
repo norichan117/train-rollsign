@@ -2526,20 +2526,21 @@ const KT = (() => {
       const p = PREFIX[i];
       if (name.length > p.length && name.indexOf(p) === 0) { pre = p; name = name.slice(p.length); break; }
     }
+    const hasPlane = String(orig || '').indexOf('関西空港') >= 0;
     const n = name.length;
     const isHomen = /方面$/.test(name);
     if (isHomen || name.indexOf('・') >= 0) name = name.replace(/・/g, '･');
     const effN = name.length - (name.match(/･/g) || []).length * 0.45;
-    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? 40 : n === 5 ? 35 : Math.max(18, Math.min(35, Math.floor((noType ? 390 : 278) / (Math.max(effN, 5.2) * 0.98))));
+    let fs = n <= 1 ? 46 : n === 2 ? 43 : n === 3 ? 42 : n === 4 ? (hasPlane ? 34 : 40) : n === 5 ? 35 : Math.max(18, Math.min(35, Math.floor((noType ? 390 : 278) / (Math.max(effN, 5.2) * 0.98))));
     let gap = noType
       ? (n === 2 ? Math.round(fs * (pre ? 2.8 : 5.2))
         : n === 3 ? Math.round(fs * (pre ? 1.1 : 2.1))
-        : n === 4 ? Math.round(fs * (pre ? .65 : 1.35))
+        : n === 4 ? Math.round(fs * (pre ? .65 : (hasPlane ? .55 : 1.35)))
         : n === 5 ? (pre ? 16 : 30)
         : 0)
       : (n === 2 ? Math.round(fs * (pre ? 1.55 : 2.95))
         : n === 3 ? Math.round(fs * (pre ? .52 : 1.05))
-        : n === 4 ? Math.round(fs * (pre ? .32 : .72))
+        : n === 4 ? Math.round(fs * (pre ? .32 : (hasPlane ? .14 : .72)))
         : n === 5 ? (pre ? 4 : 8)
         : 0);
     let sx = isHomen ? 0.96 : (n >= 8 ? 1.0 : 1.14);
@@ -2559,7 +2560,6 @@ const KT = (() => {
     } else {
       chars = name.split('').map(c => '<i style="transform:scaleX(' + sx + ')">' + esc(c) + '</i>').join('');
     }
-    const hasPlane = String(orig || '').indexOf('関西空港') >= 0;
     const planeSVG = hasPlane ? '<svg class="plane" viewBox="-24 -24 48 48" style="width:0.88em;height:0.88em;vertical-align:-0.1em;margin-left:6px;fill:currentColor;flex:none" aria-hidden="true"><g transform="rotate(-30)"><path d="M20,0 L5,-3 L-4,-18 L-8,-18 L-3,-3 L-13,-3 L-17,-9 L-20,-9 L-17,0 L-20,9 L-17,9 L-13,3 L-3,3 L-8,18 L-4,18 L5,3 Z"/></g></svg>' : '';
     let en;
     if (t.destEn != null && t.destEn !== '') en = String(t.destEn).toUpperCase();
