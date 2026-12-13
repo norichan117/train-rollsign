@@ -2081,21 +2081,15 @@ const KT = (() => {
     'shinkaichi-kosoku-w': {
       '直通特急': ['高速長田', '板宿', '月見山', '山陽須磨', '山陽垂水', '舞子公園', '山陽明石', '東二見以遠各駅'],
       '特急': ['大開', '高速長田', '西代', '板宿', '東須磨', '月見山', '山陽須磨', '滝の茶屋', '須磨浦公園'],
-      'S特急': ['大開', '高速長田', '西代', '板宿', '東須磨', '月見山', '山陽須磨', '滝の茶屋', '山陽垂水', '霞ケ丘', '山陽明石', '藤江', '東二見以遠各駅']
+      'S特急': ['大開', '高速長田', '板宿', '山陽須磨', '山陽垂水', '山陽明石', '東二見以遠各駅']
     },
     'shinkaichi-shintetsu': {
-      '準急': ['湊川', '長田', '鈴蘭台', '北鈴蘭台', '山の街', '箕谷', '谷上', '花山', '大池', '神鉄六甲', '唐櫃台', '有馬口以遠各駅'],
+      '準急': ['湊川', '長田', '鈴蘭台以遠各駅'],
       '急行': ['湊川', '鈴蘭台', '北鈴蘭台', '山の街', '谷上', '花山', '大池', '唐櫃台', '有馬口以遠各駅']
     }
   });
   EXTRA_STOPS2['shinkaichi-kosoku-e|直通特急|御影'] = ['高速神戸', '元町', '神戸三宮', '御影'];
   EXTRA_STOPS2['shinkaichi-kosoku-w|特急|東須磨'] = ['大開', '高速長田', '西代', '板宿', '東須磨'];
-  EXTRA_STOPS2['shinkaichi-kosoku-w|S特急|飾磨'] = ['大開', '高速長田', '西代', '板宿', '東須磨', '月見山', '山陽須磨', '滝の茶屋', '山陽垂水', '霞ケ丘', '山陽明石', '藤江', '東二見', '別府', '高砂', '大塩', '飾磨'];
-  EXTRA_STOPS2['shinkaichi-shintetsu|準急|有馬温泉'] = ['湊川', '長田', '鈴蘭台', '北鈴蘭台', '山の街', '箕谷', '谷上', '花山', '大池', '神鉄六甲', '唐櫃台', '有馬口', '有馬温泉'];
-  EXTRA_STOPS2['shinkaichi-shintetsu|準急|三木'] = ['湊川', '長田', '鈴蘭台', '鈴蘭台西口', '西鈴蘭台', '藍那', '木津', '木幡', '栄', '押部谷', '緑が丘', '広野ゴルフ場前', '志染', '恵比須', '三木上の丸', '三木'];
-  EXTRA_STOPS2['shinkaichi-shintetsu|準急|小野'] = ['湊川', '長田', '鈴蘭台', '鈴蘭台西口', '西鈴蘭台', '藍那', '木津', '木幡', '栄', '押部谷', '緑が丘', '広野ゴルフ場前', '志染', '恵比須', '三木上の丸', '三木', '大村', '樫山', '市場', '小野'];
-  EXTRA_STOPS2['shinkaichi-shintetsu|準急|志染'] = ['湊川', '長田', '鈴蘭台', '鈴蘭台西口', '西鈴蘭台', '藍那', '木津', '木幡', '栄', '押部谷', '緑が丘', '広野ゴルフ場前', '志染'];
-  EXTRA_STOPS2['shinkaichi-shintetsu|準急|粟生'] = ['湊川', '長田', '鈴蘭台', '鈴蘭台西口', '西鈴蘭台', '藍那', '木津', '木幡', '栄', '押部谷', '緑が丘', '広野ゴルフ場前', '志染', '恵比須', '三木上の丸', '三木', '大村', '樫山', '市場', '小野', '葉多', '粟生'];
   EXTRA_STOPS2["meitetsu-nagoya-up|ミュースカイ|中部国際空港"] = ["金山", "神宮前", "常滑", "中部国際空港"];
   EXTRA_STOPS2["meitetsu-nagoya-up|快速特急|豊橋"] = ["金山", "神宮前", "知立", "東岡崎", "国府", "豊橋"];
   EXTRA_STOPS2["meitetsu-nagoya-up|特急|豊橋"] = ["金山", "神宮前", "知立", "東岡崎", "国府", "豊橋"];
@@ -2742,7 +2736,8 @@ const KT = (() => {
     }
     const nw = noteWidth();
     const avail = nw - 13 - 12 - measure('停車駅', 19) - 11 - 18;
-    const fit = fitNote(function (a, f) { return wrapPx(st, a, f); }, avail, adv ? 3 : 4);
+    const maxL = (String(state.board || '').indexOf('shinkaichi-') === 0) ? 3 : (adv ? 3 : 4);
+    const fit = fitNote(function (a, f) { return wrapPx(st, a, f); }, avail, maxL);
     const body = fit.lines.map(l => '<span>' + esc(l) + '</span>').join('');
     return '<div class="cn nt' + (adv ? ' has-adv' : '') + '" style="' + bg + '">' +
       '<span class="lb">停車駅</span>' +
@@ -3754,7 +3749,7 @@ const KT = (() => {
     const tani = (b.line === 'kobe_sub' || b.line === 'shintetsu');
     const shinkai = /^shinkaichi-/.test(key);
     if ($('#brandMark')) $('#brandMark').textContent = b.brand || '近鉄';
-    if ($('#simNote')) $('#simNote').textContent = shink ? '　JR東海・JR西日本 東海道・山陽新幹線 発車標 シミュレーター' : (keikyu ? '　京浜急行電鉄 発車標 シミュレーター' : (jrwest ? '　JR西日本 発車標 シミュレーター' : (seibu ? '　西武鉄道 発車標 シミュレーター' : (tani ? '　谷上駅 発車標 シミュレーター' : '　近鉄 駅発車標 シミュレーター'))));
+    if ($('#simNote')) $('#simNote').textContent = shink ? '　JR東海・JR西日本 東海道・山陽新幹線 発車標 シミュレーター' : (keikyu ? '　京浜急行電鉄 発車標 シミュレーター' : (jrwest ? '　JR西日本 発車標 シミュレーター' : (seibu ? '　西武鉄道 発車標 シミュレーター' : (shinkai ? '　新開地駅 発車標 シミュレーター' : (tani ? '　谷上駅 発車標 シミュレーター' : '　近鉄 駅発車標 シミュレーター')))));
     if ($('#shinNote')) $('#shinNote').hidden = !shink;
     if ($('#keikyuNote')) $('#keikyuNote').hidden = !keikyu;
     if ($('#jrwestNote')) $('#jrwestNote').hidden = !jrwest;
