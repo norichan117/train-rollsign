@@ -3203,7 +3203,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     $('#hdrCo').textContent = b.company || '近鉄';
     $('#hdrCo').classList.toggle('long', !!(b.company && b.company.length > 8));
     if ($('#brandMark')) $('#brandMark').textContent = b.brand || '近鉄';
-    if ($('#brandPlate')) $('#brandPlate').textContent = shink ? 'JR CENTRAL / JR WEST' : (keikyu ? 'KEIKYU' : (jrwest ? 'JR WEST' : (seibu ? 'SEIBU RAILWAY' : (b.line === 'kobe_sub' ? 'KOBE SUBWAY' : (b.line === 'shintetsu' ? 'SHINTETSU' : 'KINTETSU')))));
+    if ($('#brandPlate')) $('#brandPlate').textContent = shink ? 'JR CENTRAL / JR WEST' : (keikyu ? 'KEIKYU' : (jrwest ? 'JR WEST' : (seibu ? 'SEIBU RAILWAY' : (b.line === 'kobe_sub' ? 'KOBE SUBWAY' : (b.line === 'shintetsu' ? 'SHINTETSU' : (b.line === 'hanshin' ? 'HANSHIN' : (b.line === 'hankyu' ? 'HANKYU' : 'KINTETSU')))))));
     if ($('#plate2')) $('#plate2').textContent = shink ? 'TOKAIDO / SANYO SHINKANSEN' : (keikyu ? 'KEIKYU KAMATA' : (jrwest ? 'DEPARTURE INFORMATION' : 'DEPARTURE INFORMATION'));
     if ($('#shinNote')) $('#shinNote').hidden = !shink;
     if ($('#keikyuNote')) $('#keikyuNote').hidden = !keikyu;
