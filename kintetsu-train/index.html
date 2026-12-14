@@ -306,10 +306,10 @@
      光の当たりムラもフィルム（布）の地側に入れて、文字のインクは洗われないようにする。 */
   .frame.age-aged:not(.kblack):not(.kred):not(.mblack){
     background:
-      radial-gradient(46% 64% at 45% 44%, rgba(255,253,240,.40), rgba(255,253,240,0) 72%),
-      radial-gradient(24% 40% at 76% 24%, rgba(255,252,232,.22), rgba(255,252,232,0) 76%),
-      radial-gradient(130% 160% at 27% -8%, #f3f2e6 0%, #eae8dd 34%, #dedccd 62%, #d2d0bf 100%);
-    background-color:#e7e5d8;
+      radial-gradient(46% 64% at 45% 44%, rgba(255,253,240,.30), rgba(255,253,240,0) 72%),
+      radial-gradient(24% 40% at 76% 24%, rgba(255,252,232,.18), rgba(255,252,232,0) 76%),
+      radial-gradient(130% 160% at 27% -8%, #f0efe2 0%, #e6e4d7 34%, #d9d7c7 62%, #cdcbb9 100%);
+    background-color:#e2e0d2;
   }
   .frame.age-vintage:not(.kblack):not(.kred):not(.mblack){
     background:
@@ -346,9 +346,9 @@
   /* a1: 巻き取りの上下に溜まった汚れ・縁の陰 */
   .frame.age-aged .agefx .a1{
     background:
-      linear-gradient(180deg, rgba(58,55,40,.20) 0%, rgba(58,55,40,.09) 3.5%, rgba(58,55,40,0) 14%,
-                      rgba(58,55,40,0) 86%, rgba(58,55,40,.10) 95%, rgba(58,55,40,.22) 100%),
-      linear-gradient(90deg, rgba(58,55,40,.15) 0%, rgba(58,55,40,.02) 3%, rgba(58,55,40,0) 97%, rgba(58,55,40,.13) 100%);
+      linear-gradient(180deg, rgba(58,55,40,.24) 0%, rgba(58,55,40,.11) 3.5%, rgba(58,55,40,0) 15%,
+                      rgba(58,55,40,0) 85%, rgba(58,55,40,.12) 95%, rgba(58,55,40,.26) 100%),
+      linear-gradient(90deg, rgba(58,55,40,.18) 0%, rgba(58,55,40,.03) 3%, rgba(58,55,40,0) 97%, rgba(58,55,40,.16) 100%);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a1{
@@ -362,10 +362,10 @@
   /* a2: ローラー巻き取りの細かい縦スジ・拭きムラ */
   .frame.age-aged .agefx .a2{
     background:repeating-linear-gradient(90deg,
-      rgba(52,50,36,.055) 0 1px, rgba(52,50,36,0) 1px 7px,
-      rgba(52,50,36,.030) 7px 8px, rgba(52,50,36,0) 8px 19px,
-      rgba(52,50,36,.048) 19px 20px, rgba(52,50,36,0) 20px 33px,
-      rgba(52,50,36,.022) 33px 34px, rgba(52,50,36,0) 34px 53px);
+      rgba(52,50,36,.065) 0 1px, rgba(52,50,36,0) 1px 7px,
+      rgba(52,50,36,.038) 7px 8px, rgba(52,50,36,0) 8px 19px,
+      rgba(52,50,36,.056) 19px 20px, rgba(52,50,36,0) 20px 33px,
+      rgba(52,50,36,.028) 33px 34px, rgba(52,50,36,0) 34px 53px);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a2{
@@ -380,12 +380,12 @@
   /* a3: スス・鉄粉の斑と、幕全体のムラ（横方向の巻きジワも少し） */
   .frame.age-aged .agefx .a3{
     background:
-      radial-gradient(38% 56% at 16% 20%, rgba(58,54,38,.150), rgba(58,54,38,0) 72%),
-      radial-gradient(30% 46% at 74% 80%, rgba(58,54,38,.130), rgba(58,54,38,0) 74%),
-      radial-gradient(24% 36% at 44% 8%,  rgba(58,54,38,.110), rgba(58,54,38,0) 76%),
-      radial-gradient(26% 40% at 90% 40%, rgba(58,54,38,.085), rgba(58,54,38,0) 78%),
-      radial-gradient(20% 32% at 4% 64%,  rgba(58,54,38,.100), rgba(58,54,38,0) 80%),
-      repeating-linear-gradient(0deg, rgba(58,54,38,.020) 0 1px, rgba(58,54,38,0) 1px 7px);
+      radial-gradient(38% 56% at 16% 20%, rgba(58,54,38,.180), rgba(58,54,38,0) 72%),
+      radial-gradient(30% 46% at 74% 80%, rgba(58,54,38,.155), rgba(58,54,38,0) 74%),
+      radial-gradient(24% 36% at 44% 8%,  rgba(58,54,38,.130), rgba(58,54,38,0) 76%),
+      radial-gradient(26% 40% at 90% 40%, rgba(58,54,38,.100), rgba(58,54,38,0) 78%),
+      radial-gradient(20% 32% at 4% 64%,  rgba(58,54,38,.118), rgba(58,54,38,0) 80%),
+      repeating-linear-gradient(0deg, rgba(58,54,38,.024) 0 1px, rgba(58,54,38,0) 1px 7px);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a3{
@@ -400,7 +400,7 @@
   }
 
   /* a4: 細かい粒子（布の毛羽・粉塵） */
-  .frame.age-aged .agefx .a4{background-image:var(--grain);background-size:180px 180px;opacity:.34;mix-blend-mode:multiply}
+  .frame.age-aged .agefx .a4{background-image:var(--grain);background-size:180px 180px;opacity:.38;mix-blend-mode:multiply}
   .frame.age-vintage .agefx .a4{background-image:var(--grain);background-size:140px 140px;opacity:.55;mix-blend-mode:multiply}
   /* 幕ごとに粒子の位置をずらして、同じ汚れが並ばないようにする */
   .strip>.frame:nth-child(3n) .agefx .a4{background-position:37px 21px}

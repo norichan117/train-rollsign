@@ -270,12 +270,12 @@
      バックライトの光ムラもフィルムの地側に入れて、印刷インクは洗われないようにする。 */
   .frame.age-aged:not(.kred):not(.mblack){
     background:
-      radial-gradient(46% 66% at 44% 44%, rgba(255,254,236,.34), rgba(255,254,236,0) 72%),
-      radial-gradient(22% 38% at 78% 24%, rgba(255,252,228,.20), rgba(255,252,228,0) 76%),
+      radial-gradient(46% 66% at 44% 44%, rgba(255,254,236,.24), rgba(255,254,236,0) 72%),
+      radial-gradient(22% 38% at 78% 24%, rgba(255,252,228,.16), rgba(255,252,228,0) 76%),
       repeating-linear-gradient(0deg, rgba(150,160,120,.03) 0 1px, transparent 1px 5px),
       repeating-linear-gradient(90deg, rgba(150,160,120,.018) 0 1px, transparent 1px 7px),
-      linear-gradient(180deg,#f1f4e4 0%,#e9eedb 55%,#dee4cf 100%);
-    background-color:#eaeedd;
+      linear-gradient(180deg,#eef1e0 0%,#e5ead6 55%,#d8dec5 100%);
+    background-color:#e5e9d6;
   }
   .frame.age-vintage:not(.kred):not(.mblack){
     background:
@@ -318,9 +318,9 @@
   /* a1: 巻き取りの上下に溜まった汚れ・縁の陰 */
   .frame.age-aged .agefx .a1{
     background:
-      linear-gradient(180deg, rgba(58,55,40,.18) 0%, rgba(58,55,40,.08) 3.5%, rgba(58,55,40,0) 15%,
-                      rgba(58,55,40,0) 85%, rgba(58,55,40,.09) 95%, rgba(58,55,40,.20) 100%),
-      linear-gradient(90deg, rgba(58,55,40,.14) 0%, rgba(58,55,40,.02) 3%, rgba(58,55,40,0) 97%, rgba(58,55,40,.12) 100%);
+      linear-gradient(180deg, rgba(58,55,40,.22) 0%, rgba(58,55,40,.10) 3.5%, rgba(58,55,40,0) 15%,
+                      rgba(58,55,40,0) 85%, rgba(58,55,40,.11) 95%, rgba(58,55,40,.24) 100%),
+      linear-gradient(90deg, rgba(58,55,40,.17) 0%, rgba(58,55,40,.03) 3%, rgba(58,55,40,0) 97%, rgba(58,55,40,.15) 100%);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a1{
@@ -334,10 +334,10 @@
   /* a2: ローラー巻き取りの細かい縦スジ・拭きムラ */
   .frame.age-aged .agefx .a2{
     background:repeating-linear-gradient(90deg,
-      rgba(52,50,36,.050) 0 1px, rgba(52,50,36,0) 1px 7px,
-      rgba(52,50,36,.028) 7px 8px, rgba(52,50,36,0) 8px 19px,
-      rgba(52,50,36,.044) 19px 20px, rgba(52,50,36,0) 20px 33px,
-      rgba(52,50,36,.020) 33px 34px, rgba(52,50,36,0) 34px 53px);
+      rgba(52,50,36,.060) 0 1px, rgba(52,50,36,0) 1px 7px,
+      rgba(52,50,36,.035) 7px 8px, rgba(52,50,36,0) 8px 19px,
+      rgba(52,50,36,.052) 19px 20px, rgba(52,50,36,0) 20px 33px,
+      rgba(52,50,36,.026) 33px 34px, rgba(52,50,36,0) 34px 53px);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a2{
@@ -352,12 +352,12 @@
   /* a3: スス・鉄粉の斑と、幕全体のムラ（横方向の巻きジワも少し） */
   .frame.age-aged .agefx .a3{
     background:
-      radial-gradient(38% 56% at 16% 20%, rgba(58,54,38,.140), rgba(58,54,38,0) 72%),
-      radial-gradient(30% 46% at 74% 80%, rgba(58,54,38,.120), rgba(58,54,38,0) 74%),
-      radial-gradient(24% 36% at 44% 8%,  rgba(58,54,38,.100), rgba(58,54,38,0) 76%),
-      radial-gradient(26% 40% at 90% 40%, rgba(58,54,38,.080), rgba(58,54,38,0) 78%),
-      radial-gradient(20% 32% at 4% 64%,  rgba(58,54,38,.095), rgba(58,54,38,0) 80%),
-      repeating-linear-gradient(0deg, rgba(58,54,38,.018) 0 1px, rgba(58,54,38,0) 1px 7px);
+      radial-gradient(38% 56% at 16% 20%, rgba(58,54,38,.170), rgba(58,54,38,0) 72%),
+      radial-gradient(30% 46% at 74% 80%, rgba(58,54,38,.145), rgba(58,54,38,0) 74%),
+      radial-gradient(24% 36% at 44% 8%,  rgba(58,54,38,.120), rgba(58,54,38,0) 76%),
+      radial-gradient(26% 40% at 90% 40%, rgba(58,54,38,.095), rgba(58,54,38,0) 78%),
+      radial-gradient(20% 32% at 4% 64%,  rgba(58,54,38,.112), rgba(58,54,38,0) 80%),
+      repeating-linear-gradient(0deg, rgba(58,54,38,.022) 0 1px, rgba(58,54,38,0) 1px 7px);
     mix-blend-mode:multiply;
   }
   .frame.age-vintage .agefx .a3{
@@ -372,7 +372,7 @@
   }
 
   /* a4: 細かい粒子（粉塵・フィルムの汚れ） */
-  .frame.age-aged .agefx .a4{background-image:var(--grain);background-size:180px 180px;opacity:.32;mix-blend-mode:multiply}
+  .frame.age-aged .agefx .a4{background-image:var(--grain);background-size:180px 180px;opacity:.36;mix-blend-mode:multiply}
   .frame.age-vintage .agefx .a4{background-image:var(--grain);background-size:140px 140px;opacity:.52;mix-blend-mode:multiply}
   /* コマごとに粒子の位置をずらして、同じ汚れが並ばないようにする */
   .strip>.frame:nth-child(3n) .agefx .a4{background-position:37px 21px}
