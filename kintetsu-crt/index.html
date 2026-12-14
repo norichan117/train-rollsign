@@ -3272,7 +3272,7 @@ const KT_ROUTES={"nara":[["大阪難波",31],["近鉄日本橋",15],["大阪上�
     if ($('#brandMark')) $('#brandMark').textContent = b.brand || '近鉄';
     if ($('#brandPlate')) $('#brandPlate').textContent = /JR九州/.test(b.company || '') ? 'JR KYUSHU' : (/福岡市/.test(b.company || '') ? 'FUKUOKA CITY SUBWAY' : (shink ? 'JR CENTRAL / JR WEST' : (keikyu ? 'KEIKYU' : (jrwest ? 'JR WEST' : (seibu ? 'SEIBU RAILWAY' : (b.line === 'kobe_sub' ? 'KOBE SUBWAY' : (b.line === 'shintetsu' ? 'SHINTETSU' : (b.line === 'hanshin' ? 'HANSHIN' : (b.line === 'hankyu' ? 'HANKYU' : 'KINTETSU')))))))));
     if ($('#plate2')) $('#plate2').textContent = shink ? 'TOKAIDO / SANYO SHINKANSEN' : (keikyu ? 'KEIKYU KAMATA' : (jrwest ? 'DEPARTURE INFORMATION' : 'DEPARTURE INFORMATION'));
-    if ($('#shinNote')) $('#shinNote').hidden = !shink;
+    if ($('#shinNote')) $('#shinNote').hidden = !shink || /^hakata-/.test(String(b.key || ''));
     if ($('#keikyuNote')) $('#keikyuNote').hidden = !keikyu;
     if ($('#jrwestNote')) $('#jrwestNote').hidden = !jrwest;
     if ($('#seibuNote')) $('#seibuNote').hidden = !seibu;
