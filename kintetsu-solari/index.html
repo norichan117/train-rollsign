@@ -3847,6 +3847,12 @@ const KT = (() => {
     state.lastIds = '#';
     state.holdUntil = 0;
     const b = KT.byBoard[key];
+    const owner = KT.STATIONS.filter(function (s) { return s.boards.some(function (x) { return x.key === key; }); })[0];
+    if (owner && $('#stSel') && $('#stSel').value !== owner.key) {
+      state.station = owner.key;
+      $('#stSel').value = owner.key;
+      fillBoards();
+    }
     const bs = $('#bdSel');
     if (bs && bs.querySelector('option[value="' + key + '"]')) bs.value = key;
     $('#stCo').textContent = b.company || '近鉄';
