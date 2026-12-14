@@ -3555,7 +3555,9 @@ const KT = (() => {
     { id: 'kintetsu', label: '近鉄（湯の山温泉等）' },
     { id: 'kansai_private', label: '関西私鉄' },
     { id: 'seibu', label: '西武鉄道' },
-    { id: 'tokyo_private', label: '関東私鉄（ロマンスカー等）' }
+    { id: 'tokyo_private', label: '関東私鉄（ロマンスカー等）' },
+    { id: 'kyushu', label: 'JR九州（はやぶさ・なは等）' },
+    { id: 'fukuoka_subway', label: '福岡市地下鉄' }
   ];
   let edPresetRow = 0;
   let edPresetCat = 'current';
@@ -3563,6 +3565,8 @@ const KT = (() => {
     const b = KT.byBoard[state.board];
     const bid = state.board || '';
     if (b && b.line === 'shinkansen') return /^tokyo-shink-(tohoku|akita|yamagata|joetsu|hokuriku)/.test(bid) ? 'shinkansen_east' : 'shinkansen';
+    if (/^hakata-subway-/.test(bid)) return 'fukuoka_subway';
+    if (/^hakata-/.test(bid) && !(b && b.line === 'shinkansen')) return 'kyushu';
     if (b && b.line === 'keikyu') return 'keikyu';
     if (/^sannomiya-jr-/.test(bid) || (b && b.line === 'jrwest')) return /^(shinyamaguchi|shimonoseki)-/.test(bid) ? 'jrwest_chugoku' : 'jrwest';
     if (/^(shinjuku|tokyo)-/.test(bid) && b && /JR/.test(b.company || '')) return 'jreast';
