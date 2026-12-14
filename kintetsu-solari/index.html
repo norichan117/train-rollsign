@@ -3861,7 +3861,7 @@ const KT = (() => {
     const shinkai = /^shinkaichi-/.test(key);
     if ($('#brandMark')) $('#brandMark').textContent = b.brand || '近鉄';
     if ($('#simNote')) $('#simNote').textContent = /^hakata-/.test(key) ? (/^hakata-subway-/.test(key) ? '　福岡市地下鉄 博多駅 発車標 シミュレーター' : '　JR九州 博多駅 発車標 シミュレーター') : shink ? '　JR東海・JR西日本 東海道・山陽新幹線 発車標 シミュレーター' : (keikyu ? '　京浜急行電鉄 発車標 シミュレーター' : (jrwest ? '　JR西日本 発車標 シミュレーター' : (seibu ? '　西武鉄道 発車標 シミュレーター' : (shinkai ? '　新開地駅 発車標 シミュレーター' : (tani ? '　谷上駅 発車標 シミュレーター' : '　近鉄 駅発車標 シミュレーター')))));
-    if ($('#shinNote')) $('#shinNote').hidden = !shink;
+    if ($('#shinNote')) $('#shinNote').hidden = !shink || /^hakata-/.test(key);
     if ($('#keikyuNote')) $('#keikyuNote').hidden = !keikyu;
     if ($('#jrwestNote')) $('#jrwestNote').hidden = !jrwest;
     if ($('#seibuNote')) $('#seibuNote').hidden = !seibu;
