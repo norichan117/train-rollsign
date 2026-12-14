@@ -64,7 +64,10 @@
     .brand .mark{width:34px;height:34px;font-size:14px;border-radius:8px}
     .brand p{display:none}
     .tool{padding:8px 10px;font-size:11.5px}
+    #lampBtn{padding:8px 9px}
   }
+  /* 狭い画面では蛍光灯ボタンを「💡 ON」に縮める */
+  @media(max-width:620px){#lampBtn .lb-long{display:none}}
 
   main{max-width:1240px;margin:0 auto;padding:0 clamp(8px,2.4vw,24px) 44px}
 
@@ -217,6 +220,47 @@
     box-shadow:inset 0 0 2.2vh rgba(120,110,60,.30);
   }
   .strip{position:relative;z-index:2;display:flex;flex-direction:column;will-change:transform}
+
+  /* ---------- 蛍光灯（バックライト）と枠ぶちの黒ずみ ---------- */
+  .lampfx{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .lampfx i{position:absolute;inset:0;display:block}
+  /* 中央：裏の蛍光灯に照らされた、ほのかな暖かい反射（強くすると文字のインクまで洗われるので控えめに） */
+  .lampfx .g{
+    background:
+      radial-gradient(58% 66% at 50% 47%, rgba(255,251,231,.10), rgba(255,251,231,0) 74%),
+      radial-gradient(30% 42% at 50% 47%, rgba(255,253,240,.06), rgba(255,253,240,0) 82%);
+    mix-blend-mode:screen;opacity:0;transition:opacity .3s ease;
+  }
+  /* 外周：枠ぶち・ゴムパッキン際・四隅・上下の縁に溜まった黒ずみ */
+  .lampfx .v{
+    background:
+      radial-gradient(108% 118% at 50% 47%, rgba(16,20,12,0) 32%, rgba(16,20,12,.13) 54%, rgba(14,18,10,.34) 74%, rgba(8,12,6,.64) 100%),
+      linear-gradient(180deg, rgba(8,12,6,.52) 0%, rgba(8,12,6,.12) 5%, rgba(8,12,6,0) 15%,
+                      rgba(8,12,6,0) 85%, rgba(8,12,6,.14) 95%, rgba(8,12,6,.56) 100%);
+    mix-blend-mode:multiply;opacity:0;transition:opacity .3s ease;
+  }
+  /* 消灯：裏の蛍光灯が消えた暗い幕 */
+  .lampfx .u{
+    background:radial-gradient(120% 130% at 50% 46%, rgba(26,32,22,.42) 0%, rgba(14,18,12,.78) 58%, rgba(6,8,6,.92) 100%);
+    mix-blend-mode:multiply;opacity:0;transition:opacity .26s ease;
+  }
+  .win[data-age="aged"] .lampfx .g{opacity:.6}
+  .win[data-age="vintage"] .lampfx .g{opacity:.75}
+  .win[data-age="aged"] .lampfx .v{opacity:.92}
+  .win[data-age="vintage"] .lampfx .v{opacity:1}
+  .win.lampoff .lampfx .u{opacity:1}
+  .win.lampoff .lampfx .g{opacity:0}
+  /* 点灯の途中は光だまりを消しておく（点灯後はtransitionでほわっと浮かぶ） */
+  .win.lampstrike .lampfx .g{opacity:0!important}
+  /* グロー球式蛍光灯の点灯：チカッ → 間 → チカチカッ → ボワッと安定 */
+  @keyframes lampStrike{
+    0%{opacity:1} 3%{opacity:.06} 7%{opacity:1} 11%{opacity:.5} 14%{opacity:1}
+    33%{opacity:1} 38%{opacity:.28} 42%{opacity:1} 46%{opacity:.15} 50%{opacity:.92}
+    54%{opacity:.08} 59%{opacity:.66} 65%{opacity:.05} 73%{opacity:.42} 83%{opacity:.02}
+    100%{opacity:0}
+  }
+  .win.lampstrike .lampfx .u{animation:lampStrike 1.35s cubic-bezier(.45,0,.55,1) both}
+
   .frame{
     position:relative;flex:none;width:100%;height:var(--fh,120px);overflow:hidden;
     background:
@@ -270,8 +314,8 @@
      バックライトの光ムラもフィルムの地側に入れて、印刷インクは洗われないようにする。 */
   .frame.age-aged:not(.kred):not(.mblack){
     background:
-      radial-gradient(46% 66% at 44% 44%, rgba(255,254,236,.24), rgba(255,254,236,0) 72%),
-      radial-gradient(22% 38% at 78% 24%, rgba(255,252,228,.16), rgba(255,252,228,0) 76%),
+      radial-gradient(46% 66% at 44% 44%, rgba(255,254,236,.40), rgba(255,254,236,0) 72%),
+      radial-gradient(22% 38% at 78% 24%, rgba(255,252,228,.18), rgba(255,252,228,0) 76%),
       repeating-linear-gradient(0deg, rgba(150,160,120,.03) 0 1px, transparent 1px 5px),
       repeating-linear-gradient(90deg, rgba(150,160,120,.018) 0 1px, transparent 1px 7px),
       linear-gradient(180deg,#eef1e0 0%,#e5ead6 55%,#d8dec5 100%);
@@ -279,8 +323,8 @@
   }
   .frame.age-vintage:not(.kred):not(.mblack){
     background:
-      radial-gradient(42% 60% at 40% 40%, rgba(255,251,226,.40), rgba(255,251,226,0) 70%),
-      radial-gradient(18% 32% at 80% 24%, rgba(255,248,216,.24), rgba(255,248,216,0) 74%),
+      radial-gradient(42% 60% at 40% 40%, rgba(255,251,226,.30), rgba(255,251,226,0) 70%),
+      radial-gradient(18% 32% at 80% 24%, rgba(255,248,216,.26), rgba(255,248,216,0) 74%),
       repeating-linear-gradient(0deg, rgba(150,160,120,.04) 0 1px, transparent 1px 5px),
       repeating-linear-gradient(90deg, rgba(150,160,120,.026) 0 1px, transparent 1px 7px),
       linear-gradient(180deg,#e3e8d1 0%,#d9dfc5 55%,#cbd2b4 100%);
@@ -584,6 +628,7 @@
   </div>
   <div class="tools">
     <button class="tool on" id="soundBtn" type="button" aria-pressed="true">🔊 音 ON</button>
+    <button class="tool on" id="lampBtn" type="button" aria-pressed="true"><span class="lb-ico">💡</span><span class="lb-long"> 蛍光灯 </span><span class="lb-state">ON</span></button>
     <button class="tool" id="fsBtn" type="button">🖥 全画面</button>
   </div>
 </header>
@@ -605,6 +650,7 @@
         <span class="rivet r1"></span><span class="rivet r2"></span><span class="rivet r3"></span><span class="rivet r4"></span>
         <div class="win" id="win" role="button" tabindex="0" aria-label="字幕回転式の幕（タップで1コマ送り）">
           <div class="strip" id="strip"></div>
+          <div class="lampfx"><i class="g"></i><i class="v"></i><i class="u"></i></div>
         </div>
       </div>
 
@@ -1221,6 +1267,7 @@ function setAging(v, opt){
   v = normAging(v) || 'clean';
   state.aging = v;
   if(!opt || opt.save !== false) saveAging(v);
+  syncLampAge();
   /* 選んだ状態をURLにも反映して、そのまま共有・再読み込みできるようにする */
   if(!opt || opt.url !== false){
     try{
@@ -1234,6 +1281,46 @@ function setAging(v, opt){
   setItems(state.cur);
 }
 state.aging = readAging();
+
+/* ---------------- 蛍光灯（バックライト） ---------------- */
+state.light = true;
+function reduceMotion(){
+  try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+}
+function syncLampUI(){
+  var b = document.getElementById('lampBtn');
+  if(b){
+    b.classList.toggle('on', !!state.light);
+    b.setAttribute('aria-pressed', String(!!state.light));
+    var st = b.querySelector('.lb-state');
+    if(st) st.textContent = state.light ? 'ON' : 'OFF';
+    else b.textContent = state.light ? '💡 蛍光灯 ON' : '💡 蛍光灯 OFF';
+  }
+  if(winEl) winEl.classList.toggle('lampoff', !state.light);
+}
+function syncLampAge(){
+  if(winEl) winEl.setAttribute('data-age', state.aging || 'clean');
+}
+var lampTimer = null;
+/* グロー球式蛍光灯の点灯：一瞬チカッと光って消え→間→チカチカッ→ボワッと安定 */
+function strikeLamp(){
+  if(!winEl) return;
+  state.light = true;
+  winEl.classList.remove('lampoff');
+  syncLampUI();
+  clearTimeout(lampTimer);
+  winEl.classList.remove('lampstrike');
+  if(reduceMotion()) return;
+  void winEl.offsetWidth;            /* リフローしてアニメーションをやり直す */
+  winEl.classList.add('lampstrike');
+  lampTimer = setTimeout(function(){ winEl.classList.remove('lampstrike'); }, 1500);
+}
+function initialStrike(){
+  if(!winEl) return;
+  if(reduceMotion()){ syncLampUI(); return; }
+  winEl.classList.add('lampoff');     /* いったん消灯の暗い幕で描いてから点灯させる */
+  setTimeout(strikeLamp, 420);
+}
 
 function tp(name){
   for(var i=0;i<TYPES.length;i++) if(TYPES[i].jp === name) return TYPES[i];
@@ -2212,6 +2299,16 @@ document.getElementById('agingChips').addEventListener('click', function(e){
   if(!b) return;
   setAging(b.getAttribute('data-aging'));
 });
+document.getElementById('lampBtn').addEventListener('click', function(){
+  if(state.light){
+    state.light = false;
+    clearTimeout(lampTimer);
+    winEl.classList.remove('lampstrike');
+    syncLampUI();
+  }else{
+    strikeLamp();
+  }
+});
 document.getElementById('prevBtn').addEventListener('click', function(){ step(-1); });
 document.getElementById('nextBtn').addEventListener('click', function(){ step(1); });
 document.getElementById('showBtn').addEventListener('click', toggleShow);
@@ -2284,6 +2381,9 @@ buildPlatChips();
 buildTypeChips();
 buildDestChips();
 buildAgingChips();
+syncLampAge();
+syncLampUI();
+if(!reduceMotion()) winEl.classList.add('lampoff');   /* 初回は消灯から点く演出で始める */
 setLamp('first');
 setPlat(2);
 setItems(0);
@@ -2303,6 +2403,9 @@ uiReady = true;
 })();
 
 window.addEventListener('load', function(){ relayout(true); });
+/* 初回表示時：暗い幕から蛍光灯が点くところを1回見せる */
+if(document.readyState === 'complete'){ setTimeout(initialStrike, 120); }
+else { window.addEventListener('load', function(){ setTimeout(initialStrike, 120); }); }
 if(document.fonts && document.fonts.ready){
   document.fonts.ready.then(function(){
     /* re-fit after the webfont settles */
@@ -2334,7 +2437,8 @@ window.__rs = {
   goToFrame: goToFrame, useFrame: useFrame, mkFrame: mkFrame,
   tp: tp, dp: dp, dpKeihanna: dpKeihanna, TYPES: TYPES, DESTS: DESTS,
   NO_TYPE: NO_TYPE, relayout: relayout, syncChips: syncChips,
-  setAging: setAging, buildAgingChips: buildAgingChips, AGING_LEVELS: AGING_LEVELS
+  setAging: setAging, buildAgingChips: buildAgingChips, AGING_LEVELS: AGING_LEVELS,
+  strikeLamp: strikeLamp, setLight:function(on){ if(on) strikeLamp(); else { state.light = false; clearTimeout(lampTimer); winEl.classList.remove('lampstrike'); syncLampUI(); } }
 };
 
 })();
