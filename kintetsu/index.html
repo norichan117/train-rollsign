@@ -254,6 +254,146 @@
   .finner{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.2% 1.7% 3%;transform-origin:50% 50%}
   .frame.flip .finner{transform:rotate(180deg)}
 
+  /* ================= 経年（長年使われて若干黒ずんだ幕） =================
+     白いフィルムが灰色〜生成りにくすみ、巻き取りの上下に汚れが溜まり、
+     細かいスジとススの斑が乗る。茶色のセピアにはせず、実物の使用感に寄せる。 */
+  .frame .agefx{
+    position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+    transition:opacity .3s ease;
+    --grain:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
+  }
+  .frame.age-aged .agefx,.frame.age-vintage .agefx{opacity:1}
+  .agefx i{position:absolute;inset:0;display:block}
+  .agefx .a5{opacity:0}
+
+  /* フィルムのトーン：白→やや灰色がかった生成り（赤幕・大阪メトロはそのまま）。
+     バックライトの光ムラもフィルムの地側に入れて、印刷インクは洗われないようにする。 */
+  .frame.age-aged:not(.kred):not(.mblack){
+    background:
+      radial-gradient(46% 66% at 44% 44%, rgba(255,254,236,.34), rgba(255,254,236,0) 72%),
+      radial-gradient(22% 38% at 78% 24%, rgba(255,252,228,.20), rgba(255,252,228,0) 76%),
+      repeating-linear-gradient(0deg, rgba(150,160,120,.03) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, rgba(150,160,120,.018) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg,#f1f4e4 0%,#e9eedb 55%,#dee4cf 100%);
+    background-color:#eaeedd;
+  }
+  .frame.age-vintage:not(.kred):not(.mblack){
+    background:
+      radial-gradient(42% 60% at 40% 40%, rgba(255,251,226,.40), rgba(255,251,226,0) 70%),
+      radial-gradient(18% 32% at 80% 24%, rgba(255,248,216,.24), rgba(255,248,216,0) 74%),
+      repeating-linear-gradient(0deg, rgba(150,160,120,.04) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, rgba(150,160,120,.026) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg,#e3e8d1 0%,#d9dfc5 55%,#cbd2b4 100%);
+    background-color:#dbe0c8;
+  }
+
+  /* 印刷インクがフィルムに馴染んで少し落ち着く */
+  .frame.age-aged .tbox{filter:saturate(.90) brightness(.97)}
+  .frame.age-vintage .tbox{filter:saturate(.80) brightness(.93) contrast(1.02)}
+  .frame.age-aged:not(.kred):not(.mblack) .dmain{color:#1b1f17}
+  .frame.age-vintage:not(.kred):not(.mblack) .dmain{color:#1f231a}
+  .frame.age-aged:not(.kred):not(.mblack) .dpre,.frame.age-aged:not(.kred):not(.mblack) .den,.frame.age-aged:not(.kred):not(.mblack) .dline.parts .dp{color:#33362e}
+  .frame.age-vintage:not(.kred):not(.mblack) .dpre,.frame.age-vintage:not(.kred):not(.mblack) .den,.frame.age-vintage:not(.kred):not(.mblack) .dline.parts .dp{color:#3a3d34}
+  .frame.age-aged:not(.kred):not(.mblack) .stxt{color:#1e2219}
+  .frame.age-vintage:not(.kred):not(.mblack) .stxt{color:#23271d}
+
+  /* 赤幕・大阪メトロの黒幕は地の黒ずみは目立たないので、汚れの重ねは消し、
+     白文字が少し黄ばむだけに留める */
+  .frame:is(.kred,.mblack) .agefx .a1,
+  .frame:is(.kred,.mblack) .agefx .a2,
+  .frame:is(.kred,.mblack) .agefx .a3,
+  .frame:is(.kred,.mblack) .agefx .a5{opacity:0!important}
+  .frame:is(.kred,.mblack) .agefx .a4{opacity:.16!important;mix-blend-mode:screen}
+  .frame.age-aged:is(.kred,.mblack) .dmain,
+  .frame.age-aged:is(.kred,.mblack) .dpre,
+  .frame.age-aged:is(.kred,.mblack) .den,
+  .frame.age-aged:is(.kred,.mblack) .pjp2,
+  .frame.age-aged:is(.kred,.mblack) .pen2{color:#f6f2e0}
+  .frame.age-vintage:is(.kred,.mblack) .dmain,
+  .frame.age-vintage:is(.kred,.mblack) .dpre,
+  .frame.age-vintage:is(.kred,.mblack) .den,
+  .frame.age-vintage:is(.kred,.mblack) .pjp2,
+  .frame.age-vintage:is(.kred,.mblack) .pen2{color:#ece5cc}
+
+  /* a1: 巻き取りの上下に溜まった汚れ・縁の陰 */
+  .frame.age-aged .agefx .a1{
+    background:
+      linear-gradient(180deg, rgba(58,55,40,.18) 0%, rgba(58,55,40,.08) 3.5%, rgba(58,55,40,0) 15%,
+                      rgba(58,55,40,0) 85%, rgba(58,55,40,.09) 95%, rgba(58,55,40,.20) 100%),
+      linear-gradient(90deg, rgba(58,55,40,.14) 0%, rgba(58,55,40,.02) 3%, rgba(58,55,40,0) 97%, rgba(58,55,40,.12) 100%);
+    mix-blend-mode:multiply;
+  }
+  .frame.age-vintage .agefx .a1{
+    background:
+      linear-gradient(180deg, rgba(46,44,31,.32) 0%, rgba(46,44,31,.16) 4%, rgba(46,44,31,0) 18%,
+                      rgba(46,44,31,0) 82%, rgba(46,44,31,.18) 94%, rgba(46,44,31,.34) 100%),
+      linear-gradient(90deg, rgba(46,44,31,.26) 0%, rgba(46,44,31,.05) 4%, rgba(46,44,31,0) 96%, rgba(46,44,31,.24) 100%);
+    mix-blend-mode:multiply;
+  }
+
+  /* a2: ローラー巻き取りの細かい縦スジ・拭きムラ */
+  .frame.age-aged .agefx .a2{
+    background:repeating-linear-gradient(90deg,
+      rgba(52,50,36,.050) 0 1px, rgba(52,50,36,0) 1px 7px,
+      rgba(52,50,36,.028) 7px 8px, rgba(52,50,36,0) 8px 19px,
+      rgba(52,50,36,.044) 19px 20px, rgba(52,50,36,0) 20px 33px,
+      rgba(52,50,36,.020) 33px 34px, rgba(52,50,36,0) 34px 53px);
+    mix-blend-mode:multiply;
+  }
+  .frame.age-vintage .agefx .a2{
+    background:repeating-linear-gradient(90deg,
+      rgba(42,40,28,.090) 0 1px, rgba(42,40,28,0) 1px 6px,
+      rgba(42,40,28,.052) 6px 7px, rgba(42,40,28,0) 7px 15px,
+      rgba(42,40,28,.076) 15px 16px, rgba(42,40,28,0) 16px 27px,
+      rgba(42,40,28,.038) 27px 28px, rgba(42,40,28,0) 28px 41px);
+    mix-blend-mode:multiply;
+  }
+
+  /* a3: スス・鉄粉の斑と、幕全体のムラ（横方向の巻きジワも少し） */
+  .frame.age-aged .agefx .a3{
+    background:
+      radial-gradient(38% 56% at 16% 20%, rgba(58,54,38,.140), rgba(58,54,38,0) 72%),
+      radial-gradient(30% 46% at 74% 80%, rgba(58,54,38,.120), rgba(58,54,38,0) 74%),
+      radial-gradient(24% 36% at 44% 8%,  rgba(58,54,38,.100), rgba(58,54,38,0) 76%),
+      radial-gradient(26% 40% at 90% 40%, rgba(58,54,38,.080), rgba(58,54,38,0) 78%),
+      radial-gradient(20% 32% at 4% 64%,  rgba(58,54,38,.095), rgba(58,54,38,0) 80%),
+      repeating-linear-gradient(0deg, rgba(58,54,38,.018) 0 1px, rgba(58,54,38,0) 1px 7px);
+    mix-blend-mode:multiply;
+  }
+  .frame.age-vintage .agefx .a3{
+    background:
+      radial-gradient(40% 60% at 16% 20%, rgba(44,42,30,.270), rgba(44,42,30,0) 74%),
+      radial-gradient(32% 50% at 74% 82%, rgba(44,42,30,.235), rgba(44,42,30,0) 76%),
+      radial-gradient(26% 40% at 44% 6%,  rgba(44,42,30,.205), rgba(44,42,30,0) 78%),
+      radial-gradient(28% 44% at 90% 42%, rgba(44,42,30,.165), rgba(44,42,30,0) 80%),
+      radial-gradient(22% 36% at 4% 66%,  rgba(44,42,30,.190), rgba(44,42,30,0) 82%),
+      repeating-linear-gradient(0deg, rgba(44,42,30,.034) 0 1px, rgba(44,42,30,0) 1px 6px);
+    mix-blend-mode:multiply;
+  }
+
+  /* a4: 細かい粒子（粉塵・フィルムの汚れ） */
+  .frame.age-aged .agefx .a4{background-image:var(--grain);background-size:180px 180px;opacity:.32;mix-blend-mode:multiply}
+  .frame.age-vintage .agefx .a4{background-image:var(--grain);background-size:140px 140px;opacity:.52;mix-blend-mode:multiply}
+  /* コマごとに粒子の位置をずらして、同じ汚れが並ばないようにする */
+  .strip>.frame:nth-child(3n) .agefx .a4{background-position:37px 21px}
+  .strip>.frame:nth-child(3n+1) .agefx .a4{background-position:-14px 63px}
+  .strip>.frame:nth-child(4n+1) .agefx .a3{background-position:9% 4%}
+
+  /* a5: 年代物だけの深いスス・シミ・擦れスジ */
+  .frame.age-vintage .agefx .a5{
+    opacity:1;
+    background:
+      radial-gradient(18% 28% at 7% 88%,  rgba(40,38,26,.28), rgba(40,38,26,0) 72%),
+      radial-gradient(15% 24% at 93% 11%, rgba(40,38,26,.25), rgba(40,38,26,0) 74%),
+      radial-gradient(54% 16% at 50% 101%, rgba(40,38,26,.22), rgba(40,38,26,0) 70%),
+      linear-gradient(102deg, rgba(40,38,26,0) 0 62.2%, rgba(40,38,26,.15) 62.5% 62.8%, rgba(40,38,26,0) 63.1%),
+      linear-gradient(96deg,  rgba(40,38,26,0) 0 21.0%, rgba(40,38,26,.12) 21.3% 21.5%, rgba(40,38,26,0) 21.8%),
+      linear-gradient(88deg,  rgba(40,38,26,0) 0 78.4%, rgba(40,38,26,.11) 78.7% 78.9%, rgba(40,38,26,0) 79.2%);
+    mix-blend-mode:multiply;
+  }
+
+  /* a6: 光の透過ムラ — インクを洗わないよう地側で表現するので未使用 */
+
   .fmain{flex:1 1 auto;min-height:0;display:flex;align-items:flex-start}
   .tbox{
     flex:0 0 auto;min-width:0;
@@ -493,6 +633,9 @@
         <button class="rbtn show" id="showBtn" type="button">🎞 幕回しショー</button>
       </div>
       <p class="hintline">モーター音と停止音つき。幕をタップしても1コマ送りできます。</p>
+      <div class="glabel" style="margin-top:14px">幕の経年 <span class="n">AGING</span></div>
+      <div class="chips" id="agingChips"></div>
+      <p class="hintline">長年使われたフィルム幕の黒ずみ・くすみを再現します。選んだ状態は保存され、<span style="color:#cfc9bd">?aging=aged</span> を付けたリンクでも開けます。</p>
     </div>
 
     <div class="card span2">
@@ -1030,8 +1173,67 @@ var state = {
   frames:[],
   cur:0,
   lastDest:null,   /* 回送などで行き先を消す前に表示していた行き先 */
-  lastType:null    /* 回送などから戻すときに使う通常種別 */
+  lastType:null,   /* 回送などから戻すときに使う通常種別 */
+  aging:'clean'    /* 幕の経年：clean（綺麗）/ aged（若干黒ずみ）/ vintage（年代物） */
 };
+
+/* ---------------- 幕の経年（古くなって若干黒ずんだ幕） ---------------- */
+var AGING_KEY = 'train-rollsign.kintetsu.aging';
+var AGING_LEVELS = [
+  {v:'clean',   label:'✨ 綺麗（標準）'},
+  {v:'aged',    label:'⏳ 経年（若干黒ずみ）'},
+  {v:'vintage', label:'📜 年代物（スス汚れ）'}
+];
+/* 幕の表面に重ねる経年レイヤー（汚れの溜まり・スジ・ススの斑・粒子・光ムラ） */
+var AGE_FX = '<div class="agefx"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i><i class="a5"></i></div>';
+function normAging(v){
+  v = String(v == null ? '' : v).toLowerCase();
+  if(v === 'clean' || v === 'std' || v === 'standard' || v === 'normal' || v === 'fresh') return 'clean';
+  if(v === 'aged' || v === 'age' || v === 'old' || v === 'worn' || v === 'dirty') return 'aged';
+  if(v === 'vintage' || v === 'antique' || v === 'heavy' || v === 'heavy2') return 'vintage';
+  return '';
+}
+function readAging(){
+  var v = '';
+  try{
+    var q = new URLSearchParams(location.search || '');
+    v = normAging(q.get('aging') || q.get('age'));
+  }catch(e){}
+  if(!v){ try{ v = normAging(localStorage.getItem(AGING_KEY)); }catch(e){} }
+  return v || 'clean';
+}
+function saveAging(v){ try{ localStorage.setItem(AGING_KEY, v); }catch(e){} }
+function buildAgingChips(){
+  var box = document.getElementById('agingChips');
+  if(!box) return;
+  box.innerHTML = '';
+  for(var i=0;i<AGING_LEVELS.length;i++){
+    var o = AGING_LEVELS[i];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (state.aging === o.v ? ' sel' : '');
+    b.setAttribute('data-aging', o.v);
+    b.textContent = o.label;
+    box.appendChild(b);
+  }
+}
+function setAging(v, opt){
+  v = normAging(v) || 'clean';
+  state.aging = v;
+  if(!opt || opt.save !== false) saveAging(v);
+  /* 選んだ状態をURLにも反映して、そのまま共有・再読み込みできるようにする */
+  if(!opt || opt.url !== false){
+    try{
+      var u = new URL(location.href);
+      if(v === 'clean') u.searchParams.delete('aging'); else u.searchParams.set('aging', v);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }catch(e){}
+  }
+  buildAgingChips();
+  stopShow();
+  setItems(state.cur);
+}
+state.aging = readAging();
 
 function tp(name){
   for(var i=0;i<TYPES.length;i++) if(TYPES[i].jp === name) return TYPES[i];
@@ -1293,12 +1495,12 @@ function frameHTML(f, flip){
   var kSpecial = isK && !!PLAIN_TYPES[f.type.jp];
   /* 大阪メトロの行先は丸ゴシック×黒地（黒地に白文字） */
   var isMetro = !isK && f.dest.grp === '大阪メトロ';
-  var cls = 'frame' + (flip ? ' flip' : '') + (kSpecial ? ' kred' : '') + (isMetro ? ' mblack' : '');
+  var cls = 'frame' + (flip ? ' flip' : '') + (kSpecial ? ' kred' : '') + (isMetro ? ' mblack' : '') + ' age-' + (state.aging || 'clean');
   var noStops = !f.stops;
   if(f.dest.blank){
     /* 白幕：種別も行先も何も刷られていないコマ */
     return '<div class="'+cls+'" data-blank="1" data-jp="" data-ten="" data-pre="" data-main="" data-den="">'+
-      '<div class="finner nostops blank"></div></div>';
+      '<div class="finner nostops blank"></div>'+AGE_FX+'</div>';
   }
   var hasType = !!(f.type.jp && f.type.jp.length);
   var plain = !!PLAIN_TYPES[f.type.jp];
@@ -1328,7 +1530,7 @@ function frameHTML(f, flip){
           '<div class="pjp2">'+esc(f.type.jp)+'</div>'+
           '<div class="pen2">'+esc(f.type.en)+'</div>'+
         '</div></div>'+
-      '</div>'+
+      '</div>'+AGE_FX+
     '</div>';
   }
   return '<div class="'+cls+'" '+meta+'>'+
@@ -1346,7 +1548,7 @@ function frameHTML(f, flip){
       '</div>'+
       (noStops ? '' :
         '<div class="fstops"><span class="sstop">停車駅</span><span class="stxt">'+esc(f.stops)+'</span></div>')+
-    '</div>'+
+    '</div>'+AGE_FX+
   '</div>';
 }
 function esc(s){
@@ -2005,6 +2207,11 @@ document.getElementById('lampSeg').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b) return;
   setLamp(b.getAttribute('data-lamp'));
 });
+document.getElementById('agingChips').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-aging]') : null;
+  if(!b) return;
+  setAging(b.getAttribute('data-aging'));
+});
 document.getElementById('prevBtn').addEventListener('click', function(){ step(-1); });
 document.getElementById('nextBtn').addEventListener('click', function(){ step(1); });
 document.getElementById('showBtn').addEventListener('click', toggleShow);
@@ -2076,6 +2283,7 @@ var macTarget = 'cDestEN';
 buildPlatChips();
 buildTypeChips();
 buildDestChips();
+buildAgingChips();
 setLamp('first');
 setPlat(2);
 setItems(0);
@@ -2125,7 +2333,8 @@ window.__rs = {
   state: state, frames: function(){ return state.frames; },
   goToFrame: goToFrame, useFrame: useFrame, mkFrame: mkFrame,
   tp: tp, dp: dp, dpKeihanna: dpKeihanna, TYPES: TYPES, DESTS: DESTS,
-  NO_TYPE: NO_TYPE, relayout: relayout, syncChips: syncChips
+  NO_TYPE: NO_TYPE, relayout: relayout, syncChips: syncChips,
+  setAging: setAging, buildAgingChips: buildAgingChips, AGING_LEVELS: AGING_LEVELS
 };
 
 })();
