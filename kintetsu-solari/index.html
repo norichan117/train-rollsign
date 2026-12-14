@@ -4096,7 +4096,8 @@ const KT = (() => {
       var list = KT.schedule(b, sd.dayType) || [];
       var dObj = new Date(curNow);
       var curMin = dObj.getHours() * 60 + dObj.getMinutes();
-      if (titleEl) titleEl.textContent = b.station + '｜' + b.line + '（' + list.length + '本）';
+      const coName = /JR九州/.test(b.company || '') ? 'JR九州' : (/福岡市/.test(b.company || '') ? '福岡市地下鉄' : b.line);
+      if (titleEl) titleEl.textContent = b.station + '｜' + coName + '（' + list.length + '本）';
 
       var filtered = list.filter(function (t) {
         var h = t.h;
