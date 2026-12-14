@@ -2519,7 +2519,7 @@ const KT = (() => {
     if (/^SL/.test(n)) return 'さくらライナー';
     if (/しまかぜ/.test(n)) return 'しまかぜ';
     if (/あをによし/.test(n)) return 'あをによし';
-    if (/^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと)/.test(n)) return n;
+    if (/^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと|ソニック|きらめき|リレーかもめ|かささぎ|にちりんシーガイア|かいおう|みどり|ハウステンボス|ゆふいんの森|ゆふ|３６ぷらす３|マジカルジャーニー)/.test(n)) return n;
     return '';
   }
 
@@ -2536,7 +2536,7 @@ const KT = (() => {
     const nm = (!isKintetsu && (effType === '特急' || effType === '通勤特急')) ? trainName(t) : '';
     const isShink = /^(のぞみ|ひかり|こだま|みずほ|さくら|はやぶさ|やまびこ|なすの|つばさ|とき|たにがわ|かがやき|はくたか|あさま)$/.test(effType);
     const jrNum = (nm && t && t.num && !isShink && !narrow) ? String(t.num).trim() : '';
-    if (jrNum || (nm && /^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと|スーパーおき|小江戸|成田エクスプレス|しおさい|わかしお)/.test(nm))) {
+    if (jrNum || (nm && /^(サンダーバード|こうのとり|スーパーはくと|かにカニはまかぜ|はまかぜ|らくラクはりま|ひだ|サンライズ|はるか|くろしお|まほろば|らくラクやまと|スーパーおき|小江戸|成田エクスプレス|しおさい|わかしお|ソニック|きらめき|リレーかもめ|かささぎ|にちりんシーガイア|かいおう|みどり|ハウステンボス|ゆふいんの森|ゆふ|３６ぷらす３|マジカルジャーニー)/.test(nm))) {
       const lbl = nm + (jrNum ? ' ' + jrNum : '');
       const inner = narrow ? 128 : (BADGE_W - 16);
       let fs = narrow ? 22 : 24;
@@ -3860,7 +3860,7 @@ const KT = (() => {
     const tani = (b.line === 'kobe_sub' || b.line === 'shintetsu');
     const shinkai = /^shinkaichi-/.test(key);
     if ($('#brandMark')) $('#brandMark').textContent = b.brand || '近鉄';
-    if ($('#simNote')) $('#simNote').textContent = shink ? '　JR東海・JR西日本 東海道・山陽新幹線 発車標 シミュレーター' : (keikyu ? '　京浜急行電鉄 発車標 シミュレーター' : (jrwest ? '　JR西日本 発車標 シミュレーター' : (seibu ? '　西武鉄道 発車標 シミュレーター' : (shinkai ? '　新開地駅 発車標 シミュレーター' : (tani ? '　谷上駅 発車標 シミュレーター' : '　近鉄 駅発車標 シミュレーター')))));
+    if ($('#simNote')) $('#simNote').textContent = /^hakata-/.test(key) ? (/^hakata-subway-/.test(key) ? '　福岡市地下鉄 博多駅 発車標 シミュレーター' : '　JR九州 博多駅 発車標 シミュレーター') : shink ? '　JR東海・JR西日本 東海道・山陽新幹線 発車標 シミュレーター' : (keikyu ? '　京浜急行電鉄 発車標 シミュレーター' : (jrwest ? '　JR西日本 発車標 シミュレーター' : (seibu ? '　西武鉄道 発車標 シミュレーター' : (shinkai ? '　新開地駅 発車標 シミュレーター' : (tani ? '　谷上駅 発車標 シミュレーター' : '　近鉄 駅発車標 シミュレーター')))));
     if ($('#shinNote')) $('#shinNote').hidden = !shink;
     if ($('#keikyuNote')) $('#keikyuNote').hidden = !keikyu;
     if ($('#jrwestNote')) $('#jrwestNote').hidden = !jrwest;
