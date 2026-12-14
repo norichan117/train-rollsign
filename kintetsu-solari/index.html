@@ -1441,9 +1441,9 @@ const KT = (() => {
     }
     if (co === 'jrkyushu') {
       if (isApp) {
-        return [{ text: `まもなく、${plat}番のりばに、${hm}${rawTp}${train.num ? train.num + '号、' : ''}${dest}ゆきが、${carsPlain}まいります。危ないですから、黄色い線の内側にお下がりください。`, gap: 240 }];
+        return [{ text: `まもなく、${plat}番のりばに、${hm}${rawTp}${train.num ? train.num + '号' : ''}、${dest}ゆきが、${carsPlain}まいります。危ないですから、黄色い線の内側にお下がりください。`, gap: 240 }];
       }
-      return [{ text: `${plat}番のりばから、${rawTp}${train.num ? train.num + '号、' : ''}${dest}ゆきが、発車します。扉が閉まりますので、ご注意ください。`, gap: 240 }];
+      return [{ text: `${plat}番のりばから、${rawTp}${train.num ? train.num + '号' : ''}、${dest}ゆきが、発車します。扉が閉まりますので、ご注意ください。`, gap: 240 }];
     }
     if (co === 'fukuoka_sub') {
       if (isApp) {
