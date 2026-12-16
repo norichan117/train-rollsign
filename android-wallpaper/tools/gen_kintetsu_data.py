@@ -46,6 +46,7 @@ POOLS = {
     ],
     'minami': [
         ('快速急行', '大阪阿部野橋'), ('準急', '大阪阿部野橋'), ('準急', '河内長野'),
+        ('準急', '橿原神宮前・富田林'), ('準急', '富田林（前部車両は橿原神宮前）'),
         ('急行', '吉野'), ('急行', '古市'), ('急行', '富田林'), ('急行', '藤井寺'),
         ('普通', '御所'), ('普通', '吉野口'), ('普通', '河内天美'), ('普通', '高田市'),
         ('普通', '下市口'), ('普通', '大和上市'),
@@ -98,16 +99,29 @@ def kstr(v):
 
 
 def split_dest(d):
-    """Web 版と同じ冠称 / 大書き / 小書きの分割。"""
-    main = d.get('main') or d['label']
-    pre = d.get('pre') or ''
+    """Web 版と同じ冠称 / 大書き / 小書きの分割。併結準急は側面幕の表示（side）を使う。"""
+    src = d.get('side') if isinstance(d.get('side'), dict) else d
+    main = src.get('main') or d.get('main') or d['label']
+    pre = src.get('pre') if 'pre' in src else (d.get('pre') or '')
+    pre = pre or ''
     if not pre and main.startswith('大和') and len(main) > 2:
         pre, main = '大和', main[2:]
     head, tail = main, ''
-    sp = d.get('sp')
+    sp = src.get('sp') if 'sp' in src else d.get('sp')
     if sp and len(main) > len(sp) and main.endswith(sp):
         head, tail = main[:-len(sp)], sp
     return pre, head, tail
+
+
+def dest_en(d):
+    src = d.get('side') if isinstance(d.get('side'), dict) else d
+    return src.get('en') or d.get('en') or ''
+
+
+def dest_note(d):
+    src = d.get('side') if isinstance(d.get('side'), dict) else d
+    note = src.get('note') or d.get('note') or ['', '', '']
+    return note + [''] * (3 - len(note))
 
 
 def extract_fonts(source):
@@ -153,8 +167,10 @@ def main():
     dest_lines = []
     for d in dests:
         pre, head, tail = split_dest(d)
-        dest_lines.append('        Destination(%s, %s, %s, %s, %s, %s),' % (
-            kstr(d['label']), kstr(pre), kstr(head), kstr(d.get('en') or ''), kstr(d['grp']), kstr(tail)))
+        nt = dest_note(d)
+        dest_lines.append('        Destination(%s, %s, %s, %s, %s, %s, %s, %s, %s),' % (
+            kstr(d['label']), kstr(pre), kstr(head), kstr(dest_en(d)), kstr(d['grp']), kstr(tail),
+            kstr(nt[0]), kstr(nt[1]), kstr(nt[2])))
 
     def spec_block(lane):
         return '\n'.join('            FrameSpec(%s, %s),' % (kstr(t), kstr(d) if d else 'null')
@@ -187,7 +203,10 @@ object KintetsuData {
         val head: String,
         val en: String,
         val grp: String,
-        val tail: String = ""
+        val tail: String = "",
+        val noteA: String = "",
+        val noteB: String = "",
+        val noteC: String = ""
     )
 
     data class FrameSpec(val type: String, val dest: String?)

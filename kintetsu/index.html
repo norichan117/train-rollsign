@@ -477,6 +477,10 @@
     transform:scaleX(var(--sx-main,1));transform-origin:left top}
   /* 橿原神宮前：「橿原」を大書きし、後ろの「神宮前」をひとまわり小さく */
   .dtail{font-size:76%;line-height:1;letter-spacing:0}
+  .drows{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;white-space:nowrap;height:100%;min-width:0}
+  .drows .drow{position:relative;width:100%}
+  .drows .dmain2{position:absolute;left:0;top:0;font-family:var(--font-sign);font-weight:600;line-height:1;color:#22261e;letter-spacing:0;transform-origin:0 0;white-space:nowrap}
+  .frame.kred .dmain2{color:#fbfaf2}
   /* 回送・試運転・臨時・団体・通過：種別枠を描かず、行き先と同じ大きさで真ん中に表示 */
   .fmain.pcent{justify-content:center;align-items:center}
   .pbigwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
@@ -900,6 +904,8 @@ var DESTS = [
   {grp:'大阪地区', main:'吉野',       en:'YOSHINO',              sys:'minami',to:'吉野'},
   {grp:'大阪地区', main:'御所',       en:'GOSE',                 sys:'minami',to:'御所'},
   {grp:'大阪地区', main:'橿原神宮前', en:'KASHIHARAJINGŪ-MAE',   sys:'minami',to:'橿原神宮前'},
+  {grp:'大阪地区', main:'橿原神宮前・富田林', en:'KASHIHARAJINGŪ-MAE・TONDABAYASHI', sys:'minami', to:'橿原神宮前',
+    rows:[{main:'橿原', tail:'神宮前'},{main:'富田林'}]},
   {grp:'大阪地区', main:'河内長野',   en:'KAWACHI-NAGANO',       sys:'nagano',to:'河内長野'},
   {grp:'大阪地区', main:'長野',       en:'NAGANO',               sys:'nagano',to:'河内長野'},
   {grp:'大阪地区', main:'古市',       en:'FURUICHI',             sys:'minami',to:'古市'},
@@ -1097,6 +1103,32 @@ function osakaPath(to){
   return p.slice(0, i<0?p.length:i+1);
 }
 
+/* 系統ごとの路線配列（逆方向の行き先で全駅順をたどるため） */
+function fullRouteFor(d){
+  if(!d) return null;
+  switch(d.sys){
+    case 'minami': return MINAMI;
+    case 'nagano': return MINAMI.slice(0, MINAMI.indexOf('古市')+1).concat(NAGANO.slice(1));
+    case 'nara': return NARA;
+    case 'kyoto': return KYOTO;
+    case 'tenri': return TENRI;
+    case 'ikoma': return IKOMA;
+    case 'kashi': return KASHI;
+    case 'domyoji': return DOMYOJI;
+    case 'tawaramoto': return TAWARAMOTO;
+    case 'karasuma': return KARASUMA;
+    case 'metro': return METRO_CHUO;
+    case 'osaka': return OSAKA;
+    case 'hanshin': return HANSHIN;
+    case 'iga': return IGA;
+    case 'yoro': return YORO;
+    case 'hokusei': return HOKUSEI;
+    case 'naibu': return NAIBU;
+    case 'shigi': return SHIGI;
+  }
+  return null;
+}
+
 /* 行き先ごとの駅順（起点→行き先）。途中の駅までを切り出す */
 function pathFor(d){
   var i;
@@ -1153,6 +1185,10 @@ var MINAMI_TEXT = {
   '準急|河内長野':       '河内松原・藤井寺以遠の各駅',
   '準急|長野':           '河内松原・藤井寺以遠の各駅',
   '準急|富田林':         '河内松原・藤井寺以遠の各駅',
+  '準急|橿原神宮前・富田林':   '河内松原・藤井寺以遠の各駅',
+  '区間準急|橿原神宮前・富田林': '河内松原・藤井寺以遠の各駅',
+  '急行|橿原神宮前・富田林':   '古市・尺土・高田市',
+  '区間急行|橿原神宮前・富田林': '古市・尺土以遠の各駅',
   '準急|古市':           '河内松原・藤井寺',
   '区間準急|吉野':       '河内松原・藤井寺以遠の各駅',
   '区間準急|橿原神宮前': '河内松原・藤井寺以遠の各駅',
@@ -1350,8 +1386,11 @@ function stopsFor(type, dest){
   if(!set) return '';
   var path = pathFor(dest);
   var term = dest.to;
-  var reversed = (term === MINAMI[0] || term === NARA[0] || term === OSAKA[0]);
-  if(reversed) path = path.slice().reverse();
+  /* 起点側が行き先（大阪阿部野橋・大阪難波・大阪上本町・京都など）の上り列車は、
+     路線の全配列を逆順にたどる（pathFor は起点→行き先で1駅分しか返さないため） */
+  var full = fullRouteFor(dest);
+  var reversed = !!(full && full.length && term === full[0]);
+  if(reversed) path = full.slice().reverse();
   if(path.length < 2) return '';
 
   /* 終点まで各駅に停車する区間は「〇〇以遠の各駅」にまとめる */
@@ -1381,7 +1420,7 @@ function mkFrame(type, dest, stops, k){
   return {
     type:{jp:type.jp, en:type.en, c:type.c},
     dest:{pre:dest.pre||'', main:dest.main, en:dest.en, to:dest.to, sys:dest.sys, grp:dest.grp||'', blank:!!dest.blank,
-          nt:!!dest.nt, parts:dest.parts||null},
+          nt:!!dest.nt, parts:dest.parts||null, rows:dest.rows||null},
     stops: dest.blank ? '' : ((stops === undefined || stops === null) ? stopsFor(type, dest) : stops),
     k: !!k
   };
@@ -1601,14 +1640,20 @@ function frameHTML(f, flip){
   var pre = dpre ? '<span class="dpre">'+esc(dpre)+'</span>' : '';
   /* 大阪メトロの「天神橋筋六丁目」：天・六を大書き、神橋筋・丁目を小さく組む */
   var dparts = f.dest.parts || null;
-  var partsAttr = '', partsHTML = '';
+  var drows = f.dest.rows || null;
+  var partsAttr = '', partsHTML = '', rowsHTML = '';
   if(dparts){
     partsAttr = dparts.map(function(p){ return p[0]+'|'+p[1]; }).join(',');
     partsHTML = '<div class="dline parts">'+dparts.map(function(p){
       return '<span class="dp" data-r="'+p[1]+'">'+esc(p[0])+'</span>';
     }).join('<i class="dpgap"></i>')+'</div>';
   }
-  var meta = 'data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-tail="'+esc(dtail)+'" data-den="'+esc(f.dest.en)+'" data-sys="'+esc(f.dest.sys||'')+'" data-stops="'+esc(f.stops||'')+'"'+(isMetro ? ' data-metro="1"' : '')+(partsAttr ? ' data-parts="'+esc(partsAttr)+'"' : '');
+  if(drows){
+    rowsHTML = '<div class="drows">'+drows.map(function(r,ri){
+      return '<div class="drow r'+(ri+1)+'"><span class="dmain2">'+esc(r.main)+(r.tail?'<span class="dtail">'+esc(r.tail)+'</span>':'')+'</span></div>';
+    }).join('')+'<div class="den">'+esc(f.dest.en)+'</div></div>';
+  }
+  var meta = 'data-c="'+esc(f.type.c)+'" data-jp="'+esc(f.type.jp)+'" data-ten="'+esc(f.type.en)+'" data-pre="'+esc(dpre)+'" data-main="'+esc(dmain)+'" data-tail="'+esc(dtail)+'" data-den="'+esc(f.dest.en)+'" data-sys="'+esc(f.dest.sys||'')+'" data-stops="'+esc(f.stops||'')+'"'+(isMetro ? ' data-metro="1"' : '')+(partsAttr ? ' data-parts="'+esc(partsAttr)+'"' : '')+(drows ? ' data-rows="1"' : '');
   if(plain && hasType){
     /* 回送・試運転・臨時・団体・通過：種別枠を出さず、行き先と同様に真ん中へ大きく表示 */
     return '<div class="'+cls+'" data-plain="1" '+meta+'>'+
@@ -1629,8 +1674,8 @@ function frameHTML(f, flip){
           '<div class="tb-bot"><i class="trule"></i><div class="ten">'+esc(f.type.en)+'</div></div>'+
         '</div>' : '')+
         '<div class="fdest'+(pre?'':' solo')+'">'+
-          (dparts ? partsHTML : '<div class="dline">'+pre+'<span class="dmain">'+esc(dmain)+(dtail?'<span class="dtail">'+esc(dtail)+'</span>':'')+'</span></div>')+
-          '<div class="den">'+esc(f.dest.en)+'</div>'+
+          (drows ? rowsHTML : (dparts ? partsHTML : '<div class="dline">'+pre+'<span class="dmain">'+esc(dmain)+(dtail?'<span class="dtail">'+esc(dtail)+'</span>':'')+'</span></div>')+
+          '<div class="den">'+esc(f.dest.en)+'</div>')+
         '</div>'+
       '</div>'+
       (noStops ? '' :
@@ -1648,6 +1693,8 @@ function buildAug(){
   for(var i=0;i<n;i++){
     real[i] = aug.length;
     aug.push({f:state.frames[i], flip:false});
+    /* 実物のフィルムでは、逆向き（上下逆さま）のコマが2枚続く */
+    aug.push({f:state.frames[(i+1)%n], flip:true});
     aug.push({f:state.frames[(i+1)%n], flip:true});
   }
   rolls.aug = aug;
@@ -1796,13 +1843,90 @@ function fitAll(W, H){
     if(hasType){
       var natJP = measureW(jp, 1, 600, 0, 1) || 1;   /* 1pxあたりの自然幅 */
       var want = (innerW*0.975)/(natJP*jpSize);
-      if(want < 0.56){ jpSize = (innerW*0.975)/(natJP*0.56); want = 0.56; }
-      sxj = Math.max(0.50, Math.min(1.06, want));
+      /* 4文字種別（区間急行など）は文字サイズ（高さ）を保ったまま長体で枠いっぱいに収める */
+      if(want < 0.42){ jpSize = (innerW*0.975)/(natJP*0.42); want = 0.42; }
+      sxj = Math.max(0.42, Math.min(1.06, want));
       fr.style.setProperty('--sx-jp', sxj.toFixed(3));
     }
 
     /* --- 行き先：大書きの高さは全行先で共通。小書きの「大阪」も全行先で同じ寸法 --- */
     var destW = availW - boxW - gap;
+
+    /* --- 2行行き先（橿原神宮前・富田林）：上段 橿原神宮前／下段 富田林＋英語 --- */
+    if(fr.getAttribute('data-rows') === '1'){
+      inner.style.padding = padT.toFixed(1)+'px '+ padR.toFixed(1)+'px '+ padB.toFixed(1)+'px '+ padL.toFixed(1)+'px';
+      if(hasType){
+        var tboxR = inner.querySelector('.tbox');
+        tboxR.style.width = boxW.toFixed(1)+'px';
+        tboxR.style.height = boxH.toFixed(1)+'px';
+        tboxR.style.setProperty('--tbw', tbw.toFixed(1)+'px');
+        tboxR.style.setProperty('--c', fr.getAttribute('data-c')||'#0aa');
+        var tjpR = inner.querySelector('.tjp');
+        tjpR.style.fontSize = jpSize.toFixed(1)+'px';
+        tjpR.style.marginTop = (boxH*0.05).toFixed(1)+'px';
+        var ruleR = inner.querySelector('.trule');
+        if(ruleR){
+          ruleR.style.width = Math.min(boxW*0.78, jpSize*jp.length*sxj*0.88).toFixed(1)+'px';
+          ruleR.style.height = Math.max(1, boxH*0.016).toFixed(1)+'px';
+          ruleR.style.marginBottom = (boxH*0.058).toFixed(1)+'px';
+        }
+        var tenR = inner.querySelector('.ten');
+        var tenNatR = measureW(fr.getAttribute('data-ten')||'', 1, 500, 0.06, SX_EN) || 1;
+        tenR.style.fontSize = Math.min(boxH*0.135, innerW/tenNatR).toFixed(1)+'px';
+        tenR.style.marginBottom = (boxH*0.048).toFixed(1)+'px';
+      }
+      var fdestR = inner.querySelector('.fdest');
+      fdestR.style.height = boxH.toFixed(1)+'px';
+      var drowsEl = inner.querySelector('.drows');
+      var rowEls = drowsEl.querySelectorAll('.drow');
+      var spanEls = drowsEl.querySelectorAll('.dmain2');
+      var denR = drowsEl.querySelector('.den');
+      var sR = boxH*0.335;
+      var W4s = Math.min(sR*4.0, destW*0.99);
+      var gapRow = boxH*0.065;
+      for(var rr=0; rr<rowEls.length; rr++){
+        var spEl = spanEls[rr];
+        var headTxt = (spEl.firstChild && spEl.firstChild.nodeValue) ? spEl.firstChild.nodeValue.trim() : spEl.textContent.trim();
+        var tailEl = spEl.querySelector('.dtail');
+        var tailTxt = tailEl ? tailEl.textContent : '';
+        var natR = measureW(headTxt, sR, 600, 0, 1) + (tailTxt ? measureW(tailTxt, sR*0.76, 600, 0, 1) : 0);
+        var sxR = Math.min(1, W4s/Math.max(1,natR));
+        var lsR = 0;
+        if(!tailTxt && sxR >= 1 && headTxt.length >= 2 && natR < W4s){
+          lsR = Math.min(sR*0.95, (W4s - natR)/(headTxt.length - 1));
+        }
+        spEl.style.fontSize = sR.toFixed(1)+'px';
+        spEl.style.letterSpacing = lsR ? lsR.toFixed(2)+'px' : '0';
+        spEl.style.marginRight = lsR ? (-lsR).toFixed(2)+'px' : '0';
+        spEl.style.transform = 'scaleX('+sxR.toFixed(3)+')';
+        rowEls[rr].style.height = (sR*1.02 + (rr < rowEls.length-1 ? gapRow : boxH*0.03)).toFixed(1)+'px';
+      }
+      var denTxtR = denR.textContent || '';
+      var denNatR = measureW(denTxtR, 1, 400, 0.03, SX_DEN) || 1;
+      var eSizeR = Math.min(boxH*0.135, (W4s*1.04)/denNatR, (destW*0.99)/denNatR);
+      denR.style.fontSize = eSizeR.toFixed(1)+'px';
+      denR.style.marginTop = '0';
+      var denWvisR = measureW(denTxtR, eSizeR, 400, 0.03, SX_DEN);
+      denR.style.marginLeft = Math.max(0, (W4s - denWvisR)/2).toFixed(1)+'px';
+      if(hasStops){
+        var boxR = inner.querySelector('.fstops');
+        boxR.style.height = stopsH.toFixed(1)+'px';
+        boxR.style.marginTop = stopsGap.toFixed(1)+'px';
+        var stopElR = inner.querySelector('.sstop');
+        var stxtElR = inner.querySelector('.stxt');
+        stopElR.style.fontSize = labSize.toFixed(1)+'px';
+        if(stopsLayout){
+          stxtElR.style.fontSize = stopsLayout.size.toFixed(1)+'px';
+          stxtElR.style.gap = (stopsLayout.gap/stopsLayout.size).toFixed(3)+'em';
+          stxtElR.innerHTML = stopsLayout.lines.map(function(ln){
+            return '<span class="sline">'+esc(ln)+'</span>';
+          }).join('');
+        }
+      }
+      inner.__fit = true;
+      continue;
+    }
+
 
     /* --- 天神橋筋六丁目など大小混在の組版 --- */
     var partsAttr = fr.getAttribute('data-parts') || '';
@@ -1822,8 +1946,8 @@ function fitAll(W, H){
         var jpSizeP = boxH*0.58;
         var natJPP = measureW(jp, 1, 600, 0, 1) || 1;
         var wantP = (innerWP*0.975)/(natJPP*jpSizeP);
-        if(wantP < 0.56){ jpSizeP = (innerWP*0.975)/(natJPP*0.56); wantP = 0.56; }
-        var sxjP = Math.max(0.50, Math.min(1.06, wantP));
+        if(wantP < 0.42){ jpSizeP = (innerWP*0.975)/(natJPP*0.42); wantP = 0.42; }
+        var sxjP = Math.max(0.42, Math.min(1.06, wantP));
         fr.style.setProperty('--sx-jp', sxjP.toFixed(3));
         var tboxElP = inner.querySelector('.tbox');
         tboxElP.style.width = boxW.toFixed(1)+'px';

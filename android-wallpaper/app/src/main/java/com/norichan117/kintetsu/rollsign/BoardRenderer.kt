@@ -56,7 +56,7 @@ class BoardRenderer(context: Context) {
         val INK_EN_AGED = 0xFF242720.toInt()
         val WHITE_BOARD = 0xFFFFFFFF.toInt()
         val WANMAN_GREEN = 0xFF006352.toInt()
-        const val AR = 3.55f
+        const val AR = 4.0f
     }
 
     /* ---------------- 画面上の配置 ---------------- */
@@ -342,22 +342,34 @@ class BoardRenderer(context: Context) {
         }
     }
 
-    /* 4文字種別（快速急行・区間急行など）：白の大書き＋白抜きの縦2文字 */
+    /* 4文字種別（快速急行・区間急行など）：白の大書き＋白抜きの縦2文字。
+       寸法は実物写真（快速急行｜大阪上本町）の実測に合わせる：
+       大書き字面高さ 0.685h、白抜き枠 0.68h×0.28h（縦:横＝1:0.412）、左右余白 0.095w、すき間 0.022w。 */
     private fun drawSplitBlock(canvas: Canvas, t: KintetsuData.ServiceType, w: Float, h: Float, invFirst: Boolean) {
         fill.reset()
         fill.color = t.color
         canvas.drawRect(0f, 0f, w, h, fill)
 
-        val padX = w * 0.026f
-        val gap = w * 0.038f
-        val inkH = h * 0.735f
-        val inkTop = h * 0.055f
-        val rap = inkH / 0.94f
-        val boxH = inkH
-        val boxW = boxH * 0.50f
+        val padX = w * 0.095f
+        val gap = w * 0.022f
+        var inkH = h * 0.685f
+        var inkTop = h * 0.080f
+        val boxH0 = h * 0.680f
+        var boxTop = h * 0.090f
+        var boxW = boxH0 * 0.412f
+        var boxH = boxH0
+        var rap = inkH / 0.94f
         val avail = w - padX * 2f - gap - boxW
-        var sx = min(0.95f, avail / (2f * rap))
-        if (sx < 0.40f) sx = 0.40f
+        var sx = avail / (2f * rap)
+        if (sx > 0.95f) sx = 0.95f
+        if (sx < 0.68f) {
+            var k = avail / (0.68f * 2f * rap)
+            if (k < 0.40f) k = 0.40f
+            inkH *= k; boxH *= k; boxW *= k; rap *= k
+            sx = min(0.95f, (w - padX * 2f - gap - boxW) / (2f * rap))
+            boxTop = (h - boxH) / 2f
+            inkTop = (h - inkH) / 2f
+        }
         val bigW = 2f * rap * sx
         val rowW = bigW + gap + boxW
         val left = (w - rowW) / 2f
@@ -367,17 +379,17 @@ class BoardRenderer(context: Context) {
 
         /* 白抜きの枠 */
         fill.color = WHITE_BOARD
-        canvas.drawRect(boxLeft, inkTop, boxLeft + boxW, inkTop + boxH, fill)
+        canvas.drawRect(boxLeft, boxTop, boxLeft + boxW, boxTop + boxH, fill)
 
         val boxChars = if (invFirst) t.jp.substring(0, 2) else t.jp.substring(2, 4)
-        val vSize = boxH * 0.42f
+        val vSize = boxH * 0.44f
         val vPadTop = boxH * 0.004f
         val vPadBot = boxH * 0.055f
-        val upperTop = inkTop + vPadTop + vSize * 0.03f
-        val lowerBottom = inkTop + boxH - vPadBot
+        val upperTop = boxTop + vPadTop + vSize * 0.03f
+        val lowerBottom = boxTop + boxH - vPadBot
         val cx = boxLeft + boxW / 2f
-        drawCentered(canvas, boxChars.substring(0, 1), true, vSize, t.color, 0f, cx, upperTop + INK_TOP * vSize, 0.83f, 0f)
-        drawCentered(canvas, boxChars.substring(1, 2), true, vSize, t.color, 0f, cx, lowerBottom - INK_BOTTOM * vSize, 0.83f, 0f)
+        drawCentered(canvas, boxChars.substring(0, 1), true, vSize, t.color, 0f, cx, upperTop + INK_TOP * vSize, 0.82f, 0f)
+        drawCentered(canvas, boxChars.substring(1, 2), true, vSize, t.color, 0f, cx, lowerBottom - INK_BOTTOM * vSize, 0.82f, 0f)
 
         /* 大書き（左寄せ） */
         val big = if (invFirst) t.jp.substring(2, 4) else t.jp.substring(0, 2)
@@ -386,7 +398,7 @@ class BoardRenderer(context: Context) {
 
         val en = t.en
         if (en.isNotEmpty()) {
-            val enSize = min(h * 0.155f, (w * 0.86f) / (en.length * 0.60f))
+            val enSize = min(h * 0.160f, (w * 0.86f) / (en.length * 0.60f))
             val nat = en.length * enSize * 0.60f
             var enLs = 0f
             if (nat < w * 0.86f && en.length > 1) enLs = min(enSize * 0.22f, (w * 0.86f - nat) / (en.length - 1))
@@ -497,9 +509,11 @@ class BoardRenderer(context: Context) {
             else -> INK_EN_AGED
         }
 
+        val hasNote = d.noteA.isNotEmpty() || d.noteB.isNotEmpty()
         val twoChar = pre.isEmpty() && tail.isEmpty() && head.length == 2
         val TWO_GAP = 0.65f
         var cap = h * 0.70f
+        if (hasNote) cap = h * 0.50f   /* 側面幕の注記（後部車両は 富田林 行）を下に収める */
         if (twoChar) cap = min(cap, w * 0.86f / (2f + TWO_GAP))
         val preR = if (pre == "大阪" || pre == "大和") 0.78f else 0.56f
         val gapEm = 0.05f
@@ -538,7 +552,7 @@ class BoardRenderer(context: Context) {
         /* 英語 */
         prepareFor(false, 1f, cEn, 0f)
         val enUnit = if (en.isNotEmpty()) measureChars(en, false, 1f, 0f) else 1f
-        var enSize = min(h * 0.145f, (w - 2f) / max(0.001f, enUnit))
+        var enSize = min(if (hasNote) h * 0.105f else h * 0.145f, (w - 2f) / max(0.001f, enUnit))
         if (enSize < h * 0.05f) enSize = h * 0.05f
         var enLs = enSize * 0.035f
         if (head.length <= 2 && en.length > 1) {
@@ -548,18 +562,24 @@ class BoardRenderer(context: Context) {
 
         /* 全体が縦に収まるよう調整 */
         val gapJpEn = h * 0.018f
-        val needH = s * 1.02f + gapJpEn + enSize * 1.34f
+        var noteSize = if (hasNote) h * 0.112f else 0f
+        val noteStation = noteSize * 1.26f
+        val noteGap = if (hasNote) h * 0.026f else 0f
+        val noteLineH = if (hasNote) noteSize * 1.18f else 0f
+        val needH = s * 1.02f + gapJpEn + enSize * 1.34f + (if (hasNote) noteGap + noteLineH else 0f)
         val availH = h * 0.965f
         if (needH > availH) {
             val kf = availH / needH
             s *= kf; preSize *= kf; preGap *= kf; lsMain *= kf
             enSize *= kf; enLs *= kf
+            noteSize *= kf
         }
 
-        val totalH = s + gapJpEn + enSize
+        val totalH = s + gapJpEn + enSize + (if (hasNote) noteGap + noteSize * 1.18f else 0f)
         val top = (h - totalH) / 2f
         val baseJp = top + LINE_FROM_TOP * s
         val baseEn = top + s + gapJpEn + LINE_FROM_TOP * enSize
+        val baseNote = top + s + gapJpEn + enSize + noteGap + LINE_FROM_TOP * noteSize
 
         prepareFor(true, s, cMain, 0f)
         val jpNat = widthAt(s, extra)
@@ -580,6 +600,29 @@ class BoardRenderer(context: Context) {
 
         if (en.isNotEmpty()) {
             drawCentered(canvas, en, false, enSize, cEn, enLs / enSize, x + w / 2f, baseEn, 1f, 0f)
+        }
+
+        /* 側面幕の注記：「後部車両は [富田林] 行」（駅名だけ大きめ） */
+        if (hasNote) {
+            val stSize = noteSize * 1.26f
+            val sep = noteSize * 0.34f
+            prepareFor(true, noteSize, cMain, 0f)
+            val wA = if (d.noteA.isNotEmpty()) measureChars(d.noteA, true, noteSize, 0f) else 0f
+            val wB = if (d.noteB.isNotEmpty()) measureChars(d.noteB, true, stSize, 0f) else 0f
+            val wC = if (d.noteC.isNotEmpty()) measureChars(d.noteC, true, noteSize, 0f) else 0f
+            val totalW = wA + (if (wA > 0f && wB > 0f) sep else 0f) + wB + (if (wB > 0f && wC > 0f) sep else 0f) + wC
+            var ncx = x + w / 2f - totalW / 2f
+            if (d.noteA.isNotEmpty()) {
+                drawLeft(canvas, d.noteA, true, noteSize, cMain, 0f, ncx, baseNote, 1f, 0f)
+                ncx += wA + sep
+            }
+            if (d.noteB.isNotEmpty()) {
+                drawLeft(canvas, d.noteB, true, stSize, cMain, 0f, ncx, baseNote, 1f, 0f)
+                ncx += wB + sep
+            }
+            if (d.noteC.isNotEmpty()) {
+                drawLeft(canvas, d.noteC, true, noteSize, cMain, 0f, ncx, baseNote, 1f, 0f)
+            }
         }
     }
 

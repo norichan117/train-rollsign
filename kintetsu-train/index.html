@@ -96,9 +96,9 @@
       0 2px 0 rgba(255,255,255,.42) inset,
       0 -12px 28px rgba(0,0,0,.18) inset;
   }
-  .carbody.side{--ar:3.55}
-  /* 前面幕も側面幕と同じ大きさ（3.55:1）で見せる */
-  .carbody.front{--ar:3.55}
+  /* 実物の幕窓：側面幕 64cm×16cm 相当の 4:1、前面幕 64cm×24cm 相当の 2.67:1 */
+  .carbody.side{--ar:4}
+  .carbody.front{--ar:2.67}
   .carbody::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.06);
@@ -521,6 +521,8 @@
   .dpre{font-family:var(--font-sign);font-weight:800;color:#191b15;line-height:1;white-space:nowrap}
   .dmain{font-family:var(--font-sign);font-weight:900;color:#15170f;line-height:1;white-space:nowrap}
   .den{font-family:var(--font-sign);font-weight:500;color:#23261c;line-height:1;white-space:nowrap}
+  .dnote{display:flex;align-items:baseline;justify-content:center;gap:.28em;font-family:var(--font-sign);font-weight:800;color:#15170f;line-height:1;white-space:nowrap;letter-spacing:0}
+  .dnote .dnote-st{font-weight:900}
   .dcut{position:static;flex:none;display:flex;align-items:baseline;justify-content:center;font-family:var(--font-sign);font-weight:800;color:#15170f;line-height:1.16;text-align:center;white-space:nowrap;letter-spacing:.01em}
   /* 切り離し注記の駅名：4文字分の枠に両端を揃えて置く（2〜3文字は字間を均等に広げ、5文字以上は長体で圧縮） */
   .dcut .cutst{display:inline-flex;flex:none;justify-content:space-between;align-items:baseline;font-weight:900;line-height:1;letter-spacing:0}
@@ -951,6 +953,12 @@ var DESTS = [
   {label:'尺土',                       main:'尺土',     en:'SHAKUDO',             grp:'minami'},
   {label:'高田市',                     main:'高田市',   en:'TAKADA-SHI',          grp:'minami'},
   {label:'富田林',                     main:'富田林',   en:'TONDABAYASHI',        grp:'minami'},
+  /* 橿原神宮前・富田林の併結準急：前面幕は2段表示（橿原神宮前／富田林）、側面幕は行先＋「後部車両は 富田林 行」 */
+  {label:'橿原神宮前・富田林', main:'橿原神宮前・富田林', en:'KASHIHARAJINGŪ-MAE / TONDABAYASHI', grp:'minami', pair:true,
+    frontRows:[{jp:'橿原神宮前', sp:'神宮前', en:'KASHIHARAJINGŪ-MAE'},{jp:'富田林', en:'TONDABAYASHI'}],
+    side:{main:'橿原神宮前', sp:'神宮前', en:'KASHIHARAJINGŪ-MAE', note:['後部車両は','富田林','行']}},
+  {label:'富田林（前部車両は橿原神宮前）', main:'富田林', en:'TONDABAYASHI', grp:'minami', chip:false,
+    note:['前部車両は','橿原神宮前','行']},
   {label:'河内長野',     pre:'河内', main:'長野',     en:'KAWACHI-NAGANO',      grp:'minami'},
   {label:'長野',                       main:'長野',     en:'NAGANO',              grp:'minami'},
   {label:'御所',                       main:'御所',     en:'GOSE',                grp:'minami'},
@@ -1245,6 +1253,8 @@ function esc(s){
     mkFrame('快速急行','大阪阿部野橋',''),
     mkFrame('急行','吉野',''),
     mkFrame('準急','河内長野',''),
+    mkFrame('準急','橿原神宮前・富田林',''),
+    mkFrame('準急','富田林（前部車両は橿原神宮前）',''),
     mkFrame('急行','古市',''),
     mkFrame('ワンマン','王寺',''),
     mkFrame('ワンマン','西田原本',''),
@@ -1354,8 +1364,9 @@ function inkDesc(text, size, weight, family){
 
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
-  /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ） */
-  return 0.395;
+  /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ）。
+     実物写真の実測：側面幕は幕幅の約41%、前面幕は約40% */
+  return state.mode === 'front' ? 0.40 : 0.41;
 }
 
 /* ワンマンの種別ブロックは普通・急行（0.395）より控えめな幅にして、
@@ -1469,35 +1480,41 @@ function wanmanBlockHTML(t,x,y,w,h){
 
 /* 4文字種別の左右反転レイアウト。
    invFirst=false（快速急行）: 左に白の大書き「快速」＋右に白抜き縦書き「急行」
-   invFirst=true（区間急行・区間準急・区間快速）: 左に白抜き縦書き「区間」＋右に白の大書き「急行」など */
+   invFirst=true（区間急行・区間準急・区間快速）: 左に白抜き縦書き「区間」＋右に白の大書き「急行」など。
+   寸法は実物写真（快速急行｜大阪上本町）の実測に合わせる：
+     種別枠 h に対して 大書きの字面高さ 0.685h、白抜き枠 0.68h×0.28h（縦:横＝1:0.412）、
+     左右の余白 約0.095w、大書きと枠のすき間 0.022w。 */
 function splitBlockHTML(t,x,y,w,h,invFirst){
-  var padX = w*0.026;
-  var gap = w*0.038;
-  /* 実物どおり、白抜き枠は細めに抑え、大書きの字は種別枠の縦いっぱいまで高く・太く取る。
-     白抜き枠の上下は大書きの字の上端〜下端に合わせる */
-  var inkH = h*0.735, inkTop = h*0.055;
-  var rap = inkH/0.94;
-  /* 字面の上端は行ボックスの上から 0.075em 下（RSG の ascent 116/ink 86 から） */
-  var inkOffEm = 0.075;
-  var boxH = inkH;                 /* 白抜き枠の上下を大書きの字の上端・下端にぴったり合わせる */
-  var boxW = boxH*0.50;            /* 1:1 の二文字が上下に並ぶ縦長の枠 */
-  var boxTop = inkTop;
+  var padX = w*0.095;
+  var gap = w*0.022;
+  var inkH = h*0.685, inkTop = h*0.080;
+  var boxH = h*0.680, boxTop = h*0.090, boxW = boxH*0.412;
+  var rap = inkH/0.94;              /* 大書きのフォントサイズ（字面は0.94em） */
   var avail = w - padX*2 - gap - boxW;
-  var sx = Math.min(0.95, avail/(2*rap));
-  if(sx < 0.40) sx = 0.40;
+  var sx = avail/(2*rap);
+  if(sx > 0.95) sx = 0.95;
+  if(sx < 0.68){
+    /* 前面幕（2.67:1）など縦長のコマは、形を保ったまま種別ブロック全体を縮めて中央に置く */
+    var k = avail/(0.68*2*rap);
+    if(k < 0.40) k = 0.40;
+    inkH *= k; boxH *= k; boxW *= k; rap *= k;
+    sx = Math.min(0.95, (w - padX*2 - gap - boxW)/(2*rap));
+    boxTop = (h - boxH)/2;
+    inkTop = (h - inkH)/2;
+  }
   var bigW = 2*rap*sx;
   var rowW = bigW + gap + boxW;
   var left = (w - rowW)/2;
-  var top = inkTop - rap*inkOffEm;
-  var vSize = boxH*0.42;   /* 枠の中の二文字は若干縦長（scaleX 0.83）で組む */
-  var vScaleX = 0.83;
-  var vPadTop = boxH*0.004, vPadBot = boxH*0.055;   /* 上の字は枠の上端に合わせ、下は少し余白 */
+  var top = inkTop - rap*0.075;     /* 字面上端が inkTop に来るよう行ボックスを合わせる */
+  var vSize = boxH*0.44;            /* 枠の中の二文字は縦長気味（scaleX 0.82） */
+  var vScaleX = 0.82;
+  var vPadTop = boxH*0.004, vPadBot = boxH*0.055;
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
   var bigLeft = invFirst ? left + boxW + gap : left;
   var en = t.en || 'RAPID EXP.';
   /* 英語は種別ブロック全体の真ん中に置く（白抜き枠側に寄せない） */
-  var enSize = Math.min(h*0.155, (w*0.86)/(en.length*0.60));
+  var enSize = Math.min(h*0.160, (w*0.86)/(en.length*0.60));
   var enNat = en.length*enSize*0.60;
   var enLs = 0;
   if(enNat < w*0.86 && en.length>1) enLs = Math.min(enSize*0.22, (w*0.86-enNat)/(en.length-1));
@@ -1509,7 +1526,7 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
 
   return '<div class="tblock rapid" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+t.c+';">'+
     boxHTML + bigHTML +
-    '<div class="ten" style="left:0;width:100%;text-align:center;bottom:'+(h*0.015).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
+    '<div class="ten" style="left:0;width:100%;text-align:center;bottom:'+(h*0.012).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
   '</div>';
 }
 
@@ -1591,6 +1608,50 @@ function cutNoteHTML(f, dw, H){
     '<span style="margin-left:'+gapPx.toFixed(2)+'px">まで</span></div>';
 }
 
+/* 前面幕の2段行先（橿原神宮前／富田林）：実物写真の寸法に合わせる。
+   右側の行先欄を2段に分け、各段に日本語＋英語（英語は直下）を置く。 */
+function frontTwoRowHTML(d,x,y,w,h,H,maru){
+  var FAM = maru ? FONT_MARU : null;
+  var W_MAIN = maru ? MARU_W : 900;
+  var W_EN = 500;
+  var famStyle = maru ? ('font-family:'+CSS_MARU+';font-weight:'+MARU_W+MARU_FS+';') : '';
+  var rows = d.frontRows || [];
+  var s = H*0.265;             /* 行き先の大書き（字面 0.245H） */
+  var tailR = 0.74;
+  var e = H*0.080;             /* 英語 */
+  var yInk = [0.130, 0.545];
+  var parts = [];
+  for(var r=0; r<rows.length; r++){
+    var row = rows[r];
+    var jp = row.jp || '';
+    var sp = row.sp || '';
+    var head = jp, tail = '';
+    if(sp && jp.length > sp.length && jp.slice(-sp.length) === sp){ head = jp.slice(0,-sp.length); tail = sp; }
+    var nch = head.length + (tail ? tail.length : 0);
+    var mainW = measureText(head, s, W_MAIN, 0, FAM) + (tail ? s*0.02 + measureText(tail, s*tailR, W_MAIN, 0, FAM) : 0);
+    var availW = w*0.965;
+    var scaleX = Math.min(1, availW/Math.max(1,mainW));
+    var ls = 0;
+    if(scaleX >= 1){
+      var targetW = w*0.90;
+      var gaps = Math.max(0, nch-1);
+      if(gaps > 0 && mainW < targetW) ls = Math.min(s*1.25, (targetW - mainW)/gaps);
+    }
+    var rowW = (mainW + ls*Math.max(0,nch-1))*scaleX;
+    var left = x + Math.max(0,(w - rowW)/2);
+    var lineTop = yInk[r]*H - s*0.075;
+    var spHTML = tail ? '<span style="font-size:'+(s*tailR).toFixed(2)+'px;letter-spacing:'+(ls*0.45).toFixed(2)+'px;margin-left:'+(s*0.02 + ls*0.35).toFixed(2)+'px">'+esc(tail)+'</span>' : '';
+    parts.push('<div class="dmain" style="position:absolute;left:'+left.toFixed(2)+'px;top:'+lineTop.toFixed(2)+'px;font-size:'+s.toFixed(2)+'px;line-height:1;white-space:nowrap;letter-spacing:'+ls.toFixed(2)+'px;margin-right:'+(-ls).toFixed(2)+'px;'+famStyle+'transform:scaleX('+scaleX.toFixed(3)+');transform-origin:0 0">'+esc(head)+spHTML+'</div>');
+    var en = row.en || '';
+    var enNat = measureText(en, 1, W_EN, 0, FAM) || 1;
+    var enSize = Math.min(e, (w*0.94)/enNat);
+    var enLs = enSize*0.04;
+    var enTop = yInk[r]*H + s*0.94 + H*0.016;
+    parts.push('<div class="den" style="position:absolute;left:'+x.toFixed(2)+'px;top:'+enTop.toFixed(2)+'px;width:'+w.toFixed(2)+'px;text-align:center;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;'+famStyle+'">'+esc(en)+'</div>');
+  }
+  return parts.join('');
+}
+
 function destHTML(f,x,y,w,h,H,cut,maru,metro){
   /* 阪神の快急は行き先（日本語・英語）も「快急」と同じ丸ゴシック・同じ太さで組む。
      大阪メトロの行先も丸ゴシックで組む */
@@ -1600,8 +1661,15 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
   var W_PRE  = maru ? MARU_W : 800;
   var W_EN   = 500;
   var famStyle = maru ? ('font-family:'+CSS_MARU+';font-weight:'+MARU_W+MARU_FS+';') : '';
-  var d = f.dest;
-  if(!d) return '';
+  var fdest = f.dest;
+  if(!fdest) return '';
+  /* 前面幕の併結準急（橿原神宮前・富田林）は2段表示 */
+  if(state.mode === 'front' && fdest.frontRows) return frontTwoRowHTML(fdest,x,y,w,h,H,maru);
+  var d = fdest;
+  if(fdest.frontRows && fdest.side){
+    d = {label:fdest.label, main:fdest.side.main, sp:fdest.side.sp, en:fdest.side.en, grp:fdest.grp, note:fdest.side.note};
+  }
+  var noteLine = (state.mode !== 'front' && d.note) ? d.note : null;
   var pre = d.pre || '', main = d.main || '', en = d.en || '';
   /* 冠称「大和」は「大阪」と同じく小さく組む（大和西大寺・大和八木など） */
   if(!pre && main.indexOf('大和') === 0 && main.length > 2){ pre = '大和'; main = main.slice(2); }
@@ -1626,6 +1694,7 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
   var twoChar = !pre && !tail && main.length === 2;
   var TWO_GAP = 0.65; /* 2文字の字間（em） */
   var cap = cut ? H*0.62 : H*0.70;
+  if(noteLine) cap = H*0.50;   /* 側面幕の注記（後部車両は 富田林 行）を下に収める */
   if(twoChar) cap = Math.min(cap, dw*0.86/(2 + TWO_GAP));
   var preR = (pre === '大阪' || pre === '大和') ? 0.78 : 0.56;   /* 冠称の大和は大阪と同じ寸法 */
   var gapEm = 0.05, baseLsEm = -0.06;
@@ -1659,7 +1728,7 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
   var preGap = s*gapEm;
 
   var enNat1 = measureText(en,1,500,0,FAM) || 1;
-  var enSize = Math.min(H*0.145, dw/enNat1);
+  var enSize = Math.min(noteLine ? H*0.105 : H*0.145, dw/enNat1);
   if(enSize < H*0.05) enSize = H*0.05;
   var enLs = enSize*0.035;
   if(main.length <= 2 && en.length > 1){
@@ -1668,7 +1737,8 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
   }
   /* 英語の J や g の下の飛び出しが幕の下端で切れないよう、全体の高さに収める */
   var gapJpEn = H*0.018;
-  var needH = s*1.02 + gapJpEn + enSize*1.34;
+  var noteH = noteLine ? (H*0.030 + H*0.115*1.18) : 0;
+  var needH = s*1.02 + gapJpEn + enSize*1.34 + noteH;
   var availH = h*0.965;
   if(needH > availH){
     var kf = availH/needH;
@@ -1677,6 +1747,13 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
   }
 
   var cutHTML = cut ? cutNoteHTML(f, dw, H) : '';
+  var noteHTML = '';
+  if(noteLine){
+    noteHTML = '<div class="dnote" style="font-size:'+(H*0.112).toFixed(2)+'px;margin-top:'+(H*0.026).toFixed(2)+'px">'+
+      '<span>'+esc(noteLine[0])+'</span>'+
+      '<span class="dnote-st" style="font-size:'+(H*0.112*1.26).toFixed(2)+'px">'+esc(noteLine[1])+'</span>'+
+      '<span>'+esc(noteLine[2])+'</span></div>';
+  }
 
   /* 大小混在の組版（天神橋筋六丁目）：大書きを基準に、小書きは上下中央に置く */
   var partsHTML = '';
@@ -1717,6 +1794,7 @@ function destHTML(f,x,y,w,h,H,cut,maru,metro){
     '</div>'+
     '<div class="den" style="font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px;margin-top:'+(H*(parts?0.036:0.018)).toFixed(2)+'px;'+famStyle+'">'+esc(en)+'</div>'+
     cutHTML+
+    noteHTML+
   '</div>';
 }
 
@@ -1786,9 +1864,9 @@ var rolls = {
   busy:false
 };
 
-/* 前面幕も側面幕と同じ大きさ（同じ縦横比）で見せる */
+/* 実物の縦横比：側面幕 4:1、前面幕 2.67:1 */
 function currentAR(){
-  return 3.55;
+  return state.mode === 'front' ? 2.67 : 4;
 }
 function winSize(){
   var w = winEl.clientWidth;
@@ -2014,6 +2092,7 @@ function buildDestChips(){
   wrap.innerHTML = '';
   var lastGrp = '';
   DESTS.forEach(function(d){
+    if(d.chip === false) return;
     if(d.grp !== lastGrp){
       lastGrp = d.grp;
       var g = document.createElement('div');
@@ -2119,8 +2198,8 @@ function updateModeHint(){
   var el = document.getElementById('modeHint');
   if(!el) return;
   el.textContent = (state.mode === 'side')
-    ? '側面幕：横長の1枚幕。「この車両 ○○まで」の切り離し注記を出せます。'
-    : '前面幕：幕は側面幕と同じ大きさ。周りは近鉄8000系風（マルーン＋シルキーホワイトのツートン）。切り離し注記はありません。';
+    ? '側面幕：横長の1枚幕（実物 4:1）。「この車両 ○○まで」の切り離し注記を出せます。'
+    : '前面幕：実物 2.67:1 の縦長の幕。周りは近鉄8000系風（マルーン＋シルキーホワイトのツートン）。切り離し注記はありません。';
 }
 
 function setMode(mode){
