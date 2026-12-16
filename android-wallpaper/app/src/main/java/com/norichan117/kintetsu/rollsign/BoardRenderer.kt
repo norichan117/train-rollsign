@@ -171,10 +171,22 @@ class BoardRenderer(context: Context) {
 
     /* ---------------- ガラス・蛍光灯 ---------------- */
 
-    fun drawGlass(canvas: Canvas, lay: BoardLayout, aging: Int, lamp: Float) {
+    fun drawGlass(canvas: Canvas, lay: BoardLayout, aging: Int, lamp: Float, veil: Float = 0f) {
         val win = lay.win
         val w = win.width()
         val h = win.height()
+
+        /* 点灯前・点灯途中の暗さ（フィルムの裏の蛍光灯がまだ点いていない状態） */
+        if (veil > 0f) {
+            fill.reset()
+            fill.shader = RadialGradient(
+                win.left + w * 0.5f, win.top + h * 0.46f, max(w, h) * 0.72f,
+                intArrayOf(((0.42f * veil * 255).toInt() shl 24) or 0x001A2016, ((0.86f * veil * 255).toInt() shl 24) or 0x000E120C),
+                floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(win, fill)
+            fill.shader = null
+        }
 
         /* 蛍光灯の暖かい光だまり（幕の中央がほんのり浮く） */
         if (lamp > 0f) {
@@ -245,7 +257,7 @@ class BoardRenderer(context: Context) {
         drawBoardBackground(canvas, w, h, aging, dark)
 
         if (frame.type.plain) {
-            drawPlain(canvas, w, h, frame, aging)
+            drawPlain(canvas, w, h, frame)
         } else if (frame.keihanna) {
             drawOnlyDestination(canvas, w, h, frame, aging)
         } else {
@@ -427,7 +439,7 @@ class BoardRenderer(context: Context) {
     }
 
     /* 回送・試運転：種別枠なしで中央に大きく */
-    private fun drawPlain(canvas: Canvas, w: Float, h: Float, frame: BoardFrame, aging: Int) {
+    private fun drawPlain(canvas: Canvas, w: Float, h: Float, frame: BoardFrame) {
         val t = frame.type
         val color = if (frame.keihanna) 0xFFFBFAF4.toInt() else 0xFF1B1D17.toInt()
         val size = h * 0.70f

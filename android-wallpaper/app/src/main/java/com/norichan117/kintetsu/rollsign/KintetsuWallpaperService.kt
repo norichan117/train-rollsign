@@ -46,6 +46,11 @@ class KintetsuWallpaperService : WallpaperService() {
         private var bouncing = false
         private var bounceStart = 0L
 
+        /* 蛍光灯の点灯演出（幕が現れたとき、グロー球がチカチカして点く） */
+        private var lampStrikeStart = 0L
+        private var lampStriking = false
+        private var lastHiddenAt = 0L
+
         private val prefs: SharedPreferences by lazy {
             appContext.getSharedPreferences(WallpaperPrefs.NAME, Context.MODE_PRIVATE)
         }
@@ -82,8 +87,19 @@ class KintetsuWallpaperService : WallpaperService() {
                 rebuildPool()
                 val cur = current
                 if (cur == null || pool.none { it == cur }) current = pool.firstOrNull() ?: fallbackFrame()
+                val now = SystemClock.uptimeMillis()
+                /* しばらく待ち受けを見ていなかったときだけ、蛍光灯が点く演出から始める */
+                if (lastHiddenAt == 0L || now - lastHiddenAt > LAMP_RESTART_GAP_MS) {
+                    lampStriking = true
+                    lampStrikeStart = now
+                    choreographer.postFrameCallback(this)
+                } else {
+                    lampStriking = false
+                }
                 draw()
                 scheduleNext()
+            } else {
+                lastHiddenAt = SystemClock.uptimeMillis()
             }
         }
 
@@ -223,6 +239,11 @@ class KintetsuWallpaperService : WallpaperService() {
         override fun doFrame(frameTimeNanos: Long) {
             if (!visible) return
             val now = SystemClock.uptimeMillis()
+            var struck = false
+            if (lampStriking && now - lampStrikeStart >= LAMP_STRIKE_MS) {
+                lampStriking = false
+                struck = true
+            }
             if (rolling && now - rollStart >= rollMs()) {
                 rolling = false
                 current = pending ?: current
@@ -237,10 +258,26 @@ class KintetsuWallpaperService : WallpaperService() {
                 return
             }
             draw()
-            if (rolling || bouncing) choreographer.postFrameCallback(this)
+            if (rolling || bouncing || lampStriking) choreographer.postFrameCallback(this)
+            if (struck) scheduleNext()
         }
 
         private fun rollMs(): Long = 430L
+
+        /* グロー球式蛍光灯の点灯：チカッ → 間 → チカチカッ → ボワッと安定（CSSの keyframes と同じ形） */
+        private fun lampVeil(p: Float): Float {
+            val pos = floatArrayOf(0f, 0.03f, 0.07f, 0.11f, 0.14f, 0.33f, 0.38f, 0.42f, 0.46f, 0.50f,
+                0.54f, 0.59f, 0.65f, 0.73f, 0.83f, 1f)
+            val val_ = floatArrayOf(1f, 0.06f, 1f, 0.5f, 1f, 1f, 0.28f, 1f, 0.15f, 0.92f,
+                0.08f, 0.66f, 0.05f, 0.42f, 0.02f, 0f)
+            for (i in 1 until pos.size) {
+                if (p <= pos[i]) {
+                    val t = (p - pos[i - 1]) / (pos[i] - pos[i - 1])
+                    return val_[i - 1] + (val_[i] - val_[i - 1]) * t
+                }
+            }
+            return 0f
+        }
 
         private fun mechEase(p: Float): Float {
             val a = 0.10f
@@ -307,16 +344,25 @@ class KintetsuWallpaperService : WallpaperService() {
             }
             c.restore()
 
-            val lamp = when (aging) {
+            var lamp = when (aging) {
                 Aging.AGED -> 0.60f
                 Aging.VINTAGE -> 0.75f
                 else -> 0.38f
             }
-            renderer.drawGlass(c, lay, aging, lamp)
+            var veil = 0f
+            if (lampStriking) {
+                val p = ((now - lampStrikeStart).toFloat() / LAMP_STRIKE_MS).coerceIn(0f, 1f)
+                veil = lampVeil(p)
+                lamp *= (1f - veil)
+            }
+            renderer.drawGlass(c, lay, aging, lamp, veil)
         }
     }
 
     companion object {
         private const val BOUNCE_MS = 160L
+        private const val LAMP_STRIKE_MS = 1350L
+        /* これ以上見ていなかったときだけ点灯演出（ちょっとアプリを開いた程度では光り直さない） */
+        private const val LAMP_RESTART_GAP_MS = 60_000L
     }
 }
