@@ -96,9 +96,9 @@
       0 2px 0 rgba(255,255,255,.42) inset,
       0 -12px 28px rgba(0,0,0,.18) inset;
   }
-  /* 実物の幕窓：側面幕 64cm×16cm 相当の 4:1、前面幕 64cm×24cm 相当の 2.67:1 */
-  .carbody.side{--ar:4}
-  .carbody.front{--ar:2.67}
+  .carbody.side{--ar:3.55}
+  /* 前面幕も側面幕と同じ大きさ（3.55:1）で見せる */
+  .carbody.front{--ar:3.55}
   .carbody::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.16), inset 0 0 60px rgba(0,0,0,.06);
@@ -1364,9 +1364,8 @@ function inkDesc(text, size, weight, family){
 
 /* ---------------- frame layout ---------------- */
 function blockFrac(t){
-  /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ）。
-     実物写真の実測：側面幕は幕幅の約41%、前面幕は約40% */
-  return state.mode === 'front' ? 0.40 : 0.41;
+  /* 種別枠は文字数や白抜きの有無にかかわらず同じ横幅（二文字種別と完全に同じ） */
+  return 0.395;
 }
 
 /* ワンマンの種別ブロックは普通・急行（0.395）より控えめな幅にして、
@@ -1481,40 +1480,35 @@ function wanmanBlockHTML(t,x,y,w,h){
 /* 4文字種別の左右反転レイアウト。
    invFirst=false（快速急行）: 左に白の大書き「快速」＋右に白抜き縦書き「急行」
    invFirst=true（区間急行・区間準急・区間快速）: 左に白抜き縦書き「区間」＋右に白の大書き「急行」など。
-   寸法は実物写真（快速急行｜大阪上本町）の実測に合わせる：
-     種別枠 h に対して 大書きの字面高さ 0.685h、白抜き枠 0.68h×0.28h（縦:横＝1:0.412）、
-     左右の余白 約0.095w、大書きと枠のすき間 0.022w。 */
+   白抜き枠の右横だけは、枠が種別枠の右端にべったり付かないよう少し余白を足す（大書きの大きさは元のまま）。 */
 function splitBlockHTML(t,x,y,w,h,invFirst){
-  var padX = w*0.095;
-  var gap = w*0.022;
-  var inkH = h*0.685, inkTop = h*0.080;
-  var boxH = h*0.680, boxTop = h*0.090, boxW = boxH*0.412;
-  var rap = inkH/0.94;              /* 大書きのフォントサイズ（字面は0.94em） */
-  var avail = w - padX*2 - gap - boxW;
-  var sx = avail/(2*rap);
-  if(sx > 0.95) sx = 0.95;
-  if(sx < 0.68){
-    /* 前面幕（2.67:1）など縦長のコマは、形を保ったまま種別ブロック全体を縮めて中央に置く */
-    var k = avail/(0.68*2*rap);
-    if(k < 0.40) k = 0.40;
-    inkH *= k; boxH *= k; boxW *= k; rap *= k;
-    sx = Math.min(0.95, (w - padX*2 - gap - boxW)/(2*rap));
-    boxTop = (h - boxH)/2;
-    inkTop = (h - inkH)/2;
-  }
+  var padX = w*0.026;
+  var padR = padX + w*0.022;       /* 右横の余白（白抜き枠側）。左の余白 padX にこのぶんを足して広げる */
+  var gap = w*0.038;
+  /* 実物どおり、白抜き枠は細めに抑え、大書きの字は種別枠の縦いっぱいまで高く・太く取る。
+     白抜き枠の上下は大書きの字の上端〜下端に合わせる */
+  var inkH = h*0.735, inkTop = h*0.055;
+  var rap = inkH/0.94;
+  /* 字面の上端は行ボックスの上から 0.075em 下（RSG の ascent 116/ink 86 から） */
+  var inkOffEm = 0.075;
+  var boxH = inkH;                 /* 白抜き枠の上下を大書きの字の上端・下端にぴったり合わせる */
+  var boxW = boxH*0.50;            /* 1:1 の二文字が上下に並ぶ縦長の枠 */
+  var boxTop = inkTop;
+  var avail = w - padX - padR - gap - boxW;
+  var sx = Math.min(0.95, avail/(2*rap));
+  if(sx < 0.40) sx = 0.40;
   var bigW = 2*rap*sx;
-  var rowW = bigW + gap + boxW;
-  var left = (w - rowW)/2;
-  var top = inkTop - rap*0.075;     /* 字面上端が inkTop に来るよう行ボックスを合わせる */
-  var vSize = boxH*0.44;            /* 枠の中の二文字は縦長気味（scaleX 0.82） */
-  var vScaleX = 0.82;
-  var vPadTop = boxH*0.004, vPadBot = boxH*0.055;
+  var left = padX;
+  var top = inkTop - rap*inkOffEm;
+  var vSize = boxH*0.42;   /* 枠の中の二文字は若干縦長（scaleX 0.83）で組む */
+  var vScaleX = 0.83;
+  var vPadTop = boxH*0.004, vPadBot = boxH*0.055;   /* 上の字は枠の上端に合わせ、下は少し余白 */
   var head = t.jp.slice(0,2), tail = t.jp.slice(2);
   var boxLeft = invFirst ? left : left + bigW + gap;
   var bigLeft = invFirst ? left + boxW + gap : left;
   var en = t.en || 'RAPID EXP.';
   /* 英語は種別ブロック全体の真ん中に置く（白抜き枠側に寄せない） */
-  var enSize = Math.min(h*0.160, (w*0.86)/(en.length*0.60));
+  var enSize = Math.min(h*0.155, (w*0.86)/(en.length*0.60));
   var enNat = en.length*enSize*0.60;
   var enLs = 0;
   if(enNat < w*0.86 && en.length>1) enLs = Math.min(enSize*0.22, (w*0.86-enNat)/(en.length-1));
@@ -1526,7 +1520,7 @@ function splitBlockHTML(t,x,y,w,h,invFirst){
 
   return '<div class="tblock rapid" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;width:'+w.toFixed(2)+'px;height:'+h.toFixed(2)+'px;background:'+t.c+';">'+
     boxHTML + bigHTML +
-    '<div class="ten" style="left:0;width:100%;text-align:center;bottom:'+(h*0.012).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
+    '<div class="ten" style="left:0;width:100%;text-align:center;bottom:'+(h*0.015).toFixed(2)+'px;font-size:'+enSize.toFixed(2)+'px;letter-spacing:'+enLs.toFixed(2)+'px;text-indent:'+enLs.toFixed(2)+'px">'+esc(en)+'</div>'+
   '</div>';
 }
 
@@ -1864,9 +1858,9 @@ var rolls = {
   busy:false
 };
 
-/* 実物の縦横比：側面幕 4:1、前面幕 2.67:1 */
+/* 前面幕も側面幕と同じ大きさ（同じ縦横比）で見せる */
 function currentAR(){
-  return state.mode === 'front' ? 2.67 : 4;
+  return 3.55;
 }
 function winSize(){
   var w = winEl.clientWidth;
@@ -2198,8 +2192,8 @@ function updateModeHint(){
   var el = document.getElementById('modeHint');
   if(!el) return;
   el.textContent = (state.mode === 'side')
-    ? '側面幕：横長の1枚幕（実物 4:1）。「この車両 ○○まで」の切り離し注記を出せます。'
-    : '前面幕：実物 2.67:1 の縦長の幕。周りは近鉄8000系風（マルーン＋シルキーホワイトのツートン）。切り離し注記はありません。';
+    ? '側面幕：横長の1枚幕。「この車両 ○○まで」の切り離し注記を出せます。'
+    : '前面幕：幕は側面幕と同じ大きさ。周りは近鉄8000系風（マルーン＋シルキーホワイトのツートン）。切り離し注記はありません。';
 }
 
 function setMode(mode){

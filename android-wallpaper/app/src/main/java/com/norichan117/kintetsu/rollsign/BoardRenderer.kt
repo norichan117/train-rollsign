@@ -56,7 +56,7 @@ class BoardRenderer(context: Context) {
         val INK_EN_AGED = 0xFF242720.toInt()
         val WHITE_BOARD = 0xFFFFFFFF.toInt()
         val WANMAN_GREEN = 0xFF006352.toInt()
-        const val AR = 4.0f
+        const val AR = 3.55f
     }
 
     /* ---------------- 画面上の配置 ---------------- */
@@ -343,53 +343,42 @@ class BoardRenderer(context: Context) {
     }
 
     /* 4文字種別（快速急行・区間急行など）：白の大書き＋白抜きの縦2文字。
-       寸法は実物写真（快速急行｜大阪上本町）の実測に合わせる：
-       大書き字面高さ 0.685h、白抜き枠 0.68h×0.28h（縦:横＝1:0.412）、左右余白 0.095w、すき間 0.022w。 */
+       白抜き枠の右横だけは、枠が種別枠の右端にべったり付かないよう少し余白を足す（大書きの大きさは元のまま）。 */
     private fun drawSplitBlock(canvas: Canvas, t: KintetsuData.ServiceType, w: Float, h: Float, invFirst: Boolean) {
         fill.reset()
         fill.color = t.color
         canvas.drawRect(0f, 0f, w, h, fill)
 
-        val padX = w * 0.095f
-        val gap = w * 0.022f
-        var inkH = h * 0.685f
-        var inkTop = h * 0.080f
-        val boxH0 = h * 0.680f
-        var boxTop = h * 0.090f
-        var boxW = boxH0 * 0.412f
-        var boxH = boxH0
-        var rap = inkH / 0.94f
-        val avail = w - padX * 2f - gap - boxW
-        var sx = avail / (2f * rap)
-        if (sx > 0.95f) sx = 0.95f
-        if (sx < 0.68f) {
-            var k = avail / (0.68f * 2f * rap)
-            if (k < 0.40f) k = 0.40f
-            inkH *= k; boxH *= k; boxW *= k; rap *= k
-            sx = min(0.95f, (w - padX * 2f - gap - boxW) / (2f * rap))
-            boxTop = (h - boxH) / 2f
-            inkTop = (h - inkH) / 2f
-        }
+        val padX = w * 0.026f
+        val padR = padX + w * 0.022f   /* 右横の余白（白抜き枠側）。左の余白 padX にこのぶんを足して広げる */
+        val gap = w * 0.038f
+        val inkH = h * 0.735f
+        val inkTop = h * 0.055f
+        val rap = inkH / 0.94f
+        val boxH = inkH
+        val boxW = boxH * 0.50f
+        val avail = w - padX - padR - gap - boxW
+        var sx = min(0.95f, avail / (2f * rap))
+        if (sx < 0.40f) sx = 0.40f
         val bigW = 2f * rap * sx
-        val rowW = bigW + gap + boxW
-        val left = (w - rowW) / 2f
+        val left = padX
 
         val boxLeft = if (invFirst) left else left + bigW + gap
         val bigLeft = if (invFirst) left + boxW + gap else left
 
         /* 白抜きの枠 */
         fill.color = WHITE_BOARD
-        canvas.drawRect(boxLeft, boxTop, boxLeft + boxW, boxTop + boxH, fill)
+        canvas.drawRect(boxLeft, inkTop, boxLeft + boxW, inkTop + boxH, fill)
 
         val boxChars = if (invFirst) t.jp.substring(0, 2) else t.jp.substring(2, 4)
-        val vSize = boxH * 0.44f
+        val vSize = boxH * 0.42f
         val vPadTop = boxH * 0.004f
         val vPadBot = boxH * 0.055f
-        val upperTop = boxTop + vPadTop + vSize * 0.03f
-        val lowerBottom = boxTop + boxH - vPadBot
+        val upperTop = inkTop + vPadTop + vSize * 0.03f
+        val lowerBottom = inkTop + boxH - vPadBot
         val cx = boxLeft + boxW / 2f
-        drawCentered(canvas, boxChars.substring(0, 1), true, vSize, t.color, 0f, cx, upperTop + INK_TOP * vSize, 0.82f, 0f)
-        drawCentered(canvas, boxChars.substring(1, 2), true, vSize, t.color, 0f, cx, lowerBottom - INK_BOTTOM * vSize, 0.82f, 0f)
+        drawCentered(canvas, boxChars.substring(0, 1), true, vSize, t.color, 0f, cx, upperTop + INK_TOP * vSize, 0.83f, 0f)
+        drawCentered(canvas, boxChars.substring(1, 2), true, vSize, t.color, 0f, cx, lowerBottom - INK_BOTTOM * vSize, 0.83f, 0f)
 
         /* 大書き（左寄せ） */
         val big = if (invFirst) t.jp.substring(2, 4) else t.jp.substring(0, 2)
@@ -398,7 +387,7 @@ class BoardRenderer(context: Context) {
 
         val en = t.en
         if (en.isNotEmpty()) {
-            val enSize = min(h * 0.160f, (w * 0.86f) / (en.length * 0.60f))
+            val enSize = min(h * 0.155f, (w * 0.86f) / (en.length * 0.60f))
             val nat = en.length * enSize * 0.60f
             var enLs = 0f
             if (nat < w * 0.86f && en.length > 1) enLs = min(enSize * 0.22f, (w * 0.86f - nat) / (en.length - 1))
