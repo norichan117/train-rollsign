@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<title>空港 出発案内（関西国際・羽田）｜パタパタ・行先幕・ブラウン管</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(1100px 620px at 50% -12%,#18222e 0%,#0a0e13 52%,#05070a 100%);
+  color:#e8eef6;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  padding:14px 12px 34px;
+  overflow-x:hidden;
+}
+a{color:#7cc4ff}
+.wrap{max-width:1220px;margin:0 auto}
+
+/* ---------- 上部 ---------- */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(160deg,#1d6fb8,#0d3f6b);box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset;flex:none}
+.brand h1{font-size:15px;margin:0;letter-spacing:.1em;font-weight:800;white-space:nowrap}
+.brand p{margin:1px 0 0;font-size:10px;color:#8497ab;letter-spacing:.12em;white-space:nowrap}
+.modes{display:flex;gap:4px;background:#10151c;border:1px solid #222b36;border-radius:999px;padding:3px}
+.modes button{
+  border:0;background:transparent;color:#9fb0c2;font-family:inherit;font-size:12px;font-weight:800;
+  padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:.02em
+}
+.modes button.on{background:linear-gradient(180deg,#2b6fa8,#1b4f7c);color:#fff;box-shadow:0 1px 6px rgba(30,110,180,.45)}
+.back{margin-left:auto;font-size:11px;color:#9fb0c2;text-decoration:none;border:1px solid #2b3644;border-radius:999px;padding:7px 11px;background:#10151c;white-space:nowrap}
+.back:hover{border-color:#3f5a75;color:#cfe6ff}
+.clockbox{text-align:right;line-height:1.1}
+.clockbox span{font-size:17px;font-weight:800;color:#ffd25e;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.clockbox small{display:block;font-size:9.5px;color:#7e8c9c;letter-spacing:.08em}
+
+/* ---------- 操作 ---------- */
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.selbox{display:flex;flex-direction:column;gap:2px}
+.selbox label{font-size:9.5px;color:#7f8b99;letter-spacing:.1em}
+select#boardSel{
+  background:#141a22;color:#e8eef6;border:1px solid #2b333d;border-radius:9px;padding:8px 10px;
+  font-size:12.5px;font-weight:700;font-family:inherit;max-width:min(58vw,260px)
+}
+.chips{display:flex;gap:4px;background:#10151c;border:1px solid #222b36;border-radius:999px;padding:3px}
+.chips button{border:0;background:transparent;color:#9fb0c2;font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer}
+.chips button.on{background:#24303d;color:#dff0ff}
+.ctl{
+  border:1px solid #2b3644;background:linear-gradient(180deg,#1a222c,#121820);color:#cfdcea;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:9px 12px;border-radius:999px;cursor:pointer;white-space:nowrap
+}
+.ctl:active{transform:translateY(1px)}
+.ctl.on{border-color:#7a5a16;background:linear-gradient(180deg,#3b2c0b,#241a06);color:#ffd66b}
+.ctl.ghost{background:#10151c}
+
+/* ---------- 共通：幕・フラップ ---------- */
+.flapcell{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#1d2026 0%,#101216 48%,#0b0d10 52%,#15181d 100%);
+  color:#f3f2ea;border-radius:2.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.055) inset,0 -1px 3px rgba(0,0,0,.7) inset;
+  padding:1px 3px;line-height:1.12;transform-origin:center center;
+}
+.flapcell::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.82);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.flapcell.flipping{animation:flipA .44s ease-in-out}
+@keyframes flipA{0%{transform:rotateX(0)}45%{transform:rotateX(88deg);filter:brightness(.55)}55%{transform:rotateX(-88deg);filter:brightness(.55)}100%{transform:rotateX(0)}}
+.flapunit{display:inline-flex;gap:2px}
+
+/* ================= モード1 パタパタ（ソラリ式） ================= */
+.caseS{
+  position:relative;border-radius:10px;padding:12px;
+  background:linear-gradient(180deg,#f2ecda 0%,#e2dbc5 3%,#cfc8b1 44%,#c4bda5 57%,#dbd4be 91%,#bab39a 100%);
+  box-shadow:0 22px 52px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(0,0,0,.16) inset;
+}
+.caseS::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(90,80,55,.03) 1px 2px);opacity:.5}
+.caseS .bolt{position:absolute;width:8px;height:8px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 34% 30%,#fbf8ee,#c4bda6 52%,#8b846e 100%);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.caseS .bolt.b1{left:5px;top:5px}.caseS .bolt.b2{right:5px;top:5px}.caseS .bolt.b3{left:5px;bottom:5px}.caseS .bolt.b4{right:5px;bottom:5px}
+.hdS{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 6px 9px;border-bottom:2px solid rgba(60,52,36,.35);margin-bottom:6px}
+.apl{font-size:clamp(13px,1.9vw,21px);font-weight:900;color:#2a2417;letter-spacing:.06em;line-height:1.1}
+.apl2{font-size:clamp(8.5px,1.05vw,11px);font-weight:800;color:#6b6047;letter-spacing:.24em;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(58vw,520px)}
+.clkS{display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,#191c21,#0a0c0f);border-radius:6px;
+  padding:5px 8px;box-shadow:0 0 0 2px #2e2b22,0 4px 10px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.07) inset}
+.clkS .flapcell{font-size:clamp(15px,2.4vw,29px);min-width:1.02em;padding:2px 4px;color:#ffe9a8;
+  background:linear-gradient(180deg,#26292f 0%,#14171b 48%,#0e1114 52%,#1b1e23 100%);box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.07) inset}
+.clkS .colon{font-size:clamp(13px,1.9vw,23px);font-weight:900;color:#f2e3b0;padding:0 1px;align-self:center;margin-bottom:.18em;text-shadow:0 0 8px rgba(255,220,140,.35)}
+.colsS{display:grid;grid-template-columns:14% 14% 12.5% 1fr 12%;gap:6px;padding:0 8px 6px;font-size:clamp(8.5px,1.02vw,10.5px);font-weight:800;color:#6f6449;letter-spacing:.14em}
+.colsS span{display:flex;align-items:baseline;gap:5px;white-space:nowrap;overflow:hidden}
+.colsS em{font-style:normal;font-size:.82em;color:#8d8064;letter-spacing:.12em;font-weight:700}
+.rowsS{display:flex;flex-direction:column;gap:5px;background:#0a0b0d;border-radius:4px;padding:6px 6px 7px;box-shadow:0 0 0 1px rgba(60,52,36,.5),0 2px 8px rgba(0,0,0,.5) inset}
+.rowS{
+  display:grid;grid-template-columns:14% 14% 12.5% 1fr 12%;gap:6px;align-items:center;
+  padding:8px 3px;border-radius:3px;min-width:0;position:relative
+}
+.rowS+.rowS{border-top:1px solid #1c2026}
+.rowS.lead{background:linear-gradient(90deg,rgba(255,214,90,.10),rgba(255,214,90,.01) 60%,transparent);box-shadow:inset 2px 0 0 #ffd15a}
+.c-flt{display:flex;align-items:center;gap:1.5px;min-width:0}
+.c-flt .flapcell{font-size:clamp(10px,1.42vw,17px);padding:2px 3px}
+.c-al{min-width:0;line-height:1.15}
+.c-al b{display:block;font-size:clamp(9px,1.12vw,12.5px);font-weight:800;color:#eef3fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-al small{display:block;font-size:clamp(7.5px,.82vw,9.5px);color:#8b9aab;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-tm{display:flex;align-items:center;gap:1px}
+.c-tm .flapcell{font-size:clamp(12px,1.85vw,23px);min-width:1.02em;padding:2px 3px;color:#fff6d8}
+.c-tm .colon{font-weight:900;color:#c9cdd4;font-size:clamp(10px,1.4vw,17px);margin-bottom:.1em}
+.c-dest{min-width:0;display:flex;flex-direction:column;gap:1px}
+.c-dest .dj{font-size:clamp(15px,2.5vw,33px);font-weight:900;letter-spacing:.05em;color:#fff;line-height:1.06;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-dest .dj.len5{font-size:clamp(13px,2.1vw,27px)}
+.c-dest .dj.len7{font-size:clamp(11px,1.75vw,22px)}
+.c-dest .de{font-size:clamp(8px,1.02vw,11px);color:#9fb0c2;letter-spacing:.09em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.c-rm{text-align:right;font-size:clamp(8.5px,1.02vw,11px);font-weight:800;color:#ffd15a;letter-spacing:.04em;line-height:1.2}
+.c-rm.boarding{color:#7ef0a8}.c-rm.soon{color:#ff9d6b}
+.rowS.dom .c-flt .flapcell{color:#dbe9ff}
+@media (max-width:620px){
+  .colsS{display:none}
+  .rowS{
+    grid-template-columns:auto auto 1fr auto;
+    grid-template-areas:"tm fl . rm" "d d d al";
+    column-gap:12px;row-gap:3px;padding:9px 5px;align-items:center
+  }
+  .c-tm{grid-area:tm;justify-self:start}
+  .c-flt{grid-area:fl;justify-self:start}
+  .c-dest{grid-area:d;flex-direction:row;align-items:baseline;gap:7px;min-width:0}
+  .c-al{grid-area:al;text-align:right;min-width:0}
+  .c-al b{font-size:10px}
+  .c-al small{display:none}
+  .c-rm{grid-area:rm;justify-self:end}
+  .c-tm .flapcell{font-size:16px}
+  .c-flt .flapcell{font-size:12.5px}
+  .c-dest .dj{font-size:20px}
+  .c-dest .dj.len5{font-size:17px}
+  .c-dest .dj.len7{font-size:14.5px}
+  .c-dest .de{font-size:8px}
+  .c-rm{font-size:9px}
+}
+
+/* ================= モード2 近鉄式 行先幕 ================= */
+.caseR{
+  position:relative;border-radius:8px;padding:14px 14px 16px;
+  background:linear-gradient(180deg,#efe9d6 0%,#ded7c0 4%,#c9c2ab 46%,#bdb69f 58%,#d6cfb9 92%,#b3ac93 100%);
+  box-shadow:0 24px 56px rgba(0,0,0,.72),0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.14) inset;
+}
+.caseR .bolt{position:absolute;width:9px;height:9px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 34% 30%,#fbf8ee,#c4bda6 52%,#8b846e 100%);box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.caseR .bolt.b1{left:5px;top:5px}.caseR .bolt.b2{right:5px;top:5px}.caseR .bolt.b3{left:5px;bottom:9px}.caseR .bolt.b4{right:5px;bottom:9px}
+.lampR{position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:5;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,250,225,.55),rgba(255,250,225,0) 62%);
+  opacity:0;mix-blend-mode:screen}
+.lampR.strike{animation:lampStrike 2.4s ease-out}
+@keyframes lampStrike{
+  0%{opacity:0}6%{opacity:.75}9%{opacity:.05}13%{opacity:.62}17%{opacity:.08}22%{opacity:.5}30%{opacity:.2}
+  42%{opacity:.85}55%{opacity:.45}70%{opacity:.72}100%{opacity:.28}
+}
+.lampTube{position:absolute;left:16px;right:16px;top:7px;height:5px;border-radius:3px;z-index:3;
+  background:linear-gradient(180deg,#fffdf2,#e8e2c8 55%,#cfc7ab);box-shadow:0 0 14px rgba(255,248,220,.75),0 0 3px rgba(255,255,255,.9)}
+.lampTube::before,.lampTube::after{content:"";position:absolute;top:-1px;width:6px;height:7px;border-radius:2px;background:#8b846e}
+.lampTube::before{left:-7px}.lampTube::after{right:-7px}
+.rframe{position:relative;z-index:2;padding-top:6px}
+.rsign{background:linear-gradient(180deg,#3a3227,#241f18 8%,#100e0b 60%,#1b1712);border-radius:4px;
+  box-shadow:0 0 0 3px #6d6651,0 0 0 4px #403b2f,0 8px 18px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.6) inset;overflow:hidden}
+.rtop{display:flex;align-items:center;gap:8px;padding:7px 12px;background:linear-gradient(180deg,#241d16,#15110d);border-bottom:1px solid #3a3226}
+.rbadge{font-size:clamp(8.5px,1vw,11px);font-weight:900;letter-spacing:.12em;padding:3px 8px;border-radius:3px;background:#12406b;color:#bfe4ff;white-space:nowrap}
+.rbadge.int{background:#5b1220;color:#ffc9d2}
+.rairport{font-size:clamp(10px,1.3vw,14px);font-weight:800;color:#d8cfb4;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rclock{margin-left:auto;font-size:clamp(12px,1.7vw,19px);font-weight:800;color:#ffd25e;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.rwin{position:relative;height:clamp(150px,17.5vw,222px);overflow:hidden;background:#0a0906}
+.rwin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,0) 1px 5px),
+    radial-gradient(120% 60% at 50% 0%,rgba(255,250,230,.10),rgba(255,250,230,0) 60%),
+    linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 8%,rgba(0,0,0,0) 92%,rgba(0,0,0,.35))}
+.rwin::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 82%,rgba(0,0,0,.6))}
+.rinner{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 16px}
+.rinner.rolling{animation:rollIn .52s cubic-bezier(.4,.02,.3,1)}
+@keyframes rollIn{
+  0%{transform:translateY(18%);filter:blur(3.5px) brightness(.6);opacity:.25}
+  55%{filter:blur(1px) brightness(.9);opacity:.9}
+  100%{transform:translateY(0);filter:none;opacity:1}
+}
+.rdest{min-width:0}
+.rdest .rk{display:block;font-size:clamp(30px,6.4vw,84px);font-weight:900;letter-spacing:.06em;color:#fff8e2;line-height:1.02;
+  text-shadow:0 2px 0 #000,0 0 22px rgba(255,240,200,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdest .rk.len5{font-size:clamp(25px,5.2vw,68px)}
+.rdest .rk.len7{font-size:clamp(19px,4.1vw,52px)}
+.rdest .re{display:block;margin-top:4px;font-size:clamp(10px,1.35vw,16px);font-weight:800;color:#b8c6d6;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta{text-align:right;min-width:0}
+.rmeta .rflt{font-size:clamp(11px,1.5vw,18px);font-weight:900;color:#ffe9a8;letter-spacing:.06em;white-space:nowrap}
+.rmeta .rtime{font-size:clamp(22px,3.6vw,46px);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.05}
+.rmeta .ral{font-size:clamp(8.5px,1.05vw,12px);color:#93a4b6;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw;margin-left:auto}
+.rfoot{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:linear-gradient(180deg,#15110d,#241d16);border-top:1px solid #3a3226;
+  font-size:clamp(8px,.95vw,10.5px);font-weight:800;color:#8b8172;letter-spacing:.26em}
+.rlist{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.rrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 10px;border-radius:3px;
+  background:linear-gradient(180deg,#1a1712,#100e0b);box-shadow:0 0 0 1px #342d23 inset}
+.rrow .t{font-size:clamp(10px,1.3vw,15px);font-weight:900;color:#ffe9a8;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rrow .d{font-size:clamp(10px,1.35vw,16px);font-weight:900;color:#f2f4f7;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .d small{color:#8e9dad;font-size:.72em;letter-spacing:.1em;margin-left:6px;font-weight:700}
+.rrow .f{font-size:clamp(8.5px,1.05vw,12px);font-weight:800;color:#a9b8c8;letter-spacing:.06em;white-space:nowrap}
+
+/* ================= モード3 ブラウン管 ================= */
+.caseC{
+  position:relative;border-radius:16px;padding:clamp(10px,1.6vw,20px);
+  background:linear-gradient(180deg,#3b3f42 0%,#2b2f32 12%,#1e2124 60%,#26292c 100%);
+  box-shadow:0 24px 56px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.12) inset,0 -3px 0 rgba(0,0,0,.5) inset;
+}
+.tube{position:relative;border-radius:12px/14px;overflow:hidden;background:radial-gradient(120% 120% at 50% 40%,#07160e 0%,#04100a 60%,#020805 100%);
+  box-shadow:0 0 0 3px #0a0c0d,0 0 0 5px #464b4f,0 0 30px rgba(0,255,150,.06) inset,0 0 60px rgba(0,0,0,.9) inset}
+.crt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px 6px;
+  font-family:"Courier New",ui-monospace,monospace;color:#7dffb0;letter-spacing:.14em;
+  border-bottom:1px solid rgba(120,255,180,.22);text-shadow:0 0 8px rgba(90,255,150,.55)}
+.crt-head .a{font-size:clamp(10px,1.35vw,15px);font-weight:700}
+.crt-head .c{font-size:clamp(15px,2.2vw,26px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.crt-body{padding:6px 12px 12px;font-family:"Courier New",ui-monospace,monospace;color:#93ffc0;
+  text-shadow:0 0 1px rgba(190,255,210,.95),0 0 7px rgba(80,255,150,.62),0 0 20px rgba(40,210,110,.38);
+  -webkit-font-smoothing:none}
+.crow{display:grid;grid-template-columns:auto auto 1fr auto;gap:clamp(7px,1.3vw,18px);align-items:center;padding:clamp(5px,1vw,11px) 2px;border-bottom:1px dashed rgba(120,255,180,.18);min-width:0}
+.crow:last-child{border-bottom:0}
+.crow .n{font-size:clamp(9px,1.1vw,12px);letter-spacing:.12em;opacity:.75;white-space:nowrap}
+.crow .tm{font-size:clamp(16px,2.6vw,34px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.crow .ds{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+.crow .ds .ja{font-size:clamp(17px,2.8vw,36px);font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ds .ja.len5{font-size:clamp(14px,2.3vw,30px)}
+.crow .ds .ja.len7{font-size:clamp(12px,1.9vw,24px)}
+.crow .ds .en{font-size:clamp(8px,1vw,11.5px);letter-spacing:.16em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;text-transform:uppercase}
+.crow .rt{text-align:right;white-space:nowrap;line-height:1.25}
+.crow .rt .al{font-size:clamp(9.5px,1.25vw,14px);letter-spacing:.06em;margin-right:7px}
+.crow .rt .fl{font-size:clamp(9.5px,1.25vw,14px);letter-spacing:.08em;font-weight:700}
+.crow .rt .st{display:block;margin-top:2px}
+.crow .rt .st{font-size:clamp(8px,.95vw,10.5px);opacity:.8;letter-spacing:.1em}
+.crow.lead{margin:2px 0 4px;padding:clamp(7px,1.3vw,14px) 2px;background:linear-gradient(90deg,rgba(90,255,150,.08),transparent 70%)}
+.crow.sub .tm{font-size:clamp(13px,2.05vw,26px)}
+.crow.sub .ds .ja{font-size:clamp(13px,2vw,25px)}
+.crow.sub .ds .ja.len5{font-size:clamp(12px,1.75vw,21px)}
+.crow.sub .ds .ja.len7{font-size:clamp(10.5px,1.55vw,18px)}
+.crow.sub3 .tm{font-size:clamp(12px,1.8vw,22px)}
+.crow.sub3 .ds .ja{font-size:clamp(12px,1.75vw,21px)}
+.crow.sub3 .ds .ja.len5{font-size:clamp(11px,1.55vw,18px)}
+.crow.sub3 .ds .ja.len7{font-size:clamp(10px,1.35vw,16px)}
+ .burnin{position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;z-index:1;
+  font-family:"Courier New",ui-monospace,monospace;font-size:clamp(34px,8vw,96px);font-weight:700;letter-spacing:.12em;
+  color:rgba(120,255,180,.055);pointer-events:none;white-space:nowrap;overflow:hidden;filter:blur(.4px)}
+.tube{animation:crtFlicker 9s infinite}
+@keyframes crtFlicker{0%,96%{filter:brightness(1)}97%{filter:brightness(1.06)}98%{filter:brightness(.97)}99%{filter:brightness(1.02)}100%{filter:brightness(1)}}
+.dots{position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:12px;
+  background-image:radial-gradient(rgba(0,10,4,.55) 1px,rgba(0,10,4,0) 1.5px);
+  background-size:3px 3px;mix-blend-mode:multiply;opacity:.75}
+.warm{position:absolute;left:0;right:0;height:2px;background:rgba(190,255,215,.9);box-shadow:0 0 16px rgba(120,255,180,.9);z-index:10;opacity:0}
+.tube.warming .warm{animation:warmSweep .9s ease-out}
+@keyframes warmSweep{0%{opacity:.95;top:50%;transform:scaleY(1)}40%{opacity:.7;top:0;transform:scaleY(28)}100%{opacity:0;top:100%;transform:scaleY(1)}}
+@media (max-width:560px){
+  .crow{grid-template-columns:auto 1fr auto;grid-template-areas:"tm ds rt";column-gap:9px;padding:10px 2px}
+  .crow .n{display:none}
+  .crow .tm{grid-area:tm;font-size:15px}
+  .crow .ds{grid-area:ds}
+  .crow .rt{grid-area:rt}
+  .crow .ds .ja{font-size:16px}
+  .crow .ds .ja.len5{font-size:14.5px}
+  .crow .ds .ja.len7{font-size:13px}
+  .crow.lead{padding:13px 2px}
+  .crow.lead .tm{font-size:19px}
+  .crow.lead .ds .ja{font-size:21px}
+  .crow.lead .ds .ja.len5{font-size:18px}
+  .crow.lead .ds .ja.len7{font-size:15px}
+  .crow.sub .tm,.crow.sub3 .tm{font-size:14px}
+  .crow.sub .ds .ja,.crow.sub3 .ds .ja{font-size:15px}
+  .crow .rt .al{display:none}
+  .crow .rt .fl{display:block;font-size:9.5px}
+  .crow .rt .st{font-size:8.5px}
+  .crt-head{padding:8px 10px 5px}
+}
+.scan,.vig{position:absolute;inset:0;pointer-events:none;border-radius:12px}
+.scan{background:repeating-linear-gradient(180deg,rgba(0,0,0,.34) 0 1px,rgba(0,0,0,0) 1px 3px);opacity:.5;z-index:7}
+.vig{background:radial-gradient(120% 100% at 50% 46%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%);z-index:8}
+.tube::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;
+  background:linear-gradient(112deg,rgba(255,255,255,.07) 0 12%,rgba(255,255,255,0) 26% 76%,rgba(255,255,255,.045) 100%)}
+
+/* ---------- モーダル / テスト ---------- */
+.panel{background:#0f141b;border:1px solid #242f3c;border-radius:14px;padding:12px 14px;margin-top:12px}
+.panel h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:#9fb0c2;font-weight:800}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel input[type=time],.panel input[type=range]{
+  background:#141a22;color:#e8eef6;border:1px solid #2b333d;border-radius:8px;padding:7px 9px;font-family:inherit;font-size:12.5px
+}
+.panel .hint{font-size:10.5px;color:#7c8b9c;margin-top:8px;line-height:1.6}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(4,6,9,.78);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal[hidden]{display:none}
+.msheet{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;background:#0d1219;border:1px solid #24303d;border-radius:16px 16px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.7)}
+@media (min-width:760px){.modal{align-items:center}.msheet{border-radius:16px}}
+.mhead{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid #1e2833}
+.mhead h2{margin:0;font-size:13px;letter-spacing:.1em}
+.mhead .x{margin-left:auto;border:1px solid #2b3644;background:#151d26;color:#cfdcea;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
+.mbody{overflow:auto;padding:6px 10px 18px;-webkit-overflow-scrolling:touch}
+.mitem{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center;padding:9px 8px;border-bottom:1px solid #18212b;cursor:pointer;min-width:0}
+.mitem:hover{background:#131b25}
+.mitem .t{font-size:13px;font-weight:900;color:#ffd15a;font-variant-numeric:tabular-nums}
+.mitem .f{font-size:11.5px;font-weight:800;color:#a9bdd2;white-space:nowrap}
+.mitem .d{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem .d small{color:#8b9aab;font-weight:700;font-size:9.5px;letter-spacing:.08em;margin-left:5px}
+.mitem .k{font-size:9.5px;color:#7f8fa0;border:1px solid #263140;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.srcnote{font-size:10.5px;color:#72808f;line-height:1.75;margin:14px auto 0;max-width:1220px}
+.srcnote b{color:#93a5b7;font-weight:800}
+.badgeoff{display:inline-block;font-size:9.5px;color:#8fa0b2;border:1px solid #24303d;border-radius:999px;padding:2px 7px;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">✈</div>
+      <div><h1>空港 出発案内</h1><p>KIX / HND ・ 現時刻連動</p></div>
+    </div>
+    <nav class="modes" id="modes">
+      <button data-mode="s" class="on">パタパタ</button>
+      <button data-mode="r">行先幕</button>
+      <button data-mode="c">ブラウン管</button>
+    </nav>
+    <a class="back" href="../index.html">← 一覧</a>
+    <div class="clockbox"><span id="nowClock">--:--:--</span><small id="nowDate">----</small></div>
+  </header>
+
+  <div class="controls">
+    <div class="selbox">
+      <label for="boardSel">空港・ターミナル</label>
+      <select id="boardSel"></select>
+    </div>
+    <div class="chips" id="filterChips">
+      <button data-f="all" class="on">すべて</button>
+      <button data-f="dom">国内線</button>
+      <button data-f="int">国際線</button>
+    </div>
+    <button class="ctl" id="soundBtn">🔇 音 OFF</button>
+    <button class="ctl ghost" id="listBtn">📋 出発便一覧</button>
+    <button class="ctl ghost" id="testBtn">⏱ 時刻テスト</button>
+  </div>
+
+  <main>
+    <!-- パタパタ -->
+    <section id="modeS" class="mode">
+      <div class="caseS">
+        <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
+        <div class="hdS">
+          <div>
+            <div class="apl" id="sAirport">関西国際空港 第1ターミナル</div>
+            <div class="apl2" id="sSub">DEPARTURES ・ KIX</div>
+          </div>
+          <div class="clkS" id="clkS"></div>
+        </div>
+        <div class="colsS"><span>便名<em>FLIGHT</em></span><span>航空会社<em>AIRLINE</em></span><span>出発<em>TIME</em></span><span>行先<em>DESTINATION</em></span><span>備考<em>REMARKS</em></span></div>
+        <div class="rowsS" id="rowsS"></div>
+      </div>
+    </section>
+
+    <!-- 行先幕 -->
+    <section id="modeR" class="mode" hidden>
+      <div class="caseR">
+        <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
+        <div class="lampR" id="lampR"></div>
+        <div class="lampTube"></div>
+        <div class="rframe">
+          <div class="rsign">
+            <div class="rtop">
+              <span class="rbadge" id="rKind">国内線</span>
+              <span class="rairport" id="rAirport">羽田空港 第1ターミナル</span>
+              <span class="rclock" id="rClock">--:--</span>
+            </div>
+            <div class="rwin"><div class="rinner" id="rInner"></div></div>
+            <div class="rfoot"><span>DEPARTURES</span><span id="rFoot2">発車順</span></div>
+          </div>
+          <div class="rlist" id="rList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ブラウン管 -->
+    <section id="modeC" class="mode" hidden>
+      <div class="caseC">
+        <div class="tube">
+          <div class="crt-head"><span class="a" id="cAirport">羽田空港 第1ターミナル</span><span class="c" id="cClock">--:--</span></div>
+          <div class="burnin" id="crtGhost"></div>
+          <div class="crt-body" id="crtBody"></div>
+          <div class="dots"></div><div class="scan"></div><div class="vig"></div><div class="warm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="panel" id="testPanel" hidden>
+    <h2>時刻シミュレーション</h2>
+    <div class="row">
+      <button class="ctl ghost" data-jump="-30">−30分</button>
+      <button class="ctl ghost" data-jump="30">＋30分</button>
+      <button class="ctl ghost" data-jump="120">＋2時間</button>
+      <input type="time" id="jumpTime" step="60">
+      <button class="ctl ghost" id="jumpGo">この時刻へ</button>
+      <button class="ctl ghost" data-speed="1" id="sp1">1×</button>
+      <button class="ctl ghost" data-speed="30" id="sp30">30×</button>
+      <button class="ctl ghost" data-speed="120" id="sp120">120×</button>
+      <button class="ctl ghost" id="resetTime">現在に戻す</button>
+    </div>
+    <div class="hint">端末の現在時刻（Asia/Tokyo）で自動進行します。早送りは倍速、時刻指定はその時刻から再生します。表示は各空港の定期時刻表にもとづくシミュレーションで、実際の運航状況（遅延・欠航・搭乗口変更）は表示しません。</div>
+  </div>
+
+  <p class="srcnote" id="srcNote"></p>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="msheet">
+    <div class="mhead">
+      <h2 id="mTitle">出発便一覧</h2>
+      <span class="badgeoff" id="mCount"></span>
+      <button class="x" id="mClose">閉じる</button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const AIRPORT_DATA = {"meta":{"title":"空港 出発案内（関西国際・羽田）","kix":{"source":"関西国際空港 公式サイト「本日のフライト情報」","url":"https://www.kansai-airport.or.jp/flight/search?direction=DEP","date":"2026年12月17日","note":"出発便の定刻・便名・航空会社・行先・ターミナル。"},"hnd":{"source":"羽田空港旅客ターミナル 公式フライト情報","url":"https://www.tokyo-haneda.com/flight/dms_search.html","date":"2026年12月17日","note":"出発便の定刻（STD）・便名・航空会社・行先・ターミナル。"}},"boards":{"kix-t1":{"name":"関西国際空港 第1ターミナル","short":"KIX T1","code":"KIX","term":"T1","n":161,"nDom":23,"nInt":138,"data":"0045|JL727|日本航空|JAL|バンコク（スワンナプーム）|Bangkok Suvarnabhumi|I\n0215|KE738|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n0645|NH990|ANA|ANA|東京（羽田）|Tokyo Haneda|D\n0650|JL220|日本航空|JAL|東京（羽田）|Tokyo Haneda|D\n0705|NH94|ANA|ANA|東京（羽田）|Tokyo Haneda|D\n0725|GK230|ジェットスター・ジャパン|JETSTAR JAPAN|東京（成田）|Tokyo Narita|D\n0740|NU121|日本トランスオーシャン航空|JTA|宮古島|Miyako|D\n0820|NU1|日本トランスオーシャン航空|JTA|沖縄（那覇）|Okinawa Naha|D\n0845|GK351|ジェットスター・ジャパン|JETSTAR JAPAN|沖縄（那覇）|Okinawa Naha|D\n0855|VZ821|タイベトジェット|THAI VIETJET|バンコク（スワンナプーム）|Bangkok Suvarnabhumi|I\n0900|CA162|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n0900|KE722|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n0915|5J5109|セブパシフィック航空|CEBU PACIFIC|セブ|Cebu|I\n0920|MU730|中国東方航空|CHINA EASTERN|上海（浦東）|Shanghai Pudong|I\n0920|VJ939|ベトジェットエア|VIETJET AIR|ハノイ|Hanoi|I\n0925|CX567|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n0925|MH53|マレーシア航空|MALAYSIA AIRLINES|クアラルンプール|Kuala Lumpur|I\n0930|VJ829|ベトジェットエア|VIETJET AIR|ホーチミン|Ho Chi Minh City|I\n0930|VN337|ベトナム航空|VIETNAM AIRLINES|ダナン|Da Nang|I\n0945|JL2501|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n0945|NH96|ANA|ANA|東京（羽田）|Tokyo Haneda|D\n0950|CX503|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n0950|GK153|ジェットスター・ジャパン|JETSTAR JAPAN|札幌（新千歳）|Sapporo New Chitose|D\n0950|HX617|香港航空|HONG KONG AIRLINES|香港|Hong Kong|I\n0955|NH979|ANA|ANA|北京（首都）|Beijing Capital|I\n0955|NU83|日本トランスオーシャン航空|JTA|石垣島|Ishigaki|D\n1000|RS302|エアソウル|AIR SEOUL|ソウル（仁川）|Seoul Incheon|I\n1000|VN321|ベトナム航空|VIETNAM AIRLINES|ホーチミン|Ho Chi Minh City|I\n1000|VN335|ベトナム航空|VIETNAM AIRLINES|ハノイ|Hanoi|I\n1005|PR407|フィリピン航空|PHILIPPINE AIRLINES|マニラ|Manila|I\n1005|SQ619|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n1015|JL891|日本航空|JAL|上海（浦東）|Shanghai Pudong|I\n1030|XJ613|タイ・エアアジアX|THAI AIRASIA X|バンコク（ドンムアン）|Bangkok Don Mueang|I\n1045|TW509|トリニティ航空|T'WAY AIR|グアム|Guam|I\n1050|LJ314|ジンエアー|JIN AIR|ソウル（仁川）|Seoul Incheon|I\n1050|ZE914|イースター航空|EASTAR JET|釜山|Busan|I\n1055|BR177|エバー航空|EVA AIR|台北|Taipei|I\n1100|BX608|エアプサン|AIR BUSAN|釜山|Busan|I\n1100|D7533|エアアジアＸ|AIRASIA X|クアラルンプール|Kuala Lumpur|I\n1100|LJ612|ジンエアー|JIN AIR|釜山|Busan|I\n1100|RF311|エアロK航空|AERO K|清州|Cheongju|I\n1100|TG623|タイ国際航空|THAI|バンコク（スワンナプーム）|Bangkok Suvarnabhumi|I\n1105|UA150|ユナイテッド航空|UNITED|グアム|Guam|I\n1110|MQ22|スターフライヤー|STARFLYER|東京（羽田）|Tokyo Haneda|D\n1115|TW302|トリニティ航空|T'WAY AIR|ソウル（仁川）|Seoul Incheon|I\n1130|IT211|タイガーエア台湾|TIGERAIR TAIWAN|台北|Taipei|I\n1130|IT285|タイガーエア台湾|TIGERAIR TAIWAN|高雄|Kaohsiung|I\n1130|TR881|スクート|SCOOT|シンガポール|Singapore|I\n1150|ZE612|イースター航空|EASTAR JET|ソウル（仁川）|Seoul Incheon|I\n1155|BR181|エバー航空|EVA AIR|高雄|Kaohsiung|I\n1155|KE724|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n1200|BX328|エアプサン|AIR BUSAN|ソウル（仁川）|Seoul Incheon|I\n1200|TW332|トリニティ航空|T'WAY AIR|済州|Jeju|I\n1200|VZ567|タイベトジェット|THAI VIETJET|台北|Taipei|I\n1205|WE512|パラタ航空|PARATA AIR|ソウル（仁川）|Seoul Incheon|I\n1215|CA726|中国国際航空|AIR CHINA|杭州|Hangzhou|I\n1220|JX821|スターラックス航空|STARLUX|台北|Taipei|I\n1230|KE2118|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n1230|SC4092|山東航空|SHANDONG AIRLINES|青島|Qingdao|I\n1240|TW328|トリニティ航空|T'WAY AIR|清州|Cheongju|I\n1245|CI157|チャイナエアライン|チャイナエアライン|台北|Taipei|I\n1255|BR131|エバー航空|EVA AIR|台北|Taipei|I\n1255|TW316|トリニティ航空|T'WAY AIR|大邱|Daegu|I\n1255|ZE616|イースター航空|EASTAR JET|ソウル（仁川）|Seoul Incheon|I\n1300|KL868|ＫＬＭオランダ航空|KLM|アムステルダム|Amsterdam|I\n1310|MU226|中国東方航空|CHINA EASTERN|上海（浦東）|Shanghai Pudong|I\n1330|HB353|グレーターベイエアラインズ|GREATER BAY AIRLINES|香港|Hong Kong|I\n1340|SL397|タイ・ライオン・エア|THAI LION AIR|台北|Taipei|I\n1345|HO1506|上海吉祥航空|JUNEYAO AIR|上海（浦東）|Shanghai Pudong|I\n1345|NX855|マカオ航空|AIR MACAU|マカオ|Macau|I\n1350|CA928|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n1400|BX610|エアプサン|AIR BUSAN|釜山|Busan|I\n1400|JX823|スターラックス航空|STARLUX|台北|Taipei|I\n1400|KE728|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n1400|UO687|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n1410|AK171|エアアジア・マレーシア|AIRASIA|高雄|Kaohsiung|I\n1410|MQ24|スターフライヤー|STARFLYER|東京（羽田）|Tokyo Haneda|D\n1415|HX615|香港航空|HONG KONG AIRLINES|香港|Hong Kong|I\n1420|MU516|中国東方航空|CHINA EASTERN|上海（浦東）|Shanghai Pudong|I\n1430|CI153|チャイナエアライン|チャイナエアライン|台北|Taipei|I\n1430|HO1620|上海吉祥航空|JUNEYAO AIR|南京|Nanjing|I\n1435|PR409|フィリピン航空|PHILIPPINE AIRLINES|セブ|Cebu|I\n1445|JL224|日本航空|JAL|東京（羽田）|Tokyo Haneda|D\n1450|LJ330|ジンエアー|JIN AIR|ソウル（仁川）|Seoul Incheon|I\n1455|GK355|ジェットスター・ジャパン|JETSTAR JAPAN|沖縄（那覇）|Okinawa Naha|D\n1455|GK55|ジェットスター・ジャパン|JETSTAR JAPAN|台北|Taipei|I\n1500|PR411|フィリピン航空|PHILIPPINE AIRLINES|マニラ|Manila|I\n1500|ZH662|深セン航空|SHENZHEN AIRLINES|深セン|Shenzhen|I\n1515|UO851|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n1520|NH992|ANA|ANA|東京（羽田）|Tokyo Haneda|D\n1530|JL2505|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1530|VJ931|ベトジェットエア|VIETJET AIR|ハノイ|Hanoi|I\n1540|BX332|エアプサン|AIR BUSAN|ソウル（仁川）|Seoul Incheon|I\n1540|CZ390|中国南方航空|CHINA SOUTHERN|広州|Guangzhou|I\n1540|TW304|トリニティ航空|T'WAY AIR|ソウル（仁川）|Seoul Incheon|I\n1540|VN339|ベトナム航空|VIETNAM AIRLINES|ハノイ|Hanoi|I\n1610|SC8086|山東航空|SHANDONG AIRLINES|済南|Jinan|I\n1615|CX565|キャセイパシフィック航空|CATHAY PACIFIC|台北|Taipei|I\n1625|LJ616|ジンエアー|JIN AIR|釜山|Busan|I\n1630|CA858|中国国際航空|AIR CHINA|上海（浦東）|Shanghai Pudong|I\n1635|TW322|トリニティ航空|T'WAY AIR|釜山|Busan|I\n1645|D7531|エアアジアＸ|AIRASIA X|クアラルンプール|Kuala Lumpur|I\n1650|SQ621|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n1700|CX561|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n1700|ZE916|イースター航空|EASTAR JET|釜山|Busan|I\n1720|UO899|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n1725|TG673|タイ国際航空|THAI|バンコク（スワンナプーム）|Bangkok Suvarnabhumi|I\n1735|LJ356|ジンエアー|JIN AIR|ソウル（仁川）|Seoul Incheon|I\n1735|MQ26|スターフライヤー|STARFLYER|東京（羽田）|Tokyo Haneda|D\n1740|HX637|香港航空|HONG KONG AIRLINES|香港|Hong Kong|I\n1750|LJ368|ジンエアー|JIN AIR|ソウル（仁川）|Seoul Incheon|I\n1755|QR803|カタール航空|QATAR AIRWAYS|ドーハ|Doha|I\n1800|BX374|エアプサン|AIR BUSAN|ソウル（仁川）|Seoul Incheon|I\n1800|JL60|日本航空|JAL|ロサンゼルス|Los Angeles|I\n1800|RS382|エアソウル|AIR SEOUL|ソウル（仁川）|Seoul Incheon|I\n1800|ZE614|イースター航空|EASTAR JET|ソウル（仁川）|Seoul Incheon|I\n1805|CX507|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n1810|BR129|エバー航空|EVA AIR|台北|Taipei|I\n1810|KE726|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n1835|UA34|ユナイテッド航空|UNITED|サンフランシスコ|San Francisco|I\n1835|WE514|パラタ航空|PARATA AIR|ソウル（仁川）|Seoul Incheon|I\n1840|TW320|トリニティ航空|T'WAY AIR|釜山|Busan|I\n1850|BX618|エアプサン|AIR BUSAN|釜山|Busan|I\n1900|CI173|チャイナエアライン|チャイナエアライン|台北|Taipei|I\n1900|FM822|上海航空|SHANGHAI AIRLINES|上海（浦東）|Shanghai Pudong|I\n1900|MQ28|スターフライヤー|STARFLYER|東京（羽田）|Tokyo Haneda|D\n1905|CX569|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n1910|TW306|トリニティ航空|T'WAY AIR|ソウル（仁川）|Seoul Incheon|I\n1920|RF317|エアロK航空|AERO K|清州|Cheongju|I\n1920|TW314|トリニティ航空|T'WAY AIR|大邱|Daegu|I\n1935|5J827|セブパシフィック航空|CEBU PACIFIC|マニラ|Manila|I\n1945|KE734|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n1955|IT213|タイガーエア台湾|TIGERAIR TAIWAN|台北|Taipei|I\n1955|KE2120|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n2000|TW510|トリニティ航空|T'WAY AIR|大邱|Daegu|I\n2005|GK234|ジェットスター・ジャパン|JETSTAR JAPAN|東京（成田）|Tokyo Narita|D\n2005|HB2357|グレーターベイエアラインズ|GREATER BAY AIRLINES|香港|Hong Kong|I\n2005|HX613|香港航空|HONG KONG AIRLINES|香港|Hong Kong|I\n2010|CI177|チャイナエアライン|チャイナエアライン|高雄|Kaohsiung|I\n2015|UO689|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n2020|KE2122|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n2020|RF305|エアロK航空|AERO K|清州|Cheongju|I\n2045|AS850|アラスカ航空|ALASKA AIRLINES|ホノルル|Honolulu|I\n2055|AK177|エアアジア・マレーシア|AIRASIA|台北|Taipei|I\n2100|NH98|ANA|ANA|東京（羽田）|Tokyo Haneda|D\n2110|GK232|ジェットスター・ジャパン|JETSTAR JAPAN|東京（成田）|Tokyo Narita|D\n2110|JL228|日本航空|JAL|東京（羽田）|Tokyo Haneda|D\n2115|UO863|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n2120|PR439|フィリピン航空|PHILIPPINE AIRLINES|マニラ|Manila|I\n2145|JQ16|ジェットスター航空|JETSTAR|ケアンズ|Cairns|I\n2155|GK81|ジェットスター・ジャパン|JETSTAR JAPAN|マニラ|Manila|I\n2155|HO1338|上海吉祥航空|JUNEYAO AIR|上海（浦東）|Shanghai Pudong|I\n2205|JL790|日本航空|JAL|ホノルル|Honolulu|I\n2245|GS7978|天津航空|TIANJIN AIRLINES|天津|Tianjin|I\n2245|TK87|ターキッシュエアラインズ|TURKISH AIRLINES|イスタンブール|Istanbul|I\n2310|EK317|エミレーツ航空|EMIRATES|ドバイ|Dubai|I\n2310|GK57|ジェットスター・ジャパン|JETSTAR JAPAN|台北|Taipei|I\n2310|TW308|トリニティ航空|T'WAY AIR|ソウル（仁川）|Seoul Incheon|I\n2320|SQ623|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n2325|AY68|フィンエアー|FINNAIR|ヘルシンキ|Helsinki|I\n2325|LJ384|ジンエアー|JIN AIR|ソウル（仁川）|Seoul Incheon|I"},"kix-t2":{"name":"関西国際空港 第2ターミナル","short":"KIX T2","code":"KIX","term":"T2","n":60,"nDom":28,"nInt":32,"data":"0655|MM209|Peach|PEACH|沖縄（那覇）|Okinawa Naha|D\n0700|MM135|Peach|PEACH|仙台|Sendai|D\n0710|MM371|Peach|PEACH|石垣島|Ishigaki|D\n0715|MM23|Peach|PEACH|台北|Taipei|I\n0720|MM101|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n0730|MM151|Peach|PEACH|福岡|Fukuoka|D\n0740|MM211|Peach|PEACH|沖縄（那覇）|Okinawa Naha|D\n0740|MM701|Peach|PEACH|ソウル（仁川）|Seoul Incheon|I\n0750|MM307|Peach|PEACH|東京（成田）|Tokyo Narita|D\n0800|MM103|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n0800|MM63|Peach|PEACH|香港|Hong Kong|I\n0825|MM193|Peach|PEACH|鹿児島|Kagoshima|D\n0830|MM735|Peach|PEACH|ソウル（金浦）|Seoul Gimpo|I\n0850|7C1396|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n0910|MM217|Peach|PEACH|沖縄（那覇）|Okinawa Naha|D\n0915|MM105|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n0950|7C1302|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n0955|MM153|Peach|PEACH|福岡|Fukuoka|D\n1000|MM107|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n1010|MM25|Peach|PEACH|台北|Taipei|I\n1020|MM737|Peach|PEACH|ソウル（金浦）|Seoul Gimpo|I\n1035|MM31|Peach|PEACH|高雄|Kaohsiung|I\n1040|7C1352|チェジュ航空|JEJU AIR|釜山|Busan|I\n1045|7C1326|チェジュ航空|JEJU AIR|ソウル（金浦）|Seoul Gimpo|I\n1050|7C1392|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n1135|MM219|Peach|PEACH|沖縄（那覇）|Okinawa Naha|D\n1145|MM705|Peach|PEACH|ソウル（仁川）|Seoul Incheon|I\n1200|7C1304|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n1220|9C6576|春秋航空|SPRING AIRLINES|上海（浦東）|Shanghai Pudong|I\n1225|MM221|Peach|PEACH|沖縄（那覇）|Okinawa Naha|D\n1305|7C1316|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n1330|7C1356|チェジュ航空|JEJU AIR|釜山|Busan|I\n1345|MM187|Peach|PEACH|宮崎|Miyazaki|D\n1350|MM171|Peach|PEACH|長崎|Nagasaki|D\n1355|MM111|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n1410|MM739|Peach|PEACH|ソウル（金浦）|Seoul Gimpo|I\n1435|MM137|Peach|PEACH|仙台|Sendai|D\n1450|MM155|Peach|PEACH|福岡|Fukuoka|D\n1500|9C6566|春秋航空|SPRING AIRLINES|上海（浦東）|Shanghai Pudong|I\n1500|MM309|Peach|PEACH|東京（成田）|Tokyo Narita|D\n1505|MM199|Peach|PEACH|鹿児島|Kagoshima|D\n1525|MM27|Peach|PEACH|台北|Taipei|I\n1600|MM743|Peach|PEACH|ソウル（金浦）|Seoul Gimpo|I\n1615|MM115|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n1625|7C1328|チェジュ航空|JEJU AIR|ソウル（金浦）|Seoul Gimpo|I\n1655|MM6157|Peach|PEACH|福岡|Fukuoka|D\n1700|7C1394|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n1745|MM117|Peach|PEACH|札幌（新千歳）|Sapporo New Chitose|D\n1805|MM141|Peach|PEACH|仙台|Sendai|D\n1810|MM709|Peach|PEACH|ソウル（仁川）|Seoul Incheon|I\n1840|MM773|Peach|PEACH|シンガポール|Singapore|I\n1850|MM161|Peach|PEACH|福岡|Fukuoka|D\n1915|7C1354|チェジュ航空|JEJU AIR|釜山|Busan|I\n1915|MM91|Peach|PEACH|バンコク（スワンナプーム）|Bangkok Suvarnabhumi|I\n1930|9C6582|春秋航空|SPRING AIRLINES|上海（浦東）|Shanghai Pudong|I\n1940|7C1306|チェジュ航空|JEJU AIR|ソウル（仁川）|Seoul Incheon|I\n1950|MM711|Peach|PEACH|ソウル（仁川）|Seoul Incheon|I\n2040|MM315|Peach|PEACH|東京（成田）|Tokyo Narita|D\n2105|MM67|Peach|PEACH|香港|Hong Kong|I\n2225|MM79|Peach|PEACH|上海（浦東）|Shanghai Pudong|I"},"hnd-t1":{"name":"羽田空港 第1ターミナル","short":"HND T1","code":"HND","term":"T1","n":258,"nDom":258,"nInt":0,"data":"0620|BC1|スカイマーク|SKYMARK|福岡|Fukuoka|D\n0620|JL303|日本航空|JAL|福岡|Fukuoka|D\n0620|JL901|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n0625|JL501|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n0625|JL641|日本航空|JAL|鹿児島|Kagoshima|D\n0625|JL971|日本航空|JAL|石垣島|Ishigaki|D\n0630|BC511|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n0630|JL101|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n0630|JL623|日本航空|JAL|熊本|Kumamoto|D\n0640|7G41|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n0645|BC703|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n0645|JL253|日本航空|JAL|広島|Hiroshima|D\n0655|JL453|日本航空|JAL|徳島|Tokushima|D\n0700|JL161|日本航空|JAL|秋田|Akita|D\n0700|JL183|日本航空|JAL|小松|Komatsu|D\n0705|JL221|日本航空|JAL|大阪（関西）|Osaka Kansai|D\n0705|JL277|日本航空|JAL|出雲|Izumo|D\n0705|JL305|日本航空|JAL|福岡|Fukuoka|D\n0705|JL565|日本航空|JAL|女満別|Memanbetsu|D\n0715|JL605|日本航空|JAL|長崎|Nagasaki|D\n0720|BC101|スカイマーク|SKYMARK|神戸|Kobe|D\n0720|JL903|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n0725|7G11|スターフライヤー|STARFLYER|山口宇部|Yamaguchi-Ube|D\n0725|JL585|日本航空|JAL|函館|Hakodate|D\n0730|BC3|スカイマーク|SKYMARK|福岡|Fukuoka|D\n0730|JL141|日本航空|JAL|青森|Aomori|D\n0730|JL431|日本航空|JAL|松山|Matsuyama|D\n0730|JL491|日本航空|JAL|高知|Kochi|D\n0730|JL503|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n0735|JL103|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n0735|JL175|日本航空|JAL|山形|Yamagata|D\n0735|JL291|日本航空|JAL|山口宇部|Yamaguchi-Ube|D\n0735|JL551|日本航空|JAL|旭川|Asahikawa|D\n0740|JL475|日本航空|JAL|高松|Takamatsu|D\n0745|7G73|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n0745|BC301|スカイマーク|SKYMARK|鹿児島|Kagoshima|D\n0745|JL213|日本航空|JAL|南紀白浜|Nanki-Shirahama|D\n0745|JL573|日本航空|JAL|帯広|Obihiro|D\n0750|JL153|日本航空|JAL|三沢|Misawa|D\n0750|JL373|日本航空|JAL|北九州|Kitakyushu|D\n0800|JL307|日本航空|JAL|福岡|Fukuoka|D\n0800|JL505|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n0800|JL541|日本航空|JAL|釧路|Kushiro|D\n0800|JL905|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n0805|JL201|日本航空|JAL|名古屋（中部）|Nagoya Chubu|D\n0805|JL625|日本航空|JAL|熊本|Kumamoto|D\n0805|JL643|日本航空|JAL|鹿児島|Kagoshima|D\n0805|JL661|日本航空|JAL|大分|Oita|D\n0815|BC705|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n0815|JL687|日本航空|JAL|宮崎|Miyazaki|D\n0820|JL231|日本航空|JAL|岡山|Okayama|D\n0820|JL907|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n0825|BC513|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n0830|JL107|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n0840|BC303|スカイマーク|SKYMARK|鹿児島|Kagoshima|D\n0845|7G21|スターフライヤー|STARFLYER|大阪（関西）|Osaka Kansai|D\n0850|JL255|日本航空|JAL|広島|Hiroshima|D\n0855|JL507|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n0900|JL309|日本航空|JAL|福岡|Fukuoka|D\n0910|7G43|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n0910|BC103|スカイマーク|SKYMARK|神戸|Kobe|D\n0910|JL311|日本航空|JAL|福岡|Fukuoka|D\n0915|7G75|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n0915|BC7|スカイマーク|SKYMARK|福岡|Fukuoka|D\n0915|JL143|日本航空|JAL|青森|Aomori|D\n0915|JL493|日本航空|JAL|高知|Kochi|D\n0920|JL185|日本航空|JAL|小松|Komatsu|D\n0930|JL111|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n0935|JL477|日本航空|JAL|高松|Takamatsu|D\n0935|JL607|日本航空|JAL|長崎|Nagasaki|D\n0940|JL663|日本航空|JAL|大分|Oita|D\n0940|JL909|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n0945|JL689|日本航空|JAL|宮崎|Miyazaki|D\n0950|JL279|日本航空|JAL|出雲|Izumo|D\n0950|JL433|日本航空|JAL|松山|Matsuyama|D\n1000|JL313|日本航空|JAL|福岡|Fukuoka|D\n1000|JL627|日本航空|JAL|熊本|Kumamoto|D\n1005|JL257|日本航空|JAL|広島|Hiroshima|D\n1005|JL509|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1005|JL645|日本航空|JAL|鹿児島|Kagoshima|D\n1015|7G45|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n1015|JL163|日本航空|JAL|秋田|Akita|D\n1015|JL455|日本航空|JAL|徳島|Tokushima|D\n1025|JL511|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1030|JL113|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1030|JL913|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1035|JL233|日本航空|JAL|岡山|Okayama|D\n1045|JL155|日本航空|JAL|三沢|Misawa|D\n1045|JL933|日本航空|JAL|宮古島|Miyako|D\n1050|JL575|日本航空|JAL|帯広|Obihiro|D\n1100|BC711|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n1100|JL553|日本航空|JAL|旭川|Asahikawa|D\n1105|BC613|スカイマーク|SKYMARK|宮古（下地島）|Shimojishima|D\n1105|JL315|日本航空|JAL|福岡|Fukuoka|D\n1115|7G77|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n1115|BC9|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1115|JL659|日本航空|JAL|奄美大島|Amami Oshima|D\n1120|JL629|日本航空|JAL|熊本|Kumamoto|D\n1130|JL259|日本航空|JAL|広島|Hiroshima|D\n1130|JL479|日本航空|JAL|高松|Takamatsu|D\n1130|JL513|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1130|JL987|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1135|JL115|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1140|JL691|日本航空|JAL|宮崎|Miyazaki|D\n1145|JL215|日本航空|JAL|南紀白浜|Nanki-Shirahama|D\n1145|JL647|日本航空|JAL|鹿児島|Kagoshima|D\n1150|BC11|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1150|JL915|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1155|JL317|日本航空|JAL|福岡|Fukuoka|D\n1200|7G23|スターフライヤー|STARFLYER|大阪（関西）|Osaka Kansai|D\n1200|JL435|日本航空|JAL|松山|Matsuyama|D\n1205|JL665|日本航空|JAL|大分|Oita|D\n1215|JL567|日本航空|JAL|女満別|Memanbetsu|D\n1220|7G47|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n1220|BC713|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n1225|JL293|日本航空|JAL|山口宇部|Yamaguchi-Ube|D\n1225|JL609|日本航空|JAL|長崎|Nagasaki|D\n1230|JL225|日本航空|JAL|大阪（関西）|Osaka Kansai|D\n1235|BC13|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1235|JL117|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1235|JL515|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1240|JL459|日本航空|JAL|徳島|Tokushima|D\n1245|7G13|スターフライヤー|STARFLYER|山口宇部|Yamaguchi-Ube|D\n1245|JL543|日本航空|JAL|釧路|Kushiro|D\n1245|JL587|日本航空|JAL|函館|Hakodate|D\n1255|JL631|日本航空|JAL|熊本|Kumamoto|D\n1300|BC105|スカイマーク|SKYMARK|神戸|Kobe|D\n1300|JL145|日本航空|JAL|青森|Aomori|D\n1300|JL319|日本航空|JAL|福岡|Fukuoka|D\n1305|BC517|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n1315|JL481|日本航空|JAL|高松|Takamatsu|D\n1315|JL517|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1330|7G49|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n1330|JL119|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1330|JL187|日本航空|JAL|小松|Komatsu|D\n1335|JL495|日本航空|JAL|高知|Kochi|D\n1340|BC15|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1345|JL321|日本航空|JAL|福岡|Fukuoka|D\n1350|JL577|日本航空|JAL|帯広|Obihiro|D\n1400|7G81|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n1400|BC307|スカイマーク|SKYMARK|鹿児島|Kagoshima|D\n1400|JL375|日本航空|JAL|北九州|Kitakyushu|D\n1405|BC717|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n1405|JL263|日本航空|JAL|広島|Hiroshima|D\n1405|JL667|日本航空|JAL|大分|Oita|D\n1405|JL917|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1415|JL555|日本航空|JAL|旭川|Asahikawa|D\n1415|JL611|日本航空|JAL|長崎|Nagasaki|D\n1420|BC17|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1425|JL649|日本航空|JAL|鹿児島|Kagoshima|D\n1430|JL121|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1430|JL283|日本航空|JAL|出雲|Izumo|D\n1430|JL693|日本航空|JAL|宮崎|Miyazaki|D\n1435|JL237|日本航空|JAL|岡山|Okayama|D\n1435|JL519|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1435|JL973|日本航空|JAL|石垣島|Ishigaki|D\n1445|JL157|日本航空|JAL|三沢|Misawa|D\n1445|JL483|日本航空|JAL|高松|Takamatsu|D\n1500|BC19|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1500|JL125|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1500|JL919|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1505|JL323|日本航空|JAL|福岡|Fukuoka|D\n1505|JL437|日本航空|JAL|松山|Matsuyama|D\n1505|JL633|日本航空|JAL|熊本|Kumamoto|D\n1520|JL165|日本航空|JAL|秋田|Akita|D\n1525|7G25|スターフライヤー|STARFLYER|大阪（関西）|Osaka Kansai|D\n1530|BC109|スカイマーク|SKYMARK|神戸|Kobe|D\n1530|JL521|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1535|7G83|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n1535|BC519|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n1535|JL461|日本航空|JAL|徳島|Tokushima|D\n1550|JL325|日本航空|JAL|福岡|Fukuoka|D\n1555|JL921|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1600|JL147|日本航空|JAL|青森|Aomori|D\n1605|BC21|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1610|JL439|日本航空|JAL|松山|Matsuyama|D\n1615|JL219|日本航空|JAL|南紀白浜|Nanki-Shirahama|D\n1620|7G51|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n1625|JL127|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1625|JL651|日本航空|JAL|鹿児島|Kagoshima|D\n1630|JL285|日本航空|JAL|出雲|Izumo|D\n1635|JL295|日本航空|JAL|山口宇部|Yamaguchi-Ube|D\n1635|JL497|日本航空|JAL|高知|Kochi|D\n1640|JL523|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1645|7G27|スターフライヤー|STARFLYER|大阪（関西）|Osaka Kansai|D\n1650|JL669|日本航空|JAL|大分|Oita|D\n1655|BC723|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n1655|JL327|日本航空|JAL|福岡|Fukuoka|D\n1655|JL545|日本航空|JAL|釧路|Kushiro|D\n1700|JL239|日本航空|JAL|岡山|Okayama|D\n1705|7G85|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n1705|BC521|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n1705|JL589|日本航空|JAL|函館|Hakodate|D\n1705|JL695|日本航空|JAL|宮崎|Miyazaki|D\n1715|JL557|日本航空|JAL|旭川|Asahikawa|D\n1715|JL579|日本航空|JAL|帯広|Obihiro|D\n1715|JL923|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1720|BC23|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1730|JL131|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1730|JL179|日本航空|JAL|山形|Yamagata|D\n1730|JL525|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1730|JL569|日本航空|JAL|女満別|Memanbetsu|D\n1735|JL637|日本航空|JAL|熊本|Kumamoto|D\n1740|7G15|スターフライヤー|STARFLYER|山口宇部|Yamaguchi-Ube|D\n1740|BC113|スカイマーク|SKYMARK|神戸|Kobe|D\n1740|JL159|日本航空|JAL|三沢|Misawa|D\n1740|JL387|日本航空|JAL|福岡|Fukuoka|D\n1745|JL613|日本航空|JAL|長崎|Nagasaki|D\n1755|JL189|日本航空|JAL|小松|Komatsu|D\n1755|JL265|日本航空|JAL|広島|Hiroshima|D\n1805|JL133|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1805|JL329|日本航空|JAL|福岡|Fukuoka|D\n1810|JL287|日本航空|JAL|出雲|Izumo|D\n1820|JL463|日本航空|JAL|徳島|Tokushima|D\n1825|7G53|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n1825|BC25|スカイマーク|SKYMARK|福岡|Fukuoka|D\n1825|BC309|スカイマーク|SKYMARK|鹿児島|Kagoshima|D\n1825|JL653|日本航空|JAL|鹿児島|Kagoshima|D\n1830|JL137|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1835|7G87|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n1835|JL377|日本航空|JAL|北九州|Kitakyushu|D\n1835|JL527|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1840|BC727|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n1840|JL331|日本航空|JAL|福岡|Fukuoka|D\n1840|JL485|日本航空|JAL|高松|Takamatsu|D\n1840|JL697|日本航空|JAL|宮崎|Miyazaki|D\n1845|JL149|日本航空|JAL|青森|Aomori|D\n1850|BC523|スカイマーク|SKYMARK|沖縄（那覇）|Okinawa Naha|D\n1855|JL333|日本航空|JAL|福岡|Fukuoka|D\n1855|JL499|日本航空|JAL|高知|Kochi|D\n1855|JL639|日本航空|JAL|熊本|Kumamoto|D\n1900|JL139|日本航空|JAL|大阪（伊丹）|Osaka Itami|D\n1905|JL297|日本航空|JAL|山口宇部|Yamaguchi-Ube|D\n1915|JL615|日本航空|JAL|長崎|Nagasaki|D\n1920|JL167|日本航空|JAL|秋田|Akita|D\n1920|JL335|日本航空|JAL|福岡|Fukuoka|D\n1920|JL989|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n1930|JL655|日本航空|JAL|鹿児島|Kagoshima|D\n1935|JL465|日本航空|JAL|徳島|Tokushima|D\n1940|JL443|日本航空|JAL|松山|Matsuyama|D\n1945|JL151|日本航空|JAL|青森|Aomori|D\n1955|JL241|日本航空|JAL|岡山|Okayama|D\n1955|JL267|日本航空|JAL|広島|Hiroshima|D\n1955|JL529|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n1955|JL671|日本航空|JAL|大分|Oita|D\n2000|7G55|スターフライヤー|STARFLYER|福岡|Fukuoka|D\n2000|BC27|スカイマーク|SKYMARK|福岡|Fukuoka|D\n2000|JL925|日本航空|JAL|沖縄（那覇）|Okinawa Naha|D\n2005|BC117|スカイマーク|SKYMARK|神戸|Kobe|D\n2015|JL487|日本航空|JAL|高松|Takamatsu|D\n2020|JL209|日本航空|JAL|名古屋（中部）|Nagoya Chubu|D\n2030|7G89|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n2030|BC729|スカイマーク|SKYMARK|札幌（新千歳）|Sapporo New Chitose|D\n2030|JL599|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n2040|JL531|日本航空|JAL|札幌（新千歳）|Sapporo New Chitose|D\n2055|JL229|日本航空|JAL|大阪（関西）|Osaka Kansai|D\n2100|7G91|スターフライヤー|STARFLYER|北九州|Kitakyushu|D\n2130|7G93|スターフライヤー|STARFLYER|北九州|Kitakyushu|D"},"hnd-t2":{"name":"羽田空港 第2ターミナル","short":"HND T2","code":"HND","term":"T2","n":275,"nDom":243,"nInt":32,"data":"0005|NH849|ANA|ANA|バンコク|Bangkok|I\n0020|NH871|ANA|ANA|ジャカルタ|Jakarta|I\n0025|NH843|ANA|ANA|シンガポール|Singapore|I\n0040|NH221|ANA|ANA|ストックホルム|Stockholm|I\n0050|NH106|ANA|ANA|ロサンゼルス|Los Angeles|I\n0125|NH877|ANA|ANA|バンコク|Bangkok|I\n0145|NH813|ANA|ANA|香港|Hong Kong|I\n0620|6J91|ソラシドエア|SOLASEED AIR|大分|Oita|D\n0620|NH239|ANA|ANA|福岡|Fukuoka|D\n0620|NH985|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n0625|NH461|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n0630|NH987|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n0635|NH619|ANA|ANA|鹿児島|Kagoshima|D\n0640|6J21|ソラシドエア|SOLASEED AIR|沖縄（那覇）|Okinawa Naha|D\n0640|NH411|ANA|ANA|神戸|Kobe|D\n0640|NH631|ANA|ANA|岩国|Iwakuni|D\n0640|NH993|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n0645|6J51|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n0650|HD11|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n0650|NH381|ANA|ANA|米子|Yonago|D\n0655|HD61|AIRDO|AIRDO|帯広|Obihiro|D\n0655|NH291|ANA|ANA|鳥取|Tottori|D\n0655|NH531|ANA|ANA|高松|Takamatsu|D\n0700|HD81|AIRDO|AIRDO|旭川|Asahikawa|D\n0700|NH1075|ANA|ANA|福岡|Fukuoka|D\n0700|NH13|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n0700|NH51|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n0705|HD57|AIRDO|AIRDO|函館|Hakodate|D\n0710|NH393|ANA|ANA|庄内|Shonai|D\n0710|NH671|ANA|ANA|広島|Hiroshima|D\n0715|6J11|ソラシドエア|SOLASEED AIR|熊本|Kumamoto|D\n0715|6J31|ソラシドエア|SOLASEED AIR|長崎|Nagasaki|D\n0715|NH451|ANA|ANA|佐賀|Saga|D\n0715|NH583|ANA|ANA|松山|Matsuyama|D\n0725|6J71|ソラシドエア|SOLASEED AIR|鹿児島|Kagoshima|D\n0725|NH1891|ANA|ANA|八丈島|Hachijojima|D\n0725|NH651|ANA|ANA|岡山|Okayama|D\n0730|NH241|ANA|ANA|福岡|Fukuoka|D\n0735|NH93|ANA|ANA|大阪（関西）|Osaka Kansai|D\n0740|HD71|AIRDO|AIRDO|釧路|Kushiro|D\n0745|NH401|ANA|ANA|秋田|Akita|D\n0745|NH463|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n0750|NH1079|ANA|ANA|宮古島|Miyako|D\n0750|NH603|ANA|ANA|宮崎|Miyazaki|D\n0750|NH791|ANA|ANA|大分|Oita|D\n0800|NH1077|ANA|ANA|福岡|Fukuoka|D\n0800|NH53|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n0805|NH641|ANA|ANA|熊本|Kumamoto|D\n0810|NH89|ANA|ANA|石垣島|Ishigaki|D\n0815|HD15|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n0815|NH15|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n0815|NH561|ANA|ANA|高知|Kochi|D\n0815|NH673|ANA|ANA|広島|Hiroshima|D\n0820|NH467|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n0830|NH243|ANA|ANA|福岡|Fukuoka|D\n0830|NH661|ANA|ANA|長崎|Nagasaki|D\n0835|NH889|ANA|ANA|シドニー|Sydney|I\n0845|NH861|ANA|ANA|ソウル（金浦）|Seoul Gimpo|I\n0850|NH859|ANA|ANA|香港|Hong Kong|I\n0855|NH245|ANA|ANA|福岡|Fukuoka|D\n0855|NH281|ANA|ANA|徳島|Tokushima|D\n0855|NH719|ANA|ANA|大館能代|Odate-Noshiro|D\n0900|NH17|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n0900|NH383|ANA|ANA|米子|Yonago|D\n0900|NH55|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n0900|NH747|ANA|ANA|能登|Noto|D\n0905|NH725|ANA|ANA|萩（石見）|Hagi-Iwami|D\n0905|NH981|ANA|ANA|佐賀|Saga|D\n0910|NH293|ANA|ANA|鳥取|Tottori|D\n0910|NH585|ANA|ANA|松山|Matsuyama|D\n0915|NH633|ANA|ANA|岩国|Iwakuni|D\n0915|NH995|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n0920|NH675|ANA|ANA|広島|Hiroshima|D\n0920|NH851|ANA|ANA|台北（松山）|Taipei Songshan|I\n0920|NH923|ANA|ANA|広州|Guangzhou|I\n0925|NH533|ANA|ANA|高松|Takamatsu|D\n0925|NH621|ANA|ANA|鹿児島|Kagoshima|D\n0930|NH247|ANA|ANA|福岡|Fukuoka|D\n0930|NH57|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n0935|6J33|ソラシドエア|SOLASEED AIR|長崎|Nagasaki|D\n0945|6J93|ソラシドエア|SOLASEED AIR|大分|Oita|D\n0945|NH553|ANA|ANA|函館|Hakodate|D\n0945|NH753|ANA|ANA|小松|Komatsu|D\n0950|NH215|ANA|ANA|パリ（CDG）|Paris CDG|I\n0955|6J55|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n1000|NH19|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1000|NH59|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1000|NH653|ANA|ANA|岡山|Okayama|D\n1005|NH211|ANA|ANA|ロンドン（LHR）|London Heathrow|I\n1005|NH315|ANA|ANA|富山|Toyama|D\n1010|NH643|ANA|ANA|熊本|Kumamoto|D\n1015|HD19|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1015|NH403|ANA|ANA|秋田|Akita|D\n1015|NH693|ANA|ANA|山口宇部|Yamaguchi-Ube|D\n1025|NH395|ANA|ANA|庄内|Shonai|D\n1025|NH677|ANA|ANA|広島|Hiroshima|D\n1025|NH855|ANA|ANA|ジャカルタ|Jakarta|I\n1030|NH249|ANA|ANA|福岡|Fukuoka|D\n1030|NH469|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1035|NH375|ANA|ANA|紋別|Mombetsu|D\n1035|NH837|ANA|ANA|デリー|Delhi|I\n1040|6J13|ソラシドエア|SOLASEED AIR|熊本|Kumamoto|D\n1040|NH223|ANA|ANA|フランクフルト|Frankfurt|I\n1040|NH571|ANA|ANA|稚内|Wakkanai|D\n1040|NH605|ANA|ANA|宮崎|Miyazaki|D\n1050|NH841|ANA|ANA|シンガポール|Singapore|I\n1055|NH663|ANA|ANA|長崎|Nagasaki|D\n1100|NH21|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1100|NH61|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1100|NH793|ANA|ANA|大分|Oita|D\n1100|NH965|ANA|ANA|深セン|Shenzhen|I\n1105|NH847|ANA|ANA|バンコク|Bangkok|I\n1110|NH563|ANA|ANA|高知|Kochi|D\n1115|HD21|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1115|HD77|AIRDO|AIRDO|女満別|Memanbetsu|D\n1115|NH471|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1125|NH251|ANA|ANA|福岡|Fukuoka|D\n1130|NH535|ANA|ANA|高松|Takamatsu|D\n1130|NH741|ANA|ANA|釧路|Kushiro|D\n1135|NH110|ANA|ANA|ニューヨーク（JFK）|New York JFK|I\n1135|NH623|ANA|ANA|鹿児島|Kagoshima|D\n1140|NH91|ANA|ANA|石垣島|Ishigaki|D\n1145|HD65|AIRDO|AIRDO|帯広|Obihiro|D\n1150|NH1087|ANA|ANA|米子|Yonago|D\n1200|6J57|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n1200|NH63|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1200|NH635|ANA|ANA|岩国|Iwakuni|D\n1200|NH87|ANA|ANA|宮古島|Miyako|D\n1205|6J15|ソラシドエア|SOLASEED AIR|熊本|Kumamoto|D\n1205|NH655|ANA|ANA|岡山|Okayama|D\n1215|HD83|AIRDO|AIRDO|旭川|Asahikawa|D\n1215|NH377|ANA|ANA|中標津|Nakashibetsu|D\n1215|NH589|ANA|ANA|松山|Matsuyama|D\n1225|NH1071|ANA|ANA|庄内|Shonai|D\n1230|NH1893|ANA|ANA|八丈島|Hachijojima|D\n1230|NH23|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1240|NH253|ANA|ANA|福岡|Fukuoka|D\n1240|NH721|ANA|ANA|大館能代|Odate-Noshiro|D\n1245|NH853|ANA|ANA|台北（松山）|Taipei Songshan|I\n1250|HD23|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1250|NH555|ANA|ANA|函館|Hakodate|D\n1300|6J35|ソラシドエア|SOLASEED AIR|長崎|Nagasaki|D\n1300|NH295|ANA|ANA|鳥取|Tottori|D\n1300|NH65|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1305|NH609|ANA|ANA|宮崎|Miyazaki|D\n1310|6J75|ソラシドエア|SOLASEED AIR|鹿児島|Kagoshima|D\n1315|NH453|ANA|ANA|佐賀|Saga|D\n1315|NH473|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1315|NH991|ANA|ANA|大阪（関西）|Osaka Kansai|D\n1325|NH1103|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1330|NH255|ANA|ANA|福岡|Fukuoka|D\n1330|NH283|ANA|ANA|徳島|Tokushima|D\n1335|NH997|ANA|ANA|高松|Takamatsu|D\n1340|6J23|ソラシドエア|SOLASEED AIR|沖縄（那覇）|Okinawa Naha|D\n1350|HD25|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1350|NH625|ANA|ANA|鹿児島|Kagoshima|D\n1400|NH27|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1400|NH67|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1400|NH679|ANA|ANA|広島|Hiroshima|D\n1405|NH405|ANA|ANA|秋田|Akita|D\n1415|NH257|ANA|ANA|福岡|Fukuoka|D\n1415|NH565|ANA|ANA|高知|Kochi|D\n1415|NH593|ANA|ANA|松山|Matsuyama|D\n1430|6J59|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n1430|6J95|ソラシドエア|SOLASEED AIR|大分|Oita|D\n1440|HD59|AIRDO|AIRDO|函館|Hakodate|D\n1445|NH1083|ANA|ANA|長崎|Nagasaki|D\n1445|NH475|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1455|NH259|ANA|ANA|福岡|Fukuoka|D\n1500|NH31|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1500|NH681|ANA|ANA|広島|Hiroshima|D\n1500|NH69|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1505|NH749|ANA|ANA|能登|Noto|D\n1515|6J77|ソラシドエア|SOLASEED AIR|鹿児島|Kagoshima|D\n1520|NH385|ANA|ANA|米子|Yonago|D\n1530|6J61|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n1530|NH477|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1530|NH645|ANA|ANA|熊本|Kumamoto|D\n1535|NH727|ANA|ANA|萩（石見）|Hagi-Iwami|D\n1535|NH797|ANA|ANA|大分|Oita|D\n1540|NH1105|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1545|NH261|ANA|ANA|福岡|Fukuoka|D\n1550|HD29|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1550|NH397|ANA|ANA|庄内|Shonai|D\n1555|NH1895|ANA|ANA|八丈島|Hachijojima|D\n1555|NH865|ANA|ANA|ソウル（金浦）|Seoul Gimpo|I\n1600|NH33|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1600|NH697|ANA|ANA|山口宇部|Yamaguchi-Ube|D\n1600|NH71|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1605|NH567|ANA|ANA|高知|Kochi|D\n1615|HD73|AIRDO|AIRDO|釧路|Kushiro|D\n1615|NH1095|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1615|NH319|ANA|ANA|富山|Toyama|D\n1625|NH263|ANA|ANA|福岡|Fukuoka|D\n1630|NH297|ANA|ANA|鳥取|Tottori|D\n1635|6J17|ソラシドエア|SOLASEED AIR|熊本|Kumamoto|D\n1635|NH667|ANA|ANA|長崎|Nagasaki|D\n1640|NH455|ANA|ANA|佐賀|Saga|D\n1640|NH627|ANA|ANA|鹿児島|Kagoshima|D\n1640|NH723|ANA|ANA|大館能代|Odate-Noshiro|D\n1645|HD79|AIRDO|AIRDO|女満別|Memanbetsu|D\n1650|NH557|ANA|ANA|函館|Hakodate|D\n1655|HD67|AIRDO|AIRDO|帯広|Obihiro|D\n1655|NH1097|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n1700|NH35|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1700|NH637|ANA|ANA|岩国|Iwakuni|D\n1700|NH73|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1705|NH265|ANA|ANA|福岡|Fukuoka|D\n1715|6J97|ソラシドエア|SOLASEED AIR|大分|Oita|D\n1715|HD87|AIRDO|AIRDO|旭川|Asahikawa|D\n1715|NH285|ANA|ANA|徳島|Tokushima|D\n1725|NH595|ANA|ANA|松山|Matsuyama|D\n1730|NH537|ANA|ANA|高松|Takamatsu|D\n1740|NH387|ANA|ANA|米子|Yonago|D\n1740|NH613|ANA|ANA|宮崎|Miyazaki|D\n1745|NH647|ANA|ANA|熊本|Kumamoto|D\n1750|HD31|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1755|NH407|ANA|ANA|秋田|Akita|D\n1800|NH267|ANA|ANA|福岡|Fukuoka|D\n1800|NH37|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1800|NH657|ANA|ANA|岡山|Okayama|D\n1800|NH75|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1805|6J79|ソラシドエア|SOLASEED AIR|鹿児島|Kagoshima|D\n1805|NH95|ANA|ANA|大阪（関西）|Osaka Kansai|D\n1810|NH683|ANA|ANA|広島|Hiroshima|D\n1820|6J37|ソラシドエア|SOLASEED AIR|長崎|Nagasaki|D\n1825|NH559|ANA|ANA|函館|Hakodate|D\n1840|6J19|ソラシドエア|SOLASEED AIR|熊本|Kumamoto|D\n1840|NH971|ANA|ANA|上海（浦東）|Shanghai Pudong|I\n1850|HD35|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n1850|NH569|ANA|ANA|高知|Kochi|D\n1855|NH269|ANA|ANA|福岡|Fukuoka|D\n1855|NH617|ANA|ANA|宮崎|Miyazaki|D\n1900|6J25|ソラシドエア|SOLASEED AIR|沖縄（那覇）|Okinawa Naha|D\n1900|NH39|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1900|NH649|ANA|ANA|熊本|Kumamoto|D\n1900|NH699|ANA|ANA|山口宇部|Yamaguchi-Ube|D\n1900|NH77|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n1905|6J65|ソラシドエア|SOLASEED AIR|宮崎|Miyazaki|D\n1905|NH629|ANA|ANA|鹿児島|Kagoshima|D\n1910|NH41|ANA|ANA|大阪（伊丹）|Osaka Itami|D\n1915|NH271|ANA|ANA|福岡|Fukuoka|D\n1915|NH299|ANA|ANA|鳥取|Tottori|D\n1915|NH669|ANA|ANA|長崎|Nagasaki|D\n1915|NH799|ANA|ANA|大分|Oita|D\n1925|NH457|ANA|ANA|佐賀|Saga|D\n1925|NH85|ANA|ANA|名古屋（中部）|Nagoya Chubu|D\n1935|NH273|ANA|ANA|福岡|Fukuoka|D\n1940|NH321|ANA|ANA|富山|Toyama|D\n1940|NH599|ANA|ANA|松山|Matsuyama|D\n1940|NH685|ANA|ANA|広島|Hiroshima|D\n1955|NH389|ANA|ANA|米子|Yonago|D\n2000|NH79|ANA|ANA|札幌（新千歳）|Sapporo New Chitose|D\n2000|NH867|ANA|ANA|ソウル（金浦）|Seoul Gimpo|I\n2005|NH539|ANA|ANA|高松|Takamatsu|D\n2005|NH639|ANA|ANA|岩国|Iwakuni|D\n2015|HD37|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n2015|NH399|ANA|ANA|庄内|Shonai|D\n2015|NH479|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n2015|NH659|ANA|ANA|岡山|Okayama|D\n2020|NH409|ANA|ANA|秋田|Akita|D\n2030|NH415|ANA|ANA|神戸|Kobe|D\n2030|NH97|ANA|ANA|大阪（関西）|Osaka Kansai|D\n2035|NH1133|ANA|ANA|沖縄（那覇）|Okinawa Naha|D\n2035|NH759|ANA|ANA|小松|Komatsu|D\n2100|HD39|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n2100|NH99|ANA|ANA|大阪（関西）|Osaka Kansai|D\n2105|NH126|ANA|ANA|ロサンゼルス|Los Angeles|I\n2130|HD43|AIRDO|AIRDO|札幌（新千歳）|Sapporo New Chitose|D\n2200|NH186|ANA|ANA|ホノルル|Honolulu|I\n2240|NH967|ANA|ANA|上海（浦東）|Shanghai Pudong|I\n2245|NH203|ANA|ANA|フランクフルト|Frankfurt|I\n2245|NH879|ANA|ANA|シドニー|Sydney|I\n2255|NH160|ANA|ANA|ニューヨーク（JFK）|New York JFK|I\n2330|NH217|ANA|ANA|ミュンヘン|Munich|I"},"hnd-t3":{"name":"羽田空港 第3ターミナル","short":"HND T3","code":"HND","term":"T3","n":129,"nDom":0,"nInt":129,"data":"0005|EK313|エミレーツ航空|EMIRATES|ドバイ|Dubai|I\n0005|JL35|日本航空|JAL|シンガポール|Singapore|I\n0005|NH885|ANA|ANA|クアラルンプール|Kuala Lumpur|I\n0010|JL33|日本航空|JAL|バンコク|Bangkok|I\n0020|TG661|タイ国際航空|THAI|バンコク|Bangkok|I\n0025|QR813|カタール航空|QATAR AIRWAYS|ドーハ|Doha|I\n0100|JL41|日本航空|JAL|ロンドン（LHR）|London Heathrow|I\n0125|JL79|日本航空|JAL|ホーチミン|Ho Chi Minh City|I\n0135|PR423|フィリピン航空|PHILIPPINE AIRLINES|マニラ|Manila|I\n0145|JL77|日本航空|JAL|マニラ|Manila|I\n0155|MM809|Peach|PEACH|ソウル（仁川）|Seoul Incheon|I\n0155|UO629|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n0200|9C8516|春秋航空|SPRING AIRLINES|上海（浦東）|Shanghai Pudong|I\n0200|KE752|大韓航空|KOREAN AIR|ソウル（仁川）|Seoul Incheon|I\n0210|MM877|Peach|PEACH|上海（浦東）|Shanghai Pudong|I\n0215|TR805|スクート|SCOOT|シンガポール|Singapore|I\n0230|AF293|エールフランス航空|AIR FRANCE|パリ（CDG）|Paris CDG|I\n0230|VJ821|ベトジェットエア|VIETJET AIR|ホーチミン|Ho Chi Minh City|I\n0500|IT217|タイガーエア台湾|TIGERAIR TAIWAN|台北（桃園）|Taipei Taoyuan|I\n0545|MM859|Peach|PEACH|台北（桃園）|Taipei Taoyuan|I\n0635|UO625|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I\n0655|QF26|カンタス航空|QANTAS|シドニー|Sydney|I\n0755|CI223|チャイナエアライン|CHINA AIRLINES|台北（松山）|Taipei Songshan|I\n0810|JL91|日本航空|JAL|ソウル（金浦）|Seoul Gimpo|I\n0820|JL45|日本航空|JAL|パリ（CDG）|Paris CDG|I\n0820|JL47|日本航空|JAL|ヘルシンキ|Helsinki|I\n0830|CA184|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n0830|SQ631|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n0835|JL87|日本航空|JAL|広州|Guangzhou|I\n0840|JL97|日本航空|JAL|台北（松山）|Taipei Songshan|I\n0840|MU576|中国東方航空|CHINA EASTERN|上海（浦東）|Shanghai Pudong|I\n0850|AF281|エールフランス航空|AIR FRANCE|パリ（CDG）|Paris CDG|I\n0850|JL21|日本航空|JAL|北京（首都）|Beijing Capital|I\n0855|NH961|ANA|ANA|北京（首都）|Beijing Capital|I\n0905|JL81|日本航空|JAL|上海（虹橋）|Shanghai Hongqiao|I\n0930|JL23|日本航空|JAL|大連|Dalian|I\n0935|BA8|ブリティッシュ・エアウェイズ|BRITISH AIRWAYS|ロンドン（LHR）|London Heathrow|I\n0935|JL29|日本航空|JAL|香港|Hong Kong|I\n0935|NH869|ANA|ANA|マニラ|Manila|I\n0945|KE2106|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n0945|NH949|ANA|ANA|青島|Qingdao|I\n0950|JL43|日本航空|JAL|ロンドン（LHR）|London Heathrow|I\n0955|SK984|スカンジナビア航空|SCANDINAVIAN|コペンハーゲン|Copenhagen|I\n1000|NH969|ANA|ANA|上海（虹橋）|Shanghai Hongqiao|I\n1010|CX543|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n1025|BR189|エバー航空|EVA AIR|台北（松山）|Taipei Songshan|I\n1025|NH112|ANA|ANA|シカゴ（オヘア）|Chicago O'Hare|I\n1035|TG683|タイ国際航空|THAI|バンコク|Bangkok|I\n1040|NH102|ANA|ANA|ワシントン（ダレス）|Washington Dulles|I\n1045|CZ3086|中国南方航空|CHINA SOUTHERN|広州|Guangzhou|I\n1045|LH715|ルフトハンザ・ドイツ航空|LUFTHANSA|ミュンヘン|Munich|I\n1045|NH114|ANA|ANA|ヒューストン|Houston|I\n1050|AI355|エア・インディア|AIR INDIA|ムンバイ|Mumbai|I\n1050|JL37|日本航空|JAL|シンガポール|Singapore|I\n1055|JL12|日本航空|JAL|ダラス（フォートワース）|Dallas Fort Worth|I\n1105|JL6|日本航空|JAL|ニューヨーク（JFK）|New York JFK|I\n1120|JL31|日本航空|JAL|バンコク|Bangkok|I\n1145|GA875|ガルーダ・インドネシア航空|GARUDA INDONESIA|ジャカルタ|Jakarta|I\n1145|JL39|日本航空|JAL|デリー|Delhi|I\n1205|KE2108|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n1215|BR191|エバー航空|EVA AIR|台北（松山）|Taipei Songshan|I\n1225|KE2102|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n1235|LH717|ルフトハンザ・ドイツ航空|LUFTHANSA|フランクフルト|Frankfurt|I\n1305|AA170|アメリカン航空|AMERICAN AIRLINES|ロサンゼルス|Los Angeles|I\n1310|JL10|日本航空|JAL|シカゴ（オヘア）|Chicago O'Hare|I\n1315|BA6|ブリティッシュ・エアウェイズ|BRITISH AIRWAYS|ロンドン（LHR）|London Heathrow|I\n1320|AI357|エア・インディア|AIR INDIA|デリー|Delhi|I\n1320|AZ793|ITAエアウェイズ|ITA AIRWAYS|ローマ（フィウミチーノ）|Rome Fiumicino|I\n1330|FM816|上海航空|SHANGHAI AIRLINES|上海（虹橋）|Shanghai Hongqiao|I\n1415|CI221|チャイナエアライン|CHINA AIRLINES|台北（松山）|Taipei Songshan|I\n1420|CA182|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n1425|JL85|日本航空|JAL|上海（浦東）|Shanghai Pudong|I\n1430|MU538|中国東方航空|CHINA EASTERN|上海（虹橋）|Shanghai Hongqiao|I\n1505|CZ386|中国南方航空|CHINA SOUTHERN|広州|Guangzhou|I\n1525|CA134|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n1525|PR421|フィリピン航空|PHILIPPINE AIRLINES|マニラ|Manila|I\n1540|CZ648|中国南方航空|CHINA SOUTHERN|北京（大興）|Beijing Daxing|I\n1545|JL93|日本航空|JAL|ソウル（金浦）|Seoul Gimpo|I\n1600|CX549|キャセイパシフィック航空|CATHAY PACIFIC|香港|Hong Kong|I\n1625|DL120|デルタ航空|DELTA AIR LINES|ミネアポリス|Minneapolis|I\n1625|UA130|ユナイテッド航空|UNITED|ニューヨーク（ニューアーク）|New York Newark|I\n1635|VN385|ベトナム航空|VIETNAM AIRLINES|ハノイ|Hanoi|I\n1640|MU790|中国東方航空|CHINA EASTERN|北京（大興）|Beijing Daxing|I\n1640|SQ633|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n1645|JL89|日本航空|JAL|上海（浦東）|Shanghai Pudong|I\n1650|DL166|デルタ航空|DELTA AIR LINES|シアトル|Seattle|I\n1650|UA804|ユナイテッド航空|UNITED|ワシントン（ダレス）|Washington Dulles|I\n1700|JL25|日本航空|JAL|北京（首都）|Beijing Capital|I\n1705|JL16|日本航空|JAL|ロサンゼルス|Los Angeles|I\n1710|AA168|アメリカン航空|AMERICAN AIRLINES|ニューヨーク（JFK）|New York JFK|I\n1710|FM896|上海航空|SHANGHAI AIRLINES|上海（浦東）|Shanghai Pudong|I\n1720|DL294|デルタ航空|DELTA AIR LINES|アトランタ|Atlanta|I\n1720|NH891|ANA|ANA|ホーチミン|Ho Chi Minh City|I\n1725|NH963|ANA|ANA|北京（首都）|Beijing Capital|I\n1735|DL274|デルタ航空|DELTA AIR LINES|デトロイト|Detroit|I\n1755|JL2|日本航空|JAL|サンフランシスコ|San Francisco|I\n1800|AA26|アメリカン航空|AMERICAN AIRLINES|ロサンゼルス|Los Angeles|I\n1800|CA168|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n1805|JL99|日本航空|JAL|台北（松山）|Taipei Songshan|I\n1820|UA882|ユナイテッド航空|UNITED|シカゴ（オヘア）|Chicago O'Hare|I\n1825|UA876|ユナイテッド航空|UNITED|サンフランシスコ|San Francisco|I\n1850|AC2|エア・カナダ|AIR CANADA|トロント|Toronto|I\n1915|JL51|日本航空|JAL|シドニー|Sydney|I\n1930|JL95|日本航空|JAL|ソウル（金浦）|Seoul Gimpo|I\n1940|UA38|ユナイテッド航空|UNITED|ロサンゼルス|Los Angeles|I\n1945|JL4|日本航空|JAL|ニューヨーク（JFK）|New York JFK|I\n1950|KE2104|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n2000|DL8|デルタ航空|DELTA AIR LINES|ロサンゼルス|Los Angeles|I\n2005|AS864|アラスカ航空|ALASKA AIRLINES|ホノルル|Honolulu|I\n2005|KE2110|大韓航空|KOREAN AIR|ソウル（金浦）|Seoul Gimpo|I\n2015|MU540|中国東方航空|CHINA EASTERN|上海（浦東）|Shanghai Pudong|I\n2025|AA176|アメリカン航空|AMERICAN AIRLINES|ダラス（フォートワース）|Dallas Fort Worth|I\n2100|CA422|中国国際航空|AIR CHINA|北京（首都）|Beijing Capital|I\n2100|DL198|デルタ航空|DELTA AIR LINES|ホノルル|Honolulu|I\n2100|JL74|日本航空|JAL|ホノルル|Honolulu|I\n2115|NH118|ANA|ANA|シアトル|Seattle|I\n2120|AS832|アラスカ航空|ALASKA AIRLINES|ホノルル|Honolulu|I\n2150|NH116|ANA|ANA|バンクーバー|Vancouver|I\n2155|AY62|フィンエアー|FINNAIR|ヘルシンキ|Helsinki|I\n2155|JL72|日本航空|JAL|ホノルル|Honolulu|I\n2200|QF60|カンタス航空|QANTAS|シドニー|Sydney|I\n2205|TK199|ターキッシュエアラインズ|TURKISH AIRLINES|イスタンブール|Istanbul|I\n2255|NH108|ANA|ANA|サンフランシスコ|San Francisco|I\n2255|NH205|ANA|ANA|ウィーン|Vienna|I\n2255|SQ635|シンガポール航空|SINGAPORE AIRLINES|シンガポール|Singapore|I\n2330|AF279|エールフランス航空|AIR FRANCE|パリ（CDG）|Paris CDG|I\n2355|D7523|エアアジアX|AIRASIA X|クアラルンプール|Kuala Lumpur|I\n2355|UA848|ユナイテッド航空|UNITED|グアム|Guam|I\n2355|UO623|香港エクスプレス航空|HONG KONG EXPRESS|香港|Hong Kong|I"}}};
+</script>
+<script>
+(function(){
+"use strict";
+
+/* ============ 定数・状態 ============ */
+var BOARDS = AIRPORT_DATA.boards;
+var ORDER = ["kix-t1","kix-t2","hnd-t1","hnd-t2","hnd-t3"];
+var S = { mode:"s", board:"kix-t1", filter:"all", sound:false, vol:0.8,
+          offset:0, speed:1, t0:Date.now(), cursor:null, announced:{} };
+var ROWS = {};      /* board -> parsed rows */
+var LAST = { s:null, r:null, c:null };  /* 直近描画した先発 */
+var FLAP_STATE = {};/* flap key -> text */
+var timers = [];
+
+/* ============ データ ============ */
+function parseBoard(id){
+  if (ROWS[id]) return ROWS[id];
+  var b = BOARDS[id], out = [];
+  b.data.split("\n").forEach(function(line){
+    if (!line) return;
+    var p = line.split("|");
+    out.push({ hhmm:p[0], mins:(+p[0].slice(0,2))*60+(+p[0].slice(2,4)), flt:p[1],
+               aljp:p[2], alen:p[3], dest:p[4], desten:p[5], dom:(p[6]==="D") });
+  });
+  ROWS[id] = out;
+  return out;
+}
+
+/* ============ 時刻 ============ */
+var FMT = null;
+try{ FMT = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}); }catch(e){}
+function tokyo(d){
+  var hh,mm,ss,y,mo,dd;
+  if (FMT){
+    var p = {}; FMT.formatToParts(d).forEach(function(x){ p[x.type]=x.value; });
+    y=+p.year; mo=+p.month; dd=+p.day; hh=+p.hour%24; mm=+p.minute; ss=+p.second;
+  } else {
+    var j = new Date(d.getTime()+9*3600*1000);
+    y=j.getUTCFullYear(); mo=j.getUTCMonth()+1; dd=j.getUTCDate();
+    hh=j.getUTCHours(); mm=j.getUTCMinutes(); ss=j.getUTCSeconds();
+  }
+  return { y:y, m:mo, d:dd, hh:hh, mm:mm, ss:ss, mins:hh*60+mm, sec:hh*3600+mm*60+ss };
+}
+function nowDate(){ return new Date(S.t0 + (Date.now()-S.t0)*S.speed + S.offset); }
+function nowMin(){ return tokyo(nowDate()).mins; }
+function pad2(n){ return (n<10?"0":"")+n; }
+function hhmm(mins){ mins=((mins%1440)+1440)%1440; return pad2(Math.floor(mins/60))+":"+pad2(mins%60); }
+function delta(f, nowm){ var d=f.mins-nowm; if(d<-720) d+=1440; if(d>720) d-=1440; return d; }
+
+/* ============ 便の抽出 ============ */
+function filtered(){
+  var rows = parseBoard(S.board);
+  if (S.filter==="dom") return rows.filter(function(r){return r.dom;});
+  if (S.filter==="int") return rows.filter(function(r){return !r.dom;});
+  return rows;
+}
+function upcoming(n){
+  var nowm = nowMin(), rows = filtered(), out = [];
+  for (var i=0;i<rows.length;i++){
+    var d = delta(rows[i], nowm);
+    if (d >= -1) out.push({ r:rows[i], d:d });
+  }
+  out.sort(function(a,b){ return a.d-b.d; });
+  return out.slice(0, n);
+}
+function remark(d){
+  if (d<=0) return ["出発","go"];
+  if (d<=10) return ["まもなく出発","soon"];
+  if (d<=25) return ["搭乗中","boarding"];
+  if (d<=45) return ["搭乗案内",""];
+  return ["定刻",""];
+}
+
+/* ============ 音 ============ */
+var AC=null, master=null;
+function audio(){
+  if (!S.sound) return null;
+  if (!AC){
+    var C = window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    AC = new C(); master = AC.createGain(); master.gain.value = S.vol; master.connect(AC.destination);
+  }
+  if (AC.state==="suspended") AC.resume();
+  return AC;
+}
+function noiseBuffer(dur){
+  var ac=audio(); if(!ac) return null;
+  var n = Math.floor(ac.sampleRate*dur), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+  for (var i=0;i<n;i++){ d[i] = (Math.random()*2-1) * (1 - i/n); }
+  return buf;
+}
+function flapClick(when, gain){
+  var ac=audio(); if(!ac) return;
+  var src=ac.createBufferSource(), b=noiseBuffer(0.045); if(!b) return;
+  src.buffer=b;
+  var bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2100+Math.random()*900; bp.Q.value=1.5;
+  var g=ac.createGain(); g.gain.value=(gain||0.18);
+  src.connect(bp); bp.connect(g); g.connect(master);
+  src.start(ac.currentTime+(when||0));
+}
+function motor(dur){
+  var ac=audio(); if(!ac) return;
+  var t=ac.currentTime;
+  var osc=ac.createOscillator(); osc.type="sawtooth"; osc.frequency.setValueAtTime(78,t); osc.frequency.linearRampToValueAtTime(52,t+dur);
+  var lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=520;
+  var g=ac.createGain(); g.gain.setValueAtTime(0.001,t); g.gain.linearRampToValueAtTime(0.11,t+0.05); g.gain.setValueAtTime(0.09,t+dur*0.7); g.gain.linearRampToValueAtTime(0.001,t+dur);
+  var src=ac.createBufferSource(), b=noiseBuffer(dur); if(b){ src.buffer=b; var bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=900; bp.Q.value=.7; var ng=ac.createGain(); ng.gain.value=0.05; src.connect(bp); bp.connect(ng); ng.connect(master); src.start(t); }
+  osc.connect(lp); lp.connect(g); g.connect(master);
+  osc.start(t); osc.stop(t+dur+0.05);
+}
+function chime(){
+  var ac=audio(); if(!ac) return;
+  var t=ac.currentTime, notes=[880,1174.7,880,1046.5];
+  notes.forEach(function(f,i){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type="sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t+i*0.24);
+    g.gain.exponentialRampToValueAtTime(0.14,t+i*0.24+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.24+0.55);
+    o.connect(g); g.connect(master); o.start(t+i*0.24); o.stop(t+i*0.24+0.6);
+  });
+}
+var YOMI = {
+ "ソウル（仁川）":"ソウル インチョン","ソウル（金浦）":"ソウル キンポ","台北":"タイペイ","台北（松山）":"タイペイ マツヤマ",
+ "台北（桃園）":"タイペイ トウエン","香港":"ホンコン","北京（首都）":"ペキン","北京（大興）":"ペキン ダーシン",
+ "上海（浦東）":"シャンハイ プードン","上海（虹橋）":"シャンハイ ホンチャオ","大邱":"テグ","釜山":"プサン","済州":"チェジュ",
+ "清州":"チョンジュ","青島":"チンタオ","済南":"チーナン","南京":"ナンキン","杭州":"コウシュウ","深セン":"シンセン",
+ "広州":"コウシュウ","大連":"ダイレン","天津":"テンシン","マカオ":"マカオ","高雄":"ガオシュン","セブ":"セブ",
+ "バンコク":"バンコク","バンコク（スワンナプーム）":"バンコク スワンナプーム","バンコク（ドンムアン）":"バンコク ドンムアン",
+ "シンガポール":"シンガポール","クアラルンプール":"クアラルンプール","ジャカルタ":"ジャカルタ","マニラ":"マニラ",
+ "ハノイ":"ハノイ","ホーチミン":"ホーチミン","ダナン":"ダナン","デリー":"デリー","ムンバイ":"ムンバイ",
+ "ドバイ":"ドバイ","ドーハ":"ドーハ","イスタンブール":"イスタンブール","ヘルシンキ":"ヘルシンキ",
+ "アムステルダム":"アムステルダム","パリ（CDG）":"パリ","ロンドン（LHR）":"ロンドン","フランクフルト":"フランクフルト",
+ "ミュンヘン":"ミュンヘン","ウィーン":"ウィーン","ローマ（フィウミチーノ）":"ローマ","ミラノ（マルペンサ）":"ミラノ",
+ "コペンハーゲン":"コペンハーゲン","ストックホルム":"ストックホルム","ロサンゼルス":"ロサンゼルス",
+ "サンフランシスコ":"サンフランシスコ","シアトル":"シアトル","バンクーバー":"バンクーバー","ニューヨーク（JFK）":"ニューヨーク",
+ "ニューヨーク（ニューアーク）":"ニューアーク","ワシントン（ダレス）":"ワシントン","シカゴ（オヘア）":"シカゴ",
+ "ダラス（フォートワース）":"ダラス","ヒューストン":"ヒューストン","アトランタ":"アトランタ","デトロイト":"デトロイト",
+ "ミネアポリス":"ミネアポリス","トロント":"トロント","ホノルル":"ホノルル","グアム":"グアム","シドニー":"シドニー",
+ "ケアンズ":"ケアンズ","東京（羽田）":"トウキョウ ハネダ","東京（成田）":"トウキョウ ナリタ","大阪（伊丹）":"オオサカ イタミ",
+ "大阪（関西）":"オオサカ カンサイ","名古屋（中部）":"ナゴヤ チュウブ","札幌（新千歳）":"サッポロ シンチトセ",
+ "沖縄（那覇）":"オキナワ ナハ","石垣島":"イシガキジマ","宮古島":"ミヤコジマ","宮古（下地島）":"ミヤコ シモジシマ",
+ "奄美大島":"アマミオオシマ","八丈島":"ハチジョウジマ","三沢":"ミサワ","中標津":"ナカシベツ","女満別":"メマンベツ",
+ "大館能代":"オオダテ ノシロ","南紀白浜":"ナンキ シラハマ","萩（石見）":"ハギ イワミ","山口宇部":"ヤマグチ ウベ",
+ "北九州":"キタキュウシュウ","長崎":"ナガサキ","宮崎":"ミヤザキ","鹿児島":"カゴシマ","熊本":"クマモト","大分":"オオイタ",
+ "佐賀":"サガ","福岡":"フクオカ","広島":"ヒロシマ","岡山":"オカヤマ","高松":"タカマツ","松山":"マツヤマ","高知":"コウチ",
+ "徳島":"トクシマ","米子":"ヨナゴ","鳥取":"トットリ","出雲":"イズモ","神戸":"コウベ","小松":"コマツ","富山":"トヤマ",
+ "能登":"ノト","新潟":"ニイガタ","仙台":"センダイ","山形":"ヤマガタ","庄内":"ショウナイ","秋田":"アキタ","青森":"アオモリ",
+ "函館":"ハコダテ","旭川":"アサヒカワ","帯広":"オビヒロ","釧路":"クシロ","紋別":"モンベツ","稚内":"ワッカナイ","岩国":"イワクニ"
+};
+function speak(text){
+  if (!S.sound || !window.speechSynthesis) return;
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.98; u.pitch = 1.0; u.volume = Math.min(1, S.vol+0.15);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function announce(kind, f, d){
+  var key = S.board+"|"+f.flt+"|"+f.hhmm+"|"+kind;
+  if (S.announced[key]) return;
+  S.announced[key] = 1;
+  var t = tokyo(nowDate());
+  var yomi = YOMI[f.dest] || f.desten;
+  var tm = f.mins;
+  var h = Math.floor(tm/60), m = tm%60;
+  var body;
+  if (kind==="board"){
+    body = "ご搭乗のご案内です。" + h + "時" + (m?m+"分":"") + "発、" + yomi + "行き、" + f.alen + " " + f.flt + "便のご搭乗を開始いたします。";
+  } else {
+    body = "まもなく" + h + "時" + (m?m+"分":"") + "発、" + yomi + "行き、" + f.flt + "便が出発いたします。お急ぎください。";
+  }
+  chime();
+  setTimeout(function(){ speak(body); }, 1400);
+}
+
+/* ============ フラップ ============ */
+function flapCell(el, text, delay){
+  if (!el) return;
+  if (el.dataset.v === text) return;
+  el.dataset.v = text;
+  el.textContent = text;
+  el.classList.remove("flipping");
+  void el.offsetWidth;
+  el.classList.add("flipping");
+  flapClick((delay||0)/1000, 0.14);
+}
+function flapDigits(container, text, delay){
+  /* container 内の .flapcell を桁数ぶん用意して更新 */
+  var chars = String(text).split("");
+  var cells = container.querySelectorAll(".flapcell");
+  var need = chars.length;
+  while (cells.length < need){
+    var c = document.createElement("span"); c.className="flapcell"; container.appendChild(c); cells = container.querySelectorAll(".flapcell");
+  }
+  for (var i=0;i<chars.length;i++){ flapCell(cells[i], chars[i], (delay||0)+i*38); }
+}
+function timeFlap(container, text, delay){
+  if (!container.dataset.built){
+    container.innerHTML = "";
+    ["0","0",":","0","0"].forEach(function(ch){
+      var c = document.createElement("span");
+      c.className = (ch===":") ? "colon" : "flapcell";
+      c.textContent = ch;
+      container.appendChild(c);
+    });
+    container.dataset.built = "1";
+    container.querySelectorAll(".flapcell").forEach(function(c){ c.dataset.v = "0"; });
+  }
+  var s = text.split(""), cells = container.querySelectorAll(".flapcell"), idx = 0;
+  for (var i=0;i<s.length;i++){
+    if (s[i]===":") continue;
+    if (cells[idx]) flapCell(cells[idx], s[i], (delay||0)+idx*30);
+    idx++;
+  }
+}
+
+/* ============ 描画：パタパタ ============ */
+function buildS(){
+  var host = document.getElementById("rowsS");
+  if (host.childElementCount) return;
+  for (var i=0;i<5;i++){
+    var row = document.createElement("div");
+    row.className = "rowS";
+    row.innerHTML =
+      '<div class="c-flt"><span class="flapunit"></span></div>'+
+      '<div class="c-al"><b></b><small></small></div>'+
+      '<div class="c-tm"></div>'+
+      '<div class="c-dest"><div class="dj"></div><div class="de"></div></div>'+
+      '<div class="c-rm"></div>';
+    host.appendChild(row);
+  }
+}
+function drawS(){
+  var b = BOARDS[S.board], list = upcoming(5), host = document.getElementById("rowsS");
+  document.getElementById("sAirport").textContent = b.name;
+  document.getElementById("sSub").textContent = "DEPARTURES ・ " + b.code + " " + b.term + " ・ " + (S.filter==="dom"?"国内線":S.filter==="int"?"国際線":"全便");
+  var t = tokyo(nowDate());
+  timeFlap(document.getElementById("clkS"), pad2(t.hh)+":"+pad2(t.mm), 0);
+  var rows = host.children;
+  for (var i=0;i<rows.length;i++){
+    var row = rows[i], item = list[i];
+    var dj = row.querySelector(".dj"), de = row.querySelector(".de"),
+        tm = row.querySelector(".c-tm"), unit = row.querySelector(".c-flt .flapunit"),
+        al = row.querySelector(".c-al b"), al2 = row.querySelector(".c-al small"),
+        rm = row.querySelector(".c-rm");
+    if (!item){
+      row.style.opacity = ".5";
+      dj.textContent = (i===0 ? (filtered().length ? "本日の出発は終了しました" : "この区分の便はありません") : "—");
+      dj.className = "dj len7"; de.textContent = "";
+      rm.textContent = ""; rm.className = "c-rm";
+      unit.innerHTML = ""; unit.dataset.flt = "";
+      tm.innerHTML = ""; tm.dataset.v = ""; tm.dataset.built = "";
+      al.textContent = ""; al2.textContent = "";
+      continue;
+    }
+    row.style.opacity = "1";
+    row.classList.toggle("lead", i===0);
+    row.classList.toggle("dom", item.r.dom);
+    /* 便名 */
+    var target = item.r.flt;
+    if (unit.dataset.flt !== target){
+      unit.dataset.flt = target;
+      unit.innerHTML = "";
+      target.split("").forEach(function(ch,idx){
+        var c=document.createElement("span"); c.className="flapcell"; c.textContent=ch; unit.appendChild(c);
+        flapClick(idx*0.03, .12);
+      });
+    }
+    al.textContent = item.r.aljp;
+    al2.textContent = item.r.alen;
+    /* 時刻 */
+    var tmText = item.r.hhmm.slice(0,2)+":"+item.r.hhmm.slice(2);
+    if (tm.dataset.v !== tmText){
+      tm.dataset.v = tmText;
+      timeFlap(tm, tmText, i*40);
+    }
+    /* 行先 */
+    dj.textContent = item.r.dest;
+    dj.className = "dj" + (item.r.dest.length>=7?" len7":item.r.dest.length>=5?" len5":"");
+    de.textContent = item.r.desten;
+    var rk = remark(item.d);
+    rm.textContent = rk[0];
+    rm.className = "c-rm" + (rk[1]?" "+rk[1]:"");
+  }
+  /* 先発が変わったらフラップ音＋案内 */
+  var lead = list[0];
+  if (lead){
+    var key = lead.r.flt+"|"+lead.r.hhmm;
+    if (LAST.s && LAST.s!==key) { for (var k=0;k<6;k++) flapClick(k*0.05+0.1, .1); }
+    LAST.s = key;
+    if (lead.d > 16 && lead.d <= 30) announce("board", lead.r, lead.d);
+    if (lead.d >= 0 && lead.d <= 4) announce("final", lead.r, lead.d);
+  }
+}
+
+/* ============ 描画：行先幕 ============ */
+function drawR(){
+  var b = BOARDS[S.board], list = upcoming(5);
+  document.getElementById("rAirport").textContent = b.name;
+  document.getElementById("rClock").textContent = hhmm(nowMin());
+  document.getElementById("rFoot2").textContent = (S.filter==="dom"?"国内線":S.filter==="int"?"国際線":"全便") + " " + b.n + "便";
+  var inner = document.getElementById("rInner");
+  if (!list.length){ inner.innerHTML = '<div class="rdest"><span class="rk">本日の運航終了</span><span class="re">NO MORE DEPARTURES</span></div>'; return; }
+  var lead = list[0];
+  var key = lead.r.flt+"|"+lead.r.hhmm;
+  if (inner.dataset.key !== key){
+    inner.dataset.key = key;
+    var kind = document.getElementById("rKind");
+    kind.textContent = lead.r.dom ? "国内線" : "国際線";
+    kind.className = "rbadge" + (lead.r.dom?"":" int");
+    inner.innerHTML =
+      '<div class="rdest"><span class="rk'+(lead.r.dest.length>=7?" len7":lead.r.dest.length>=5?" len5":"")+'">'+esc(lead.r.dest)+'</span>'+
+      '<span class="re">'+esc(lead.r.desten)+'</span></div>'+
+      '<div class="rmeta"><div class="rflt">'+esc(lead.r.flt)+'便</div><div class="rtime">'+lead.r.hhmm.slice(0,2)+':'+lead.r.hhmm.slice(2)+'</div>'+
+      '<div class="ral">'+esc(lead.r.aljp)+'</div></div>';
+    inner.classList.remove("rolling"); void inner.offsetWidth; inner.classList.add("rolling");
+    motor(0.5);
+    if (LAST.r) setTimeout(function(){ for(var k=0;k<4;k++) flapClick(0.05*k,.1); }, 120);
+    LAST.r = key;
+  }
+  var host = document.getElementById("rList");
+  var html = "";
+  for (var i=1;i<list.length;i++){
+    var f = list[i].r, rk = remark(list[i].d);
+    html += '<div class="rrow"><span class="t">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
+            '<span class="d">'+esc(f.dest)+'<small>'+esc(f.desten)+'</small></span>'+
+            '<span class="f">'+esc(f.flt)+' ・ '+esc(rk[0])+'</span></div>';
+  }
+  if (host.dataset.key !== html){ host.dataset.key = html; host.innerHTML = html; }
+  if (lead.d<=25 && lead.d>0) announce("board", lead.r, lead.d);
+}
+
+/* ============ 描画：ブラウン管 ============ */
+function drawC(){
+  var b = BOARDS[S.board], list = upcoming(3), host = document.getElementById("crtBody");
+  document.getElementById("cAirport").textContent = b.name;
+  document.getElementById("cClock").textContent = hhmm(nowMin());
+  if (!list.length){ host.innerHTML = '<div class="crow lead"><span class="n">—</span><span class="tm">--:--</span><span class="ds"><span class="ja">本日の出発は終了しました</span></span><span class="rt"></span></div>'; return; }
+  var html = "";
+  for (var i=0;i<list.length;i++){
+    var f = list[i].r, d = list[i].d, rk = remark(d);
+    var cls = i===0?"lead":(i===1?"sub":"sub3");
+    var lencls = f.dest.length>=7?" len7":f.dest.length>=5?" len5":"";
+    html += '<div class="crow '+cls+'">'+
+      '<span class="n">'+(i===0?"先発":i===1?"次発":i===2?"次々発":"")+'</span>'+
+      '<span class="tm">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
+      '<span class="ds"><span class="ja'+lencls+'">'+esc(f.dest)+'</span>'+
+      (i===0?'<span class="en">'+esc(f.desten)+'</span>':'')+'</span>'+
+      '<span class="rt"><span class="al">'+esc(f.aljp)+'</span><span class="fl">'+esc(f.flt)+'</span><span class="st">'+esc(rk[0])+'</span></span>'+
+      '</div>';
+  }
+  host.innerHTML = html;
+  var lead = list[0];
+  var key = lead.r.flt+"|"+lead.r.hhmm;
+  if (LAST.c && LAST.c!==key){ for (var k=0;k<3;k++) flapClick(0.04*k,.09); }
+  if (LAST.cDest !== lead.r.dest){
+    document.getElementById("crtGhost").textContent = lead.r.dest;
+    LAST.cDest = lead.r.dest;
+  }
+  LAST.c = key;
+  if (lead.d<=25 && lead.d>0) announce("board", lead.r, lead.d);
+}
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+/* ============ 全体更新 ============ */
+function tick(){
+  var t = tokyo(nowDate());
+  document.getElementById("nowClock").textContent = pad2(t.hh)+":"+pad2(t.mm)+":"+pad2(t.ss);
+  document.getElementById("nowDate").textContent = t.y+"."+pad2(t.m)+"."+pad2(t.d)+" JST"+(S.speed!==1?" ・ "+S.speed+"×":"");
+  if (S.mode==="s") drawS();
+  else if (S.mode==="r") drawR();
+  else drawC();
+}
+
+/* ============ UI ============ */
+function initBoardSel(){
+  var sel = document.getElementById("boardSel"), html="";
+  ORDER.forEach(function(id){ html += '<option value="'+id+'">'+BOARDS[id].name+'</option>'; });
+  sel.innerHTML = html;
+  sel.value = S.board;
+  sel.addEventListener("change", function(){ S.board = sel.value; LAST={s:null,r:null,c:null}; updateSrc(); tick(); });
+}
+function updateSrc(){
+  var b = BOARDS[S.board];
+  var src = b.code==="KIX"
+    ? 'データ出典：関西国際空港 公式「本日のフライト情報」（<a href="https://www.kansai-airport.or.jp/flight/search?direction=DEP&flight_type=' + (S.filter==="dom"?"DOM":"INT") + '" target="_blank" rel="noopener">kansai-airport.or.jp</a>）2026年12月17日 出発便の定刻。'
+    : 'データ出典：羽田空港旅客ターミナル 公式フライト情報（<a href="https://www.tokyo-haneda.com/flight/dms_search.html" target="_blank" rel="noopener">tokyo-haneda.com</a>）2026年12月17日 出発便の定刻。';
+  document.getElementById("srcNote").innerHTML =
+    '<b>'+b.name+'</b>：本日 '+b.n+'便（国内 '+b.nDom+'便／国際 '+b.nInt+'便）を収録。'+src+
+    '<br>現時刻（Asia/Tokyo）に合わせて「これから出発する便」が自動で繰り上がります。備考欄の「搭乗案内・搭乗中・まもなく出発」は定刻までの残り時間から作る表示で、実際の運航状況（遅延・欠航・搭乗口変更・保安検査の混雑）を示すものではありません。';
+}
+function setMode(m){
+  S.mode = m;
+  ["s","r","c"].forEach(function(k){ document.getElementById("mode"+k.toUpperCase()).hidden = (k!==m); });
+  Array.prototype.forEach.call(document.querySelectorAll("#modes button"), function(bt){ bt.classList.toggle("on", bt.dataset.mode===m); });
+  if (m==="s") buildS();
+  if (m==="r"){ var l=document.getElementById("lampR"); l.classList.remove("strike"); void l.offsetWidth; l.classList.add("strike"); motor(0.35); }
+  if (m==="c"){ var t=document.querySelector(".tube"); t.classList.remove("warming"); void t.offsetWidth; t.classList.add("warming"); }
+  LAST={s:null,r:null,c:null};
+  var u = new URL(location.href); u.searchParams.set("m", m); history.replaceState(null,"",u.toString());
+  tick();
+}
+function setFilter(f){
+  S.filter = f;
+  Array.prototype.forEach.call(document.querySelectorAll("#filterChips button"), function(bt){ bt.classList.toggle("on", bt.dataset.f===f); });
+  LAST={s:null,r:null,c:null}; updateSrc(); tick();
+}
+function setSpeed(v){
+  S.speed = v;
+  [1,30,120].forEach(function(x){ var el=document.getElementById("sp"+x); if(el) el.classList.toggle("on", x===v); });
+  document.getElementById("nowDate").textContent = "";
+  tick();
+}
+function jumpTo(mins){
+  var t = tokyo(nowDate());
+  var target = mins;
+  var cur = t.mins;
+  var diff = target-cur;
+  if (diff < -720) diff += 1440;
+  S.offset += diff*60000;
+  S.announced={};
+  LAST={s:null,r:null,c:null};
+  tick();
+}
+function initUI(){
+  Array.prototype.forEach.call(document.querySelectorAll("#modes button"), function(bt){
+    bt.addEventListener("click", function(){ setMode(bt.dataset.mode); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#filterChips button"), function(bt){
+    bt.addEventListener("click", function(){ setFilter(bt.dataset.f); });
+  });
+  document.getElementById("soundBtn").addEventListener("click", function(){
+    S.sound = !S.sound;
+    this.textContent = S.sound ? "🔊 音 ON" : "🔇 音 OFF";
+    this.classList.toggle("on", S.sound);
+    if (S.sound){ audio(); chime(); }
+    else if (window.speechSynthesis) window.speechSynthesis.cancel();
+  });
+  document.getElementById("testBtn").addEventListener("click", function(){
+    var p = document.getElementById("testPanel"); p.hidden = !p.hidden;
+    this.classList.toggle("on", !p.hidden);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jump]"), function(bt){
+    bt.addEventListener("click", function(){ jumpTo(nowMin() + (+bt.dataset.jump)); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-speed]"), function(bt){
+    bt.addEventListener("click", function(){ setSpeed(+bt.dataset.speed); });
+  });
+  document.getElementById("jumpGo").addEventListener("click", function(){
+    var v = document.getElementById("jumpTime").value;
+    if (!v) return;
+    var p = v.split(":"); jumpTo((+p[0])*60+(+p[1]));
+  });
+  document.getElementById("resetTime").addEventListener("click", function(){
+    S.offset = 0; S.t0 = Date.now(); S.speed = 1; S.announced = {};
+    setSpeed(1); LAST={s:null,r:null,c:null}; tick();
+  });
+  document.getElementById("listBtn").addEventListener("click", openList);
+  document.getElementById("mClose").addEventListener("click", function(){ document.getElementById("modal").hidden = true; });
+  document.getElementById("modal").addEventListener("click", function(e){ if (e.target===this) this.hidden = true; });
+}
+function openList(){
+  var b = BOARDS[S.board], rows = filtered();
+  document.getElementById("mTitle").textContent = b.short + " 出発便一覧";
+  document.getElementById("mCount").textContent = rows.length + "便";
+  var nowm = nowMin();
+  var withD = rows.map(function(f){ return { f:f, d:delta(f, nowm) }; });
+  var up = withD.filter(function(x){ return x.d >= -1; }).sort(function(a,c){ return a.d-c.d; });
+  var past = withD.filter(function(x){ return x.d < -1; }).sort(function(a,c){ return c.d-a.d; });
+  var html = "";
+  up.concat(past).forEach(function(x){
+    var f = x.f, d = x.d, rk = (d < -1) ? ["出発済",""] : remark(d);
+    html += '<div class="mitem" data-hhmm="'+f.hhmm+'"'+(d<-1?' style="opacity:.45"':'')+'>'+
+      '<span class="t">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
+      '<span class="f">'+esc(f.flt)+'</span>'+
+      '<span class="d">'+esc(f.dest)+'<small>'+esc(f.desten)+'</small></span>'+
+      '<span class="k">'+esc(f.aljp)+' ・ '+esc(rk[0])+'</span></div>';
+  });
+  document.getElementById("mBody").innerHTML = html || '<div style="padding:16px;color:#8b9aab">該当する便がありません</div>';
+  Array.prototype.forEach.call(document.querySelectorAll(".mitem"), function(el){
+    el.addEventListener("click", function(){
+      var hhmmv = el.dataset.hhmm;
+      jumpTo((+hhmmv.slice(0,2))*60 + (+hhmmv.slice(2)) - 2);
+      document.getElementById("modal").hidden = true;
+      document.getElementById("testPanel").hidden = false;
+      document.getElementById("testBtn").classList.add("on");
+    });
+  });
+  document.getElementById("modal").hidden = false;
+}
+
+/* ============ 起動 ============ */
+function boot(){
+  initBoardSel();
+  initUI();
+  buildS();
+  var q = new URLSearchParams(location.search);
+  var m = q.get("m"), bd = q.get("b"), f = q.get("f");
+  if (bd && BOARDS[bd]) { S.board = bd; document.getElementById("boardSel").value = bd; }
+  if (f==="dom"||f==="int"||f==="all") setFilter(f);
+  setMode(m==="r"||m==="c"||m==="s" ? m : "s");
+  updateSrc();
+  setSpeed(1);
+  tick();
+  setInterval(tick, 1000);
+  /* 幕の蛍光灯は最初に一度だけ */
+  window.addEventListener("resize", function(){}, {passive:true});
+}
+if (document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+})();
+</script>
+</body>
+</html>
