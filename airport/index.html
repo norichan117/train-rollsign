@@ -120,7 +120,7 @@ select#boardSel{
   .rowS{
     grid-template-columns:auto auto 1fr auto;
     grid-template-areas:"tm fl . rm" "d d d al";
-    column-gap:12px;row-gap:3px;padding:9px 5px;align-items:center
+    column-gap:12px;row-gap:4px;padding:11px 5px;align-items:center
   }
   .c-tm{grid-area:tm;justify-self:start}
   .c-flt{grid-area:fl;justify-self:start}
@@ -129,13 +129,14 @@ select#boardSel{
   .c-al b{font-size:10px}
   .c-al small{display:none}
   .c-rm{grid-area:rm;justify-self:end}
-  .c-tm .flapcell{font-size:16px}
-  .c-flt .flapcell{font-size:12.5px}
-  .c-dest .dj{font-size:20px}
-  .c-dest .dj.len5{font-size:17px}
-  .c-dest .dj.len7{font-size:14.5px}
-  .c-dest .de{font-size:8px}
-  .c-rm{font-size:9px}
+  .c-tm .flapcell{font-size:17px}
+  .c-flt .flapcell{font-size:13px}
+  .c-dest .dj{font-size:22px}
+  .c-dest .dj.len5{font-size:19px}
+  .c-dest .dj.len7{font-size:16px}
+  .c-dest .de{font-size:9px}
+  .c-rm{font-size:9.5px}
+  .c-al b{font-size:10.5px}
 }
 
 /* ================= モード2 近鉄式 行先幕 ================= */
@@ -169,7 +170,7 @@ select#boardSel{
   padding:3px 7px;border-radius:2px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 1px rgba(0,0,0,.35);white-space:nowrap}
 .rairport{font-size:clamp(10px,1.3vw,14px);font-weight:800;color:#d8cfb4;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rclock{margin-left:auto;font-size:clamp(12px,1.7vw,19px);font-weight:800;color:#ffd25e;font-variant-numeric:tabular-nums;letter-spacing:.06em}
-.rwin{position:relative;height:clamp(148px,15.5vw,196px);overflow:hidden;background:#0a0906}
+.rwin{position:relative;height:clamp(162px,15.5vw,196px);overflow:hidden;background:#0a0906}
 .rwin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
   background:
     repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,0) 1px 5px),
@@ -185,7 +186,7 @@ select#boardSel{
   100%{transform:translateY(0);filter:none;opacity:1}
 }
 .rdest{min-width:0}
-.rdest .rk{display:block;font-size:clamp(30px,6.4vw,84px);font-weight:900;letter-spacing:.06em;color:#fff8e2;line-height:1.02;
+.rdest .rk{display:block;font-size:clamp(33px,6.4vw,84px);font-weight:900;letter-spacing:.06em;color:#fff8e2;line-height:1.02;
   text-shadow:0 2px 0 #000,0 0 22px rgba(255,240,200,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdest .rk.len5{font-size:clamp(25px,5.2vw,68px)}
 .rdest .rk.len7{font-size:clamp(19px,4.1vw,52px)}
@@ -256,19 +257,19 @@ select#boardSel{
 .tube.warming .warm{animation:warmSweep .9s ease-out}
 @keyframes warmSweep{0%{opacity:.95;top:50%;transform:scaleY(1)}40%{opacity:.7;top:0;transform:scaleY(28)}100%{opacity:0;top:100%;transform:scaleY(1)}}
 @media (max-width:560px){
-  .crow{grid-template-columns:auto 1fr auto;grid-template-areas:"tm ds rt";column-gap:9px;padding:10px 2px}
+  .crow{grid-template-columns:auto 1fr auto;grid-template-areas:"tm ds rt";column-gap:9px;padding:13px 2px}
   .crow .n{display:none}
   .crow .tm{grid-area:tm;font-size:15px}
   .crow .ds{grid-area:ds}
   .crow .rt{grid-area:rt}
-  .crow .ds .ja{font-size:16px}
-  .crow .ds .ja.len5{font-size:14.5px}
-  .crow .ds .ja.len7{font-size:13px}
-  .crow.lead{padding:13px 2px}
+  .crow .ds .ja{font-size:18px}
+  .crow .ds .ja.len5{font-size:16px}
+  .crow .ds .ja.len7{font-size:14px}
+  .crow.lead{padding:17px 2px}
   .crow.lead .tm{font-size:19px}
-  .crow.lead .ds .ja{font-size:21px}
-  .crow.lead .ds .ja.len5{font-size:18px}
-  .crow.lead .ds .ja.len7{font-size:15px}
+  .crow.lead .ds .ja{font-size:23px}
+  .crow.lead .ds .ja.len5{font-size:20px}
+  .crow.lead .ds .ja.len7{font-size:16.5px}
   .crow.sub .tm,.crow.sub3 .tm{font-size:14px}
   .crow.sub .ds .ja,.crow.sub3 .ds .ja{font-size:15px}
   .crow .rt .al{display:none}
