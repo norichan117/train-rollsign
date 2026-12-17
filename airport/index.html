@@ -56,17 +56,20 @@ select#boardSel{
 .ctl.on{border-color:#7a5a16;background:linear-gradient(180deg,#3b2c0b,#241a06);color:#ffd66b}
 .ctl.ghost{background:#10151c}
 
-/* ================= 航空会社ロゴ・バッジ ================= */
+/* ================= 航空会社ロゴ ================= */
 .alb{display:inline-flex;align-items:center;justify-content:center;gap:.3em;border-radius:.16em;
   font-weight:900;line-height:1;letter-spacing:.01em;white-space:nowrap;flex:none;
   font-family:"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;padding:.2em .34em}
-.alb .alm{width:1.05em;height:1.05em;fill:currentColor;flex:none;display:block}
-.alb b{font:inherit;font-weight:900;letter-spacing:inherit}
 .alb.is-fill{background:var(--bg);color:var(--fg);box-shadow:0 0 0 .06em rgba(255,255,255,.30) inset,0 1px 2px rgba(0,0,0,.5)}
-.alb.is-line{background:#fff;color:var(--bg);box-shadow:0 0 0 .1em var(--bg) inset,0 0 0 .04em rgba(0,0,0,.3)}
-.alb.wide b{letter-spacing:.06em}
-.alb.serif b{font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
-.alb.lower b{text-transform:lowercase;letter-spacing:0}
+/* 滴定の白いロゴ札（本物の空港発車標の航空会社札） */
+.alo-plate{display:inline-flex;align-items:center;justify-content:center;gap:.34em;min-width:0;max-width:100%;
+  background:linear-gradient(180deg,#fff 0%,#f7f9fb 46%,#e8edf3 54%,#f3f6fa 100%);border-radius:.12em;
+  padding:.14em .4em;box-shadow:0 0 0 .045em rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.85) inset,0 1px 2px rgba(0,0,0,.4)}
+.alo-plate .alo{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:none}
+.alo-plate .alo-tx{font-style:normal;font-weight:900;font-size:1.02em;letter-spacing:.08em;color:#14161a;line-height:1;white-space:nowrap}
+.alo-plate.film{background:none;box-shadow:none;padding:0}
+.alo-plate.film{width:100%;height:clamp(24px,3.3vw,44px)}
+.alo-plate.film .alo-tx{color:#151513;font-size:clamp(11px,1.35vw,17px)}
 
 /* ================= パタパタのフラップ札（共通） ================= */
 .fc{
@@ -115,7 +118,7 @@ select#boardSel{
 .solClock .cl{font-size:clamp(12px,1.5vw,19px);font-weight:900;color:#ffe6a8;align-self:center;padding:0 1px;margin-bottom:.16em;text-shadow:0 0 8px rgba(255,214,130,.5)}
 
 .solHead,.solRow{
-  display:grid;grid-template-columns:8.8em 6.6em 5.9em minmax(0,1fr) 6.6em;
+  display:grid;grid-template-columns:8.4em 6.2em 12.6em minmax(0,1fr) 6.4em;
   gap:clamp(4px,.7vw,11px);align-items:center
 }
 .solHead{padding:0 6px 5px;margin-bottom:3px;border-bottom:1px solid rgba(255,255,255,.07);font-size:clamp(11px,1.14vw,15px);font-weight:800;color:#8b98a8;letter-spacing:.13em}
@@ -137,10 +140,14 @@ select#boardSel{
 .c-tm .cl{font-size:1.4em;font-weight:900;color:#c9ced6;align-self:center;margin:0 .06em .12em}
 .c-flt .fc{font-size:1.2em;color:#dbe7f5;letter-spacing:.02em}
 .c-al{min-width:0;display:flex;align-items:center;justify-content:flex-start}
-.alflap{display:flex;align-items:center;justify-content:center;min-width:4.6em;height:2.5em;padding:.22em .3em;border-radius:3px;
-  background:linear-gradient(180deg,#22262c,#14171b 50%,#0c0e11 51%,#181c21);
-  box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06) inset,0 -1px 3px rgba(0,0,0,.7) inset;position:relative;overflow:hidden}
-.alflap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}
+/* 白地の航空会社フラップ札（中央に折り返しの継ぎ目） */
+.alflap{display:flex;align-items:center;justify-content:center;width:100%;height:2.86em;padding:.1em .34em;border-radius:2px;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f9 47%,#e2e7ed 50%,#f7f9fb 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.92),0 1px 0 rgba(255,255,255,.9) inset,0 -1px 3px rgba(0,0,0,.28) inset;position:relative;overflow:hidden}
+.alflap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,.22),rgba(0,0,0,.10));pointer-events:none;z-index:3}
+.alflap .alo-plate{background:none;box-shadow:none;padding:0;width:100%;height:100%}
+.alflap .alo{max-height:2.08em}
+.alflap .alo-tx{font-size:1.1em}
 .alflap .alb{font-size:1.22em;position:relative;z-index:2}
 .c-dest{min-width:0;display:flex;flex-direction:column;gap:.16em;justify-content:center}
 .c-dest .dj{display:flex;gap:2px;white-space:nowrap;min-width:0}
@@ -212,17 +219,18 @@ select#boardSel{
   42%{opacity:.8}55%{opacity:.4}70%{opacity:.66}100%{opacity:.3}}
 .knInner{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:.15em;
   padding:clamp(8px,1.05vw,14px) clamp(10px,1.5vw,22px) clamp(6px,.8vw,10px)}
-.knTopRow{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3.2vw,46px);min-width:0}
+.knTopRow{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.7vw,26px);min-width:0}
 .knInner.rolling{animation:filmRoll .5s cubic-bezier(.35,.02,.25,1)}
 @keyframes filmRoll{
   0%{transform:translateY(-16%);filter:blur(3px) brightness(.55)}
   55%{filter:blur(1.1px) brightness(.92)}
   100%{transform:translateY(0);filter:none}
 }
-.knType{display:flex;flex-direction:column;align-items:center;gap:.2em;flex:none;min-width:clamp(74px,10vw,132px)}
+.knType{display:flex;flex-direction:column;align-items:center;gap:.28em;flex:none;min-width:clamp(120px,16vw,244px)}
+.knType .alo-plate{width:100%;height:clamp(24px,3.7vw,52px)}
+.knType .alo-plate .alo{max-height:100%}
+.knType .alo-plate .alo-tx{font-size:clamp(11px,1.3vw,16px);letter-spacing:.1em;color:#151513}
 .knType .alb{font-size:clamp(16px,2.35vw,32px);padding:.2em .34em;box-shadow:none;border:.075em solid var(--bg);background:#fff}
-.knType .alb .alm{width:1.05em;height:1.05em}
-.knType .alb .alm{width:1.12em;height:1.12em}
 .knType .kind{font-size:clamp(7px,.82vw,9.5px);font-weight:800;letter-spacing:.16em;color:#6a6558}
 .knDest{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.05em;flex:0 1 auto}
 .knMain{display:flex;align-items:flex-end;justify-content:flex-start;gap:.2em;min-width:0;max-width:100%}
@@ -242,7 +250,8 @@ select#boardSel{
 .knFootTxt{font-size:clamp(9px,1.05vw,13px);font-weight:800;color:#26251f;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .knFootTxt b{font-weight:900}
 .knSmall .knInner{padding:clamp(6px,.8vw,10px) clamp(10px,1.4vw,20px) clamp(5px,.62vw,8px)}
-.knSmall .knType .alb{font-size:clamp(11px,1.45vw,18px)}
+.knSmall .knType .alo-plate{height:clamp(15px,2.1vw,28px)}
+.knSmall .knType .alo-plate .alo-tx{font-size:clamp(8px,.9vw,11px)}
 .knSmall .knType .kind{font-size:clamp(6px,.68vw,8px)}
 .knSmall .knMain .main{font-size:clamp(18px,2.9vw,38px)}
 .knSmall .knMain .main.len5{font-size:clamp(16px,2.4vw,31px)}
@@ -265,6 +274,8 @@ select#boardSel{
 .knRow .d small{color:#8d9aa8;font-size:.72em;letter-spacing:.08em;margin-left:6px}
 .knRow .f{font-size:clamp(8.5px,1vw,11px);font-weight:800;color:#a6b4c3;white-space:nowrap}
 .knRow .alb{font-size:clamp(7.5px,.9vw,10px)}
+.knRow .alo-plate{padding:.1em .3em}
+.knRow .alo-plate{height:clamp(13px,1.7vw,20px)}
 
 /* ================= モード3 近鉄 ブラウン管 ================= */
 .crtStage{display:flex;justify-content:center}
@@ -290,8 +301,10 @@ select#boardSel{
   background:linear-gradient(180deg,#1d1713 0%,#241c17 35%,#120e0b 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px #3a2f26,0 2px 0 rgba(255,255,255,.26)}
 .glass{position:relative;aspect-ratio:4/3;overflow:hidden;background:#020303;border-radius:6.5%/9%;
-  box-shadow:inset 0 0 0 2px #0a0908,inset 0 0 18px 8px #000,inset 0 0 90px 34px rgba(0,0,0,.96),0 0 0 3px #17110d,0 0 0 4px #33271e;isolation:isolate;
+  box-shadow:inset 0 0 0 2px #0a0908,inset 0 0 16px 6px #000,inset 0 0 74px 26px rgba(0,0,0,.92),0 0 0 3px #17110d,0 0 0 4px #33271e;isolation:isolate;
   font-size:clamp(10px,2.6vw,34px)}
+.glass::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(115% 100% at 50% 46%,rgba(30,90,70,.05),rgba(0,0,0,0) 62%)}
 .glass .edge{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;
   background:radial-gradient(124% 106% at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.32) 70%,rgba(0,0,0,.74) 90%,rgba(0,0,0,.94) 100%),
             radial-gradient(100% 34% at 50% 0%,rgba(255,255,255,.09),rgba(255,255,255,0) 70%);
@@ -301,17 +314,17 @@ select#boardSel{
             linear-gradient(126deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.05) 17%,rgba(255,255,255,0) 32%),
             linear-gradient(126deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.045) 73%,rgba(255,255,255,0) 84%)}
 .glass .vig{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;
-  background:radial-gradient(96% 90% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.3) 86%,rgba(0,0,0,.58) 100%)}
-.glass .scan{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;opacity:.3;mix-blend-mode:multiply;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,rgba(0,0,0,0) 1px 3px)}
-.glass .dots{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:6;opacity:.34;mix-blend-mode:multiply;
-  background-image:radial-gradient(rgba(0,10,4,.6) .8px,rgba(0,10,4,0) 1.3px);background-size:3px 3px}
+  background:radial-gradient(99% 93% at 50% 50%,rgba(0,0,0,0) 66%,rgba(0,0,0,.18) 88%,rgba(0,0,0,.42) 100%)}
+.glass .scan{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:5;opacity:.2;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,rgba(0,0,0,0) 1px 2.5px)}
+.glass .dots{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:6;opacity:.3;mix-blend-mode:multiply;
+  background-image:radial-gradient(rgba(0,10,4,.62) .85px,rgba(0,10,4,0) 1.35px);background-size:2.5px 2.5px}
 .glass::after{content:"";position:absolute;left:0;right:0;height:22%;top:-30%;pointer-events:none;z-index:7;
   background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.03),rgba(200,225,255,0));animation:rollscan 7.5s linear infinite}
 @keyframes rollscan{from{top:-25%}to{top:108%}}
-.ktScreen{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:.2em;
-  padding:1.2em 1.4em;background:radial-gradient(120% 120% at 50% 42%,#070c0c 0%,#040707 62%,#020303 100%);
-  font-weight:700;color:#fffdf4;text-shadow:0 0 1px rgba(255,255,255,.85),0 0 10px rgba(225,245,240,.4)}
+.crtCv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;filter:saturate(1.08) contrast(1.06) brightness(1.05)}
+.glass.warming .crtCv{animation:crtWarm .55s ease-out}
+@keyframes crtWarm{0%{opacity:.15;filter:brightness(1.9) saturate(.3)}18%{opacity:.85}26%{opacity:.25}46%{opacity:1;filter:brightness(1.25)}100%{opacity:1;filter:saturate(1.05)}}
 .ktGhost{position:absolute;left:0;right:0;top:44%;z-index:0;text-align:center;pointer-events:none;
   font-size:clamp(22px,4.6vw,66px);font-weight:800;letter-spacing:.14em;color:rgba(236,214,206,.05);
   white-space:nowrap;overflow:hidden;filter:blur(.5px)}
@@ -398,6 +411,9 @@ select#boardSel{
 .mitem .d small{color:#8b9aab;font-weight:700;font-size:9.5px;letter-spacing:.08em;margin-left:5px}
 .mitem .k{font-size:9.5px;color:#7f8fa0;border:1px solid #263140;padding:2px 6px;border-radius:999px;white-space:nowrap}
 .mitem .alb{font-size:9px}
+.mitem .alo-plate{padding:.08em .3em}
+.mitem .alo-plate{height:14px}
+.mitem .alo-plate .alo-tx{font-size:8px}
 .srcnote{font-size:10.5px;color:#72808f;line-height:1.75;margin:14px auto 0;max-width:1220px}
 .srcnote b{color:#93a5b7;font-weight:800}
 .badgeoff{display:inline-block;font-size:9.5px;color:#8fa0b2;border:1px solid #24303d;border-radius:999px;padding:2px 7px;margin-left:6px}
@@ -429,8 +445,10 @@ select#boardSel{
   .c-dest .de .fc{font-size:1.06em;letter-spacing:.04em;color:#b6c4d4}
   .c-tm .fc{font-size:1.6em}
   .c-flt .fc{font-size:1.22em}
-  .alflap{min-width:0;height:auto;padding:.16em .38em}
-  .alflap .alb{font-size:1em}
+  .alflap{min-width:0;width:9.2em;height:2.7em;padding:.1em .3em}
+  .alflap .alo{max-height:2.05em}
+  .alflap .alo-plate{height:100%}
+  .alflap .alo-tx{font-size:.82em}
   .solAirport span{display:none}
   .knCase{padding:7px 7px 12px}
   .knTop{padding:0 2px 5px}
@@ -448,6 +466,8 @@ select#boardSel{
   .knMain .main.len9{font-size:16px}
   .knMain .pre{font-size:11px;margin-bottom:.5em}
   .knRomaji{font-size:7.5px;letter-spacing:.16em}
+  .knType{min-width:104px}
+  .knType .alo-plate{height:20px}
   .knType .alb{font-size:13px}
   .knSmall .knInner{padding:7px 10px}
   .knSmall .knMain .main{font-size:18px}
@@ -456,6 +476,7 @@ select#boardSel{
   .knSmall .knMain .main.len9{font-size:12px}
   .knRow{grid-template-columns:auto 1fr auto;gap:6px;padding:6px 8px}
   .knRow .alb{display:none}
+  .knRow .alo-plate{display:none}
   .ktHdr{padding:7px 9px;gap:7px;flex-wrap:nowrap}
   .ktHdr .hl{gap:5px;flex-wrap:wrap}
   .ktHdr .co{display:none}
@@ -591,7 +612,7 @@ select#boardSel{
           <div class="bezel">
             <div class="glass">
               <div class="ktGhost" id="crtGhost"></div>
-              <div class="ktScreen" id="crtBody"></div>
+              <canvas id="crtCanvas" class="crtCv" width="960" height="720"></canvas>
               <div class="edge"></div><div class="glare"></div><div class="vig"></div><div class="scan"></div><div class="dots"></div>
             </div>
           </div>
@@ -631,130 +652,88 @@ select#boardSel{
   </div>
 </div>
 
-<script>/* ============ 航空会社ロゴ・バッジ ============
-   2レター（便名の頭2文字）で引く。 [社名コード, 日本語名, バッジ色, 文字色, エンブレム, 書体]
-   エンブレムは 24x24 の SVG パス（MARKS）を参照。実物のロゴの意匠をそのまま写すのではなく、
-   色・文字組み・モチーフで各社を見分けられる「ロゴ風」バッジとして作っている。 */
-var MARKS = {
-  star4:'M12 1.6l2.6 7.8L22.4 12l-7.8 2.6L12 22.4l-2.6-7.8L1.6 12l7.8-2.6z',
-  star5:'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z',
-  bird:'M12 4.6c1.3 2.7 3.2 4.5 5.7 5.5l3.8 1.3-4.6 1.2c-1.9.5-3.5 1.7-4.9 3.6-1.4-1.9-3-3.1-4.9-3.6L2.5 11.4l3.8-1.3c2.5-1 4.4-2.8 5.7-5.5z',
-  crane:'M12 1.7A10.3 10.3 0 1012 22.3 10.3 10.3 0 0012 1.7zm.1 2.5c1.2 2.7 3.4 4.2 6.3 4.6-1.2 2.7-3.6 4.5-6.3 4.8-2.7-.3-5.1-2.1-6.3-4.8 2.9-.4 5.1-1.9 6.3-4.6zM5.4 15.6h13.2c-1 1-2.2 1.7-3.5 2H8.9c-1.3-.3-2.5-1-3.5-2z',
-  wing:'M2.6 15.2L21.4 4.2l-5.6 13.1-3.4-4.1-9.8 2z',
-  sun:'M12 6.6a5.4 5.4 0 100 10.8 5.4 5.4 0 000-10.8zM11 1h2v3.4h-2zm0 18.6h2V23h-2zM1 11h3.4v2H1zm18.6 0H23v2h-3.4zM3.9 5.3l1.4-1.4 2.4 2.4-1.4 1.4zm12.4 12.4l1.4-1.4 2.4 2.4-1.4 1.4zM5.3 20.1l-1.4-1.4 2.4-2.4 1.4 1.4zM17.7 7.7l-1.4-1.4 2.4-2.4 1.4 1.4z',
-  lotus:'M12 3c1.7 2.1 2.5 4.2 2.5 6.3 0 2.1-1 3.9-2.5 5.2-1.5-1.3-2.5-3.1-2.5-5.2C9.5 7.2 10.3 5.1 12 3zM4.6 9.4c1.9.7 3.3 1.9 4.2 3.5.9 1.6 1 3.3.4 5.1-1.8-.7-3.1-1.9-3.9-3.5-.8-1.6-.9-3.3-.7-5.1zm14.8 0c.2 1.8.1 3.5-.7 5.1-.8 1.6-2.1 2.8-3.9 3.5-.6-1.8-.5-3.5.4-5.1.9-1.6 2.3-2.8 4.2-3.5zM2.4 15.6h19.2c-.7 2.5-2.3 4.2-4.8 5-.9.3-1.9.4-3 .4h-3.6c-1.1 0-2.1-.1-3-.4-2.5-.8-4.1-2.5-4.8-5z',
-  maple:'M12 1.8l1.9 4.3 3.5-1.7-1 4.6 4.5.6-2.5 3.2 2.5 3.2-4.5.6 1 4.6-3.5-1.7L12 22.2l-1.9-4.3-3.5 1.7 1-4.6-4.5-.6 2.5-3.2-2.5-3.2 4.5-.6-1-4.6 3.5 1.7z',
-  taegeuk:'M12 2a10 10 0 000 20 5 5 0 010-10 5 5 0 000-10z',
-  crescent:'M15.4 2.2a10 10 0 100 19.6 8.2 8.2 0 010-19.6z',
-  orchid:'M12 2.4c1.6 1.7 2.4 3.5 2.4 5.4S13.6 11.5 12 13c-1.6-1.5-2.4-3.3-2.4-5.2s.8-3.7 2.4-5.4zM3.4 10.6c2.1.2 3.8 1 5.1 2.4 1.3 1.4 1.9 3.1 1.8 5.2-2.1-.2-3.8-1-5.1-2.4-1.3-1.4-1.9-3.1-1.8-5.2zm17.2 0c.1 2.1-.5 3.8-1.8 5.2-1.3 1.4-3 2.2-5.1 2.4-.1-2.1.5-3.8 1.8-5.2 1.3-1.4 3-2.2 5.1-2.4zM12 14.6c1.5 1 2.3 2.4 2.4 4.2h-4.8c.1-1.8.9-3.2 2.4-4.2z',
-  plane:'M2 13.6l20-7.4-6.6 8.6-3.2-2.4-2.6 4.6-1.4-3.2z',
-  leaf:'M20.4 3.6C10.8 3.6 5 7.2 5 13.6c0 2 .5 3.6 1.4 4.9C8 12.9 12.4 9.9 17.6 9c-4.6 1.6-8.4 4.9-9.8 9.9 1.3.6 2.7.9 4.2.9 6.4 0 8.4-6.8 8.4-16.2z',
-  wave:'M1.6 8.8c3.5 0 3.5 2.6 7 2.6s3.5-2.6 7-2.6 3.5 2.6 6.8 2.6v2.4c-3.5 0-3.5-2.6-6.8-2.6s-3.5 2.6-7 2.6-3.5-2.6-7-2.6zm0 6.2c3.5 0 3.5 2.6 7 2.6s3.5-2.6 7-2.6 3.5 2.6 6.8 2.6v2.2c-3.5 0-3.5-2.6-6.8-2.6s-3.5 2.6-7 2.6-3.5-2.6-7-2.6z',
-  blossom:'M12 8.4a3.6 3.6 0 100 7.2 3.6 3.6 0 000-7.2zM12 1.8a3.4 3.4 0 010 6.8 3.4 3.4 0 010-6.8zm0 13.6a3.4 3.4 0 010 6.8 3.4 3.4 0 010-6.8zM5.9 5.5a3.4 3.4 0 013.4 5.8A3.4 3.4 0 015.9 5.5zm12.2 7.2a3.4 3.4 0 01-3.4 5.8 3.4 3.4 0 013.4-5.8zM18.1 5.5a3.4 3.4 0 01-3.4 5.8 3.4 3.4 0 013.4-5.8zM5.9 12.7a3.4 3.4 0 013.4 5.8 3.4 3.4 0 01-3.4-5.8z',
-  diamond:'M12 2.4L22 12l-10 9.6L2 12z',
-  ring:'M12 2.2a9.8 9.8 0 100 19.6 9.8 9.8 0 000-19.6zm0 3.2a6.6 6.6 0 110 13.2 6.6 6.6 0 010-13.2z',
-  gate:'M4 21V9.4h16V21h-2.4v-9.2H6.4V21zM2.4 6.6h19.2V9H2.4z',
-  hex:'M12 1.8l8.8 5.1v10.2L12 22.2l-8.8-5.1V6.9z',
-  drop:'M12 2.2c3.6 4.4 6 7.9 6 10.7a6 6 0 11-12 0c0-2.8 2.4-6.3 6-10.7z',
-  crown:'M2.4 7.6l4.4 3.4L12 4.2l5.2 6.8 4.4-3.4-2 10.6H4.4z',
-  arrow:'M2 12l8-7v4.4h12v5.2H10V19z',
-  circle:'M12 2.4a9.6 9.6 0 100 19.2 9.6 9.6 0 000-19.2zm0 3.4a6.2 6.2 0 110 12.4 6.2 6.2 0 010-12.4z'
-};
+<script>/* ============ 航空会社ロゴ ============
+   便名の頭2文字（IATAコード）で引く。ロゴは各社の公式ロゴを SVG（一部 PNG）で
+   airport/logos/ にローカル保存し、白いロゴ札に載せて表示する。
+   ロゴは各航空会社の商標で、便の識別のためにのみ使用。 */
 var AIR = {
-  "JL":["JAL","日本航空","#b4121b","#ffffff","crane","serif"],
-  "NH":["ANA","ANA","#1b4b9b","#ffffff","","wide"],
-  "MM":["peach","Peach","#ea0070","#ffffff","blossom","lower"],
-  "BC":["SKYMARK","スカイマーク","#1a3f8f","#ffffff","star5","wide"],
-  "6J":["solaseed","ソラシドエア","#00a13a","#ffffff","leaf","lower"],
-  "7G":["STARFLYER","スターフライヤー","#16181c","#ffffff","star4","wide"],
-  "MQ":["STARFLYER","スターフライヤー","#16181c","#ffffff","star4","wide"],
-  "HD":["AIRDO","AIRDO","#0057a8","#ffffff","bird","wide"],
-  "GK":["Jetstar","ジェットスター・ジャパン","#ff5000","#ffffff","star4","wide"],
-  "JQ":["Jetstar","ジェットスター航空","#ff5000","#ffffff","star4","wide"],
-  "NU":["JTA","日本トランスオーシャン航空","#0d4d9e","#ffffff","sun","wide"],
-  "JH":["FDA","フジドリームエアラインズ","#e60012","#ffffff","wing","wide"],
-  "MZ":["AMX","天草エアライン","#0072bc","#ffffff","wave","wide"],
-  "KE":["KOREAN AIR","大韓航空","#00256c","#ffffff","taegeuk","wide"],
-  "OZ":["ASIANA","アシアナ航空","#a6192e","#ffffff","","wide"],
-  "TW":["t'way","ティーウェイ航空","#e2231a","#ffffff","arrow","lower"],
-  "7C":["JEJU air","チェジュ航空","#ff6a13","#ffffff","drop","wide"],
-  "LJ":["JIN AIR","ジンエアー","#00833e","#ffffff","bird","wide"],
-  "BX":["Air Busan","エアプサン","#00539b","#ffffff","wave","wide"],
-  "ZE":["EASTAR","イースター航空","#1d2088","#ffffff","star5","wide"],
-  "RS":["Air Seoul","エアソウル","#d71920","#ffffff","wing","wide"],
-  "RF":["Aero K","エアロK航空","#7b2d8e","#ffffff","star4","wide"],
-  "CX":["CATHAY PACIFIC","キャセイパシフィック航空","#00645a","#ffffff","wing","wide"],
-  "BR":["EVA AIR","エバー航空","#00693e","#ffffff","star4","wide"],
-  "CI":["CHINA AIRLINES","チャイナエアライン","#b01c2e","#ffffff","blossom","wide"],
-  "JX":["STARLUX","スターラックス航空","#141414","#d4af37","star4","wide"],
-  "IT":["tigerair","タイガーエア台湾","#f7b500","#111111","star5","lower"],
-  "UO":["HK express","香港エクスプレス","#6d2077","#ffffff","wing","wide"],
-  "HX":["HONG KONG AIRLINES","香港航空","#b01c2e","#ffffff","bird","wide"],
-  "MU":["CHINA EASTERN","中国東方航空","#e2231a","#ffffff","bird","wide"],
-  "CA":["AIR CHINA","中国国際航空","#c8102e","#ffffff","crane","wide"],
-  "CZ":["CHINA SOUTHERN","中国南方航空","#0066b3","#ffffff","blossom","wide"],
-  "9C":["SPRING","春秋航空","#00a651","#ffffff","leaf","wide"],
-  "HO":["JUNEYAO AIR","吉祥航空","#c8102e","#ffffff","circle","wide"],
-  "FM":["SHANGHAI AIRLINES","上海航空","#d71920","#ffffff","sun","wide"],
-  "SC":["SHANDONG AIRLINES","山東航空","#00539b","#ffffff","wave","wide"],
-  "ZH":["SHENZHEN AIRLINES","深セン航空","#c8102e","#ffffff","wing","wide"],
-  "GS":["TIANJIN AIRLINES","天津航空","#00a0e9","#ffffff","arrow","wide"],
-  "MF":["XIAMEN AIR","アモイ航空","#0066b3","#ffffff","bird","wide"],
-  "SQ":["SINGAPORE AIRLINES","シンガポール航空","#0b1f4b","#f2c05a","bird","wide"],
-  "TR":["Scoot","スクート","#f9d616","#111111","circle","wide"],
-  "TG":["THAI","タイ国際航空","#4d2c6b","#f2c05a","orchid","wide"],
-  "AK":["AirAsia","エアアジア","#d71920","#ffffff","star4","wide"],
-  "D7":["AirAsia X","エアアジアX","#d71920","#ffffff","star4","wide"],
-  "XJ":["Thai AirAsia X","タイ・エアアジアX","#d71920","#ffffff","star4","wide"],
-  "VZ":["Thai Vietjet","タイベトジェット","#d71920","#f7d117","star5","wide"],
-  "SL":["Thai Lion Air","タイ・ライオン・エア","#d71920","#ffffff","star5","wide"],
-  "VJ":["Vietjet","ベトジェットエア","#d71920","#f7d117","star5","wide"],
-  "VN":["VIETNAM AIRLINES","ベトナム航空","#0b6cb5","#f2c05a","lotus","wide"],
-  "MH":["MALAYSIA","マレーシア航空","#00205b","#ffffff","bird","wide"],
-  "GA":["GARUDA","ガルーダ・インドネシア航空","#0b6cb5","#ffffff","bird","wide"],
-  "PR":["PHILIPPINE AIRLINES","フィリピン航空","#0038a8","#f7d117","sun","wide"],
-  "5J":["CEBU PACIFIC","セブパシフィック航空","#0f6cb5","#f9d616","star5","wide"],
-  "UA":["UNITED","ユナイテッド航空","#002b5c","#8fb8e0","","wide"],
-  "DL":["DELTA","デルタ航空","#1b2b4b","#e2231a","wing","wide"],
-  "AA":["American Airlines","アメリカン航空","#0078d2","#ffffff","wing","wide"],
-  "AS":["ALASKA","アラスカ航空","#01426a","#7fc241","bird","wide"],
-  "HA":["HAWAIIAN","ハワイアン航空","#5b2d8e","#ff7bac","blossom","wide"],
-  "AC":["AIR CANADA","エア・カナダ","#f01428","#ffffff","maple","wide"],
-  "BA":["BRITISH AIRWAYS","ブリティッシュ・エアウェイズ","#075aaa","#e2231a","wing","wide"],
-  "AF":["AIR FRANCE","エールフランス航空","#002157","#ffffff","wing","wide"],
-  "KL":["KLM","KLMオランダ航空","#00a1de","#ffffff","crown","wide"],
-  "LH":["LUFTHANSA","ルフトハンザ・ドイツ航空","#05164d","#f2c05a","crane","wide"],
-  "AY":["FINNAIR","フィンエアー","#0b1560","#ffffff","wing","wide"],
-  "EK":["EMIRATES","エミレーツ航空","#d71921","#f2c05a","crescent","wide"],
-  "QR":["QATAR","カタール航空","#5c0632","#ffffff","crescent","wide"],
-  "TK":["TURKISH","ターキッシュエアラインズ","#c8102e","#ffffff","bird","wide"],
-  "QF":["QANTAS","カンタス航空","#e00000","#ffffff","bird","wide"],
-  "AI":["AIR INDIA","エア・インディア","#d81e05","#f2c05a","sun","wide"],
-  "AZ":["ITA AIRWAYS","ITAエアウェイズ","#0066cc","#ffffff","wing","wide"],
-  "SK":["SAS","スカンジナビア航空","#0033a0","#ffffff","crown","wide"],
-  "NX":["AIR MACAU","マカオ航空","#b01c2e","#ffffff","blossom","wide"],
-  "HB":["GREATER BAY","グレーターベイエアラインズ","#00a0e9","#ffffff","wave","wide"],
-  "WE":["PARATA AIR","パラタ航空","#009b8f","#ffffff","leaf","wide"]
+  "JL":["JAL","日本航空","#b4121b"], "NH":["ANA","ANA","#1b4b9b"], "MM":["peach","Peach","#ea0070"],
+  "BC":["SKYMARK","スカイマーク","#1a3f8f"], "6J":["solaseed","ソラシドエア","#00a13a"],
+  "7G":["STARFLYER","スターフライヤー","#16181c"], "MQ":["STARFLYER","スターフライヤー","#16181c"],
+  "HD":["AIRDO","AIRDO","#0057a8"], "GK":["Jetstar","ジェットスター・ジャパン","#ff5000"],
+  "JQ":["Jetstar","ジェットスター航空","#ff5000"], "NU":["JTA","日本トランスオーシャン航空","#0d4d9e"],
+  "KE":["KOREAN AIR","大韓航空","#00256c"], "OZ":["ASIANA","アシアナ航空","#a6192e"],
+  "TW":["t'way","ティーウェイ航空","#e2231a"], "7C":["JEJU air","チェジュ航空","#ff6a13"],
+  "LJ":["JIN AIR","ジンエアー","#00833e"], "BX":["Air Busan","エアプサン","#00539b"],
+  "ZE":["EASTAR","イースター航空","#1d2088"], "RS":["Air Seoul","エアソウル","#d71920"],
+  "RF":["Aero K","エアロK航空","#7b2d8e"], "CX":["CATHAY PACIFIC","キャセイパシフィック航空","#00645a"],
+  "BR":["EVA AIR","エバー航空","#00693e"], "CI":["CHINA AIRLINES","チャイナエアライン","#b01c2e"],
+  "JX":["STARLUX","スターラックス航空","#141414"], "IT":["tigerair","タイガーエア台湾","#f7b500"],
+  "UO":["HK express","香港エクスプレス","#6d2077"], "HX":["HONG KONG AIRLINES","香港航空","#b01c2e"],
+  "MU":["CHINA EASTERN","中国東方航空","#e2231a"], "CA":["AIR CHINA","中国国際航空","#c8102e"],
+  "CZ":["CHINA SOUTHERN","中国南方航空","#0066b3"], "9C":["SPRING","春秋航空","#00a651"],
+  "HO":["JUNEYAO AIR","吉祥航空","#c8102e"], "FM":["SHANGHAI AIRLINES","上海航空","#d71920"],
+  "SC":["SHANDONG AIRLINES","山東航空","#00539b"], "ZH":["SHENZHEN AIRLINES","深セン航空","#c8102e"],
+  "GS":["TIANJIN AIRLINES","天津航空","#00a0e9"], "MF":["XIAMEN AIR","アモイ航空","#0066b3"],
+  "SQ":["SINGAPORE AIRLINES","シンガポール航空","#0b1f4b"], "TR":["Scoot","スクート","#f9d616"],
+  "TG":["THAI","タイ国際航空","#4d2c6b"], "AK":["AirAsia","エアアジア","#d71920"],
+  "D7":["AirAsia X","エアアジアX","#d71920"], "XJ":["Thai AirAsia X","タイ・エアアジアX","#d71920"],
+  "VZ":["Thai Vietjet","タイベトジェット","#d71920"], "SL":["Thai Lion Air","タイ・ライオン・エア","#d71920"],
+  "VJ":["Vietjet","ベトジェットエア","#d71920"], "VN":["VIETNAM AIRLINES","ベトナム航空","#0b6cb5"],
+  "MH":["MALAYSIA","マレーシア航空","#00205b"], "GA":["GARUDA","ガルーダ・インドネシア航空","#0b6cb5"],
+  "PR":["PHILIPPINE AIRLINES","フィリピン航空","#0038a8"], "5J":["CEBU PACIFIC","セブパシフィック航空","#0f6cb5"],
+  "UA":["UNITED","ユナイテッド航空","#002b5c"], "DL":["DELTA","デルタ航空","#1b2b4b"],
+  "AA":["American Airlines","アメリカン航空","#0078d2"], "AS":["ALASKA","アラスカ航空","#01426a"],
+  "HA":["HAWAIIAN","ハワイアン航空","#5b2d8e"], "AC":["AIR CANADA","エア・カナダ","#f01428"],
+  "BA":["BRITISH AIRWAYS","ブリティッシュ・エアウェイズ","#075aaa"], "AF":["AIR FRANCE","エールフランス航空","#002157"],
+  "KL":["KLM","KLMオランダ航空","#00a1de"], "LH":["LUFTHANSA","ルフトハンザ・ドイツ航空","#05164d"],
+  "AY":["FINNAIR","フィンエアー","#0b1560"], "EK":["EMIRATES","エミレーツ航空","#d71921"],
+  "QR":["QATAR","カタール航空","#5c0632"], "TK":["TURKISH","ターキッシュエアラインズ","#c8102e"],
+  "QF":["QANTAS","カンタス航空","#e00000"], "AI":["AIR INDIA","エア・インディア","#d81e05"],
+  "AZ":["ITA AIRWAYS","ITAエアウェイズ","#0066cc"], "SK":["SAS","スカンジナビア航空","#0033a0"],
+  "NX":["AIR MACAU","マカオ航空","#b01c2e"], "HB":["GREATER BAY","グレーターベイエアラインズ","#00a0e9"],
+  "WE":["PARATA AIR","パラタ航空","#009b8f"]
 };
 
-/* 札に出す短い表示コード（長い宣伝名は入れない）。未指定は便名の頭2文字 */
-var AIR_SHORT = { "JL":"JAL","NH":"ANA","MM":"peach","BC":"SKY","HD":"AIRDO","NU":"JTA","JH":"FDA","MZ":"AMX" };
-function _aesc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
-/* 便名 → バッジ用データ（未登録社は IATA 2レターの色バッジでフォールバック） */
-var AIR_FALLBACK_COLORS = ["#2f5d8a","#7a3f6b","#8a4b2f","#2f7a5a","#4a4a8a","#7a6a2f","#2f6a7a","#6a2f4a"];
-function airData(flt, aljp){
-  var p = String(flt||"").slice(0,2);
-  var a = AIR[p];
-  if (a) return {code:(AIR_SHORT[p]||p), jp:a[1], bg:a[2], fg:a[3], mark:a[4], style:a[5]};
-  var h=0; for (var i=0;i<p.length;i++) h = (h*31 + p.charCodeAt(i)) % 9973;
-  return {code:p, jp:aljp||"", bg:AIR_FALLBACK_COLORS[h % AIR_FALLBACK_COLORS.length], fg:"#ffffff", mark:"plane", style:"wide"};
+/* 航空会社ロゴ（airport/logos/{コード}.svg / .png） */
+var AIR_LOGO = {
+  "JL":".svg","NH":".svg","MM":".svg","BC":".svg","6J":".svg","7G":".svg","MQ":".svg","HD":".svg",
+  "GK":".svg","JQ":".svg","NU":".svg","KE":".svg","TW":".svg","7C":".svg","LJ":".svg","BX":".svg",
+  "ZE":".svg","RS":".svg","RF":".svg","CX":".svg","BR":".svg","CI":".svg","JX":".svg","IT":".svg",
+  "UO":".svg","HX":".svg","MU":".svg","CA":".svg","CZ":".svg","9C":".png","HO":".svg","FM":".svg",
+  "SC":".svg","ZH":".svg","GS":".svg","SQ":".svg","TR":".svg","TG":".svg","AK":".svg","D7":".svg",
+  "XJ":".svg","VZ":".svg","SL":".svg","VJ":".svg","VN":".svg","MH":".svg","GA":".svg","PR":".svg",
+  "5J":".svg","UA":".svg","DL":".svg","AA":".svg","AS":".svg","AC":".svg","BA":".svg","AF":".svg",
+  "KL":".svg","LH":".svg","AY":".svg","EK":".svg","QR":".svg","TK":".svg","QF":".svg","AI":".svg",
+  "AZ":".svg","SK":".svg","NX":".svg","HB":".svg","WE":".svg"
+};
+/* マークだけのロゴは社名を横に添える（スターフライヤー） */
+var AIR_LOGO_TEXT = { "AK":"AirAsia", "D7":"AirAsia X", "XJ":"Thai AirAsia X" };
+
+function _aesc(s){ return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function logoPath(code, aljp){
+  var p = String(code||"").slice(0,2);
+  var ext = AIR_LOGO[p];
+  if (!ext) return null;
+  return { src:"logos/"+p+ext, jp:(AIR[p]?AIR[p][1]:(aljp||p)), code:p };
 }
-/* ロゴ風バッジ。kind: "fill"（色ベタ・白抜き＝CRT/パタパタ）/ "line"（白地・色枠＝幕のフィルム） */
+/* 航空会社ロゴ札。kind: "flap"（パタパタの白フラップ）/ "film"（幕のフィルム印刷）/ "crt" */
+function airLogoPlate(flt, aljp, kind, cls){
+  var p = String(flt||"").slice(0,2), d = AIR[p];
+  var lg = logoPath(p, aljp);
+  var name = d ? d[1] : (aljp||p);
+  if (!lg){
+    return '<span class="alb is-fill" style="--bg:'+(d?d[2]:"#2f5d8a")+';--fg:#fff">'+_aesc(p)+'</span>';
+  }
+  var tx = AIR_LOGO_TEXT[p] ? '<i class="alo-tx" style="color:'+(d?d[2]:"#14161a")+'">'+_aesc(AIR_LOGO_TEXT[p])+'</i>' : "";
+  return '<span class="alo-plate '+(kind||"flap")+(cls?" "+cls:"")+(tx?" has-tx":"")+'" title="'+_aesc(name)+'">'+
+    '<img class="alo" src="'+lg.src+'" alt="'+_aesc(d?d[0]:p)+'">'+tx+'</span>';
+}
+/* 旧・2レターの色バッジ（ロゴ未登録時のフォールバック） */
 function airBadge(flt, aljp, kind, cls){
-  var d = airData(flt, aljp);
-  var mark = d.mark && MARKS[d.mark] ? '<svg class="alm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+MARKS[d.mark]+'"/></svg>' : "";
-  var st = (d.style||"") + (kind==="line"?" is-line":" is-fill");
-  return '<span class="alb '+st+(cls?" "+cls:"")+'" style="--bg:'+d.bg+';--fg:'+d.fg+'" title="'+_aesc(d.jp||d.code)+'">'+mark+'<b>'+_aesc(d.code)+'</b></span>';
+  var p = String(flt||"").slice(0,2), d = AIR[p];
+  var bg = d ? d[2] : "#2f5d8a";
+  return '<span class="alb is-fill '+(cls||"")+'" style="--bg:'+bg+';--fg:#fff" title="'+_aesc(d?d[1]:(aljp||p))+'"><b>'+_aesc(p)+'</b></span>';
 }
 </script>
 <script>
@@ -1079,7 +1058,7 @@ function drawS(){
     flapStr(destE, item.r.desten, {max:20, delay:i*70+300});
     /* 航空会社ロゴ札 */
     al.style.visibility = "";
-    var badge = airBadge(item.r.flt, item.r.aljp, "fill");
+    var badge = airLogoPlate(item.r.flt, item.r.aljp, "flap");
     if (al.dataset.badge !== badge){ al.dataset.badge = badge; al.innerHTML = badge; }
     /* 備考 */
     var rk = remark(item.d);
@@ -1099,13 +1078,11 @@ function drawS(){
 /* ============ 描画：河内長野駅 幕式 ============ */
 function knFilm(item, small){
   if (!item) return '<div class="knTopRow"><div class="knDest"><div class="knMain"><span class="main '+(small?"len7":"len7")+'">'+(small?"次発の便はありません":"本日の出発は終了")+'</span></div></div></div>';
-  var f = item.r, p = destParts(f.dest), d = airData(f.flt, f.aljp);
+  var f = item.r, p = destParts(f.dest);
   var lencls = p.main.length>=9?" len9":p.main.length>=7?" len7":p.main.length>=5?" len5":"";
   var kind = f.dom ? "国内線" : "国際線";
   var rm = remark(item.d);
-  var badge = '<span class="alb is-line '+(d.style||"")+'" style="--bg:'+d.bg+';--fg:'+d.fg+'">'+
-    (d.mark && MARKS[d.mark] ? '<svg class="alm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+MARKS[d.mark]+'"/></svg>' : "")+
-    '<b>'+esc(d.code)+'</b></span>';
+  var badge = airLogoPlate(f.flt, f.aljp, "film");
   var html = '<div class="knTopRow"><div class="knType">'+badge+'<span class="kind">'+esc(kind)+'</span></div>';
   html += '<div class="knDest">'+
       '<div class="knMain">'+(p.pre?'<span class="pre">'+esc(p.pre)+'</span>':'')+
@@ -1148,7 +1125,7 @@ function drawR(){
   for (var i=2;i<list.length;i++){
     var f = list[i].r, rk = remark(list[i].d);
     html += '<div class="knRow"><span class="t">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
-            airBadge(f.flt, f.aljp, "fill")+
+            airLogoPlate(f.flt, f.aljp, "flap")+
             '<span class="d">'+esc(f.dest)+'<small>'+esc(f.desten)+'</small></span>'+
             '<span class="f">'+esc(f.flt)+' ・ '+esc(rk[0])+'</span></div>';
   }
@@ -1156,57 +1133,270 @@ function drawR(){
   if (lead && lead.d<=25 && lead.d>0) announce("board", lead.r, lead.d);
 }
 
-/* ============ 描画：近鉄 ブラウン管 ============ */
-function ktPre(pre){
-  if (!pre) return "";
-  if (pre.length<=2) return '<span class="pre"><span>'+esc(pre[0])+'</span><span>'+esc(pre.slice(1))+'</span></span>';
-  return '<span class="preh">'+esc(pre)+'</span>';
-}
-function ktRow(item, cls){
-  if (!item) return "";
-  var f = item.r, p = destParts(f.dest), d = airData(f.flt, f.aljp);
-  var lencls = p.main.length>=9?" len9":p.main.length>=7?" len7":p.main.length>=5?" len5":"";
-  var badge = '<span class="alb is-fill '+(d.style||"")+'" style="--bg:'+d.bg+';--fg:'+d.fg+'">'+
-    (d.mark && MARKS[d.mark] ? '<svg class="alm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+MARKS[d.mark]+'"/></svg>' : "")+
-    '<b>'+esc(d.code)+'</b></span>';
-  var lab = cls==="lead"?"先発":cls==="sub"?"次発":"次々発";
-  var laben = cls==="lead"?"DEP.1st":cls==="sub"?"DEP.2nd":"DEP.3rd";
-  var rm = remark(item.d);
-  return '<div class="kt '+cls+'">'+
-      '<div class="kt-hd"><span class="lab">'+lab+'</span><span class="laben">'+laben+'</span>'+
-        '<span class="tm">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
-        '<span class="tr">'+esc(f.flt)+'便 ・ '+esc(rm[0])+'</span></div>'+
-      '<div class="kt-bd">'+
-        '<div class="kt-badge">'+badge+'</div>'+
-        '<div class="kt-dest">'+ktPre(p.pre)+
-          '<span class="ja'+lencls+'">'+esc(p.main)+'</span>'+
-          '<span class="en">'+esc(f.desten.toUpperCase())+'</span></div>'+
-        '<div class="kt-track"><b>'+esc(BOARDS[S.board].term.replace("T",""))+'</b><em>のりば</em></div>'+
-      '</div></div>';
-}
+/* ============ 描画：近鉄 ブラウン管（ドットマトリクス） ============ */
+var CRT = (function(){
+  var cv, ctx, sc, sctx, gcv, gctx, sc2, sc2c;
+  var W=960, H=720, DOT=2.5, TAU=Math.PI*2;
+  var CW=Math.round(W/DOT), CH=Math.round(H/DOT);
+  var C={red:"#ff6a45", green:"#5cf07a", amber:"#ffc04a", white:"#ffffff", soft:"#cfe4ff", dim:"#a9c4d8"};
+  var glyphs={}, SS=3, _m=null, ready=false;
+  var LOGO={};
+
+  function init(){
+    if(ready) return true;
+    cv=document.getElementById("crtCanvas"); if(!cv) return false;
+    ctx=cv.getContext("2d");
+    sc=document.createElement("canvas"); sc.width=W; sc.height=H; sctx=sc.getContext("2d");
+    gcv=document.createElement("canvas"); gcv.width=W; gcv.height=H; gctx=gcv.getContext("2d");
+    sc2=document.createElement("canvas"); sc2.width=W; sc2.height=H; sc2c=sc2.getContext("2d");
+    _m=document.createElement("canvas").getContext("2d");
+    ready=true; return true;
+  }
+
+  /* ---------- ドット文字 ---------- */
+  function glyph(ch,size,bold,sxw){
+    var ascii=ch.charCodeAt(0)<0x2000;
+    var wt=bold?"600 ":"500 ";
+    var fontStr=wt+Math.round(size*SS*1.02)+'px "Noto Sans JP","Hiragino Sans","Yu Gothic","IPAGothic","Noto Sans CJK JP",sans-serif';
+    var baseW=size;
+    if(ascii){
+      if(ch===":") baseW=Math.max(2,Math.round(size*0.34));
+      else if(ch===".") baseW=Math.max(2,Math.round(size*0.30));
+      else if(ch>="0"&&ch<="9") baseW=Math.max(3,Math.round(size*0.56));
+      else {
+        _m.font=fontStr;
+        var mw=Math.ceil(_m.measureText(ch).width/SS)+1;
+        baseW=Math.max(3,Math.min(Math.round(size*1.05),Math.max(Math.round(size*0.48),mw)));
+      }
+    }
+    var w=Math.max(2,Math.round(baseW*(sxw==null?1:sxw)));
+    var key=size+"|"+w+"|"+ch+"|"+(bold?1:0);
+    if(glyphs[key]) return glyphs[key];
+    var c=document.createElement("canvas"); c.width=w*SS; c.height=size*SS;
+    var g=c.getContext("2d");
+    g.font=fontStr; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#fff";
+    if(w!==baseW){
+      var sxw2=(w*SS)/(baseW*SS);
+      g.setTransform(sxw2,0,0,1,0,0);
+      g.fillText(ch,(baseW*SS)/2,size*SS/2+size*SS*0.045);
+    } else {
+      g.fillText(ch,w*SS/2,size*SS/2+size*SS*0.045);
+    }
+    var bits=new Uint8Array(w*size);
+    try{
+      var d=g.getImageData(0,0,w*SS,size*SS).data;
+      for(var y=0;y<size;y++)for(var x=0;x<w;x++){
+        var sum=0;
+        for(var yy=0;yy<SS;yy++)for(var xx=0;xx<SS;xx++) sum+=d[(((y*SS+yy)*w*SS)+(x*SS+xx))*4+3];
+        var thr=size>=16?88:(size>=12?80:(size>=7?72:64));
+        bits[y*w+x]=(sum/(SS*SS))>thr?1:0;
+      }
+    }catch(e){}
+    var obj={w:w,h:size,bits:bits};
+    glyphs[key]=obj; return obj;
+  }
+  function measure(str,size,bold,sxw){
+    var t=0; str=String(str==null?"":str);
+    for(var i=0;i<str.length;i++) t+=glyph(str[i],size,bold,sxw).w;
+    return t;
+  }
+  function text(x,y,str,size,color,alpha,bold){
+    str=String(str==null?"":str); if(!str) return;
+    sctx.fillStyle=color; sctx.globalAlpha=alpha==null?1:alpha;
+    sctx.beginPath();
+    var r=DOT*0.45, px=x;
+    for(var i=0;i<str.length;i++){
+      var ch=str[i];
+      if(ch===" "){ px+=glyph(ch,size,bold).w; continue; }
+      var gl=glyph(ch,size,bold);
+      for(var yy=0;yy<gl.h;yy++){
+        var row=yy*gl.w;
+        for(var xx=0;xx<gl.w;xx++){
+          if(!gl.bits[row+xx]) continue;
+          var cx=(px+xx)*DOT+DOT/2, cy=(y+yy)*DOT+DOT/2;
+          sctx.moveTo(cx+r,cy); sctx.arc(cx,cy,r,0,TAU);
+        }
+      }
+      px+=gl.w;
+    }
+    sctx.fill(); sctx.globalAlpha=1;
+  }
+  function tL(x,y,str,size,color,alpha,bold){ text(x,y,str,size,color,alpha,bold); }
+  function tR(x,y,str,size,color,alpha,bold){ text(x-measure(str,size,bold),y,str,size,color,alpha,bold); }
+  function tC(cx,cy,str,size,color,alpha,bold){
+    text(cx-measure(str,size,bold)/2,cy-size/2,str,size,color,alpha,bold);
+  }
+  function fitSize(str,size,maxW,bold){
+    while(size>5 && measure(str,size,bold)>maxW) size-=0.5;
+    return size;
+  }
+  function roundRect(c,x,y,w,h,r){
+    r=Math.min(r,h/2,w/2);
+    c.beginPath();
+    c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+    c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+    c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+  }
+  function plate(x,y,w,h){
+    sctx.save();
+    sctx.shadowColor="rgba(110,195,255,.42)"; sctx.shadowBlur=7;
+    sctx.fillStyle="rgba(3,9,12,.94)";
+    roundRect(sctx,x*DOT,y*DOT,w*DOT,h*DOT,2.2*DOT); sctx.fill();
+    sctx.restore();
+    sctx.strokeStyle="rgba(200,232,255,.68)"; sctx.lineWidth=1.6;
+    roundRect(sctx,x*DOT,y*DOT,w*DOT,h*DOT,2.2*DOT); sctx.stroke();
+    sctx.strokeStyle="rgba(90,175,255,.20)"; sctx.lineWidth=4;
+    roundRect(sctx,x*DOT,y*DOT,w*DOT,h*DOT,2.2*DOT); sctx.stroke();
+  }
+  function logoImg(code){
+    code=String(code||"").slice(0,2);
+    if(LOGO[code]!==undefined) return LOGO[code];
+    var ext=(typeof AIR_LOGO!=="undefined")?AIR_LOGO[code]:null;
+    if(!ext){ LOGO[code]=null; return null; }
+    var im=new Image();
+    im.onload=function(){ if(S.mode==="c") drawC(); };
+    im.src="logos/"+code+ext;
+    LOGO[code]=im; return im;
+  }
+  function drawLogo(code,x,y,w,h){
+    var im=logoImg(code), pad=2.0;
+    sctx.save();
+    sctx.shadowColor="rgba(180,220,255,.40)"; sctx.shadowBlur=5;
+    sctx.fillStyle="rgba(200,217,229,.94)";
+    roundRect(sctx,x*DOT,y*DOT,w*DOT,h*DOT,1.4*DOT); sctx.fill();
+    sctx.restore();
+    if(im&&im.complete&&im.naturalWidth){
+      var maxW=(w-pad*2)*DOT, maxH=(h-pad*2)*DOT;
+      var ar=im.naturalWidth/im.naturalHeight;
+      var dw=maxW, dh=dw/ar;
+      if(dh>maxH){ dh=maxH; dw=dh*ar; }
+      var dx=x*DOT+(w*DOT-dw)/2, dy=y*DOT+(h*DOT-dh)/2;
+      sctx.save();
+      if("filter" in sctx) sctx.filter="blur(0.7px)";
+      sctx.globalAlpha=0.88;
+      try{ sctx.drawImage(im,dx,dy,dw,dh); }catch(e){}
+      sctx.restore();
+    } else {
+      tC(x+w/2,y+h/2,code,Math.min(h*0.5,10),C.red,1,true);
+    }
+  }
+
+  /* ---------- 1行分 ---------- */
+  var GEO=[
+    {lx:8, labY:16, labS:16, timeY:10, timeS:35, trS:9.6, timeX:54, bodyY:56, bodyH:48, logoX:6,  logoW:86, destX:98,  destW:206, trkX:308, trkW:70},
+    {lx:8, labY:116,labS:12.5, timeY:111,timeS:27, trS:8.4, timeX:46, bodyY:150,bodyH:42, logoX:6,  logoW:78, destX:90,  destW:214, trkX:308, trkW:70},
+    {lx:8, labY:202,labS:10.5, timeY:197,timeS:22, trS:7.4, timeX:46, bodyY:228,bodyH:34, logoX:6,  logoW:70, destX:82,  destW:222, trkX:308, trkW:70}
+  ];
+  function drawRow(item,k){
+    var g=GEO[k], f=item.r, rm=remark(item.d);
+    var lab=k===0?"先発":k===1?"次発":"次々発";
+    var laben=k===0?"DEP.1st":k===1?"DEP.2nd":"DEP.3rd";
+    var col=k===0?C.red:k===1?C.green:C.amber;
+    tL(g.lx,g.labY,lab,g.labS,col,1,true);
+    tL(g.lx,g.labY+g.labS+2,laben,Math.max(4,g.labS*0.4),col,.82,false);
+    tL(g.timeX,g.timeY,f.hhmm.slice(0,2)+":"+f.hhmm.slice(2),g.timeS,C.white,1,true);
+    tR(376,g.timeY+g.timeS*0.42,f.flt+"便 ・ "+rm[0],g.trS,C.soft,.92,false);
+    plate(g.logoX,g.bodyY,g.logoW,g.bodyH);
+    drawLogo(f.flt.slice(0,2),g.logoX+1.4,g.bodyY+1.4,g.logoW-2.8,g.bodyH-2.8);
+    plate(g.destX,g.bodyY,g.destW,g.bodyH);
+    plate(g.trkX,g.bodyY,g.trkW,g.bodyH);
+    /* 行先 */
+    var p=destParts(f.dest), cy=g.bodyY+g.bodyH/2;
+    var preS=Math.max(4,g.bodyH*0.30), mainS=g.bodyH*0.70;
+    var mainX=g.destX+6;
+    if(p.pre){
+      var preTxt=p.pre.replace(/[（）()]/g,"");
+      tL(g.destX+5,cy-preS*0.86,preTxt,preS,C.white,.95,false);
+      mainX=g.destX+5+measure(preTxt,preS,false)+5;
+    }
+    var mS=fitSize(p.main,mainS,g.destX+g.destW-mainX-6,true);
+    tL(mainX,cy-mS/2,p.main,mS,C.white,1,true);
+    if(k<2){
+      var en=f.desten.toUpperCase();
+      var eS=fitSize(en,5.6,g.destW*0.62,true);
+      tR(g.destX+g.destW-4,g.bodyY+g.bodyH-eS-2.5,en,eS,C.soft,.72,true);
+    } else {
+      var en3=f.desten.toUpperCase();
+      var e3=fitSize(en3,4.4,g.destW*0.55,true);
+      tR(g.destX+g.destW-3,g.bodyY+g.bodyH-e3-1.5,en3,e3,C.soft,.62,true);
+    }
+    /* のりば */
+    var term=BOARDS[S.board].term.replace("T","");
+    tC(g.trkX+g.trkW/2,g.bodyY+g.bodyH*0.46,term,g.bodyH*0.56,C.white,1,true);
+    tC(g.trkX+g.trkW/2,g.bodyY+g.bodyH*0.84,"のりば",4.6,C.soft,.8,false);
+  }
+
+  function draw(list){
+    if(!init()) return;
+    sctx.clearRect(0,0,W,H);
+    var bg=sctx.createRadialGradient(W*0.5,H*0.46,30,W*0.5,H*0.5,W*0.72);
+    bg.addColorStop(0,"#0c2226"); bg.addColorStop(.45,"#061213"); bg.addColorStop(1,"#010303");
+    sctx.fillStyle=bg; sctx.fillRect(0,0,W,H);
+    /* 焼き付き（前の表示の残像） */
+    var gh=document.getElementById("crtGhost");
+    if(gh&&gh.textContent){
+      sctx.save(); sctx.globalAlpha=.012; sctx.fillStyle="#dfeee8";
+      if("filter" in sctx) sctx.filter="blur(7px)"; sctx.font='700 130px "Noto Sans JP","Hiragino Sans",sans-serif';
+      sctx.textAlign="center"; sctx.textBaseline="middle";
+      sctx.fillText(gh.textContent,W/2,H*0.47); sctx.restore();
+    }
+    if(!list.length){
+      tC(CW/2,CH*0.44,"本日の出発は終了しました",15,C.amber,1,true);
+      tC(CW/2,CH*0.56,"またのご利用をお待ちしております",8,C.soft,.85,false);
+    } else {
+      for(var i=0;i<list.length&&i<3;i++) drawRow(list[i],i);
+      if(list.length>1){
+        var more=Math.max(0,upcomingAll()-3);
+        tR(376,272,"このあと "+more+"便",8,C.amber,.9,true);
+      }
+    }
+    present();
+  }
+
+  /* 発光（ブルーム）と曲面 */
+  function present(){
+    gctx.clearRect(0,0,W,H);
+    gctx.filter="blur(6px)"; gctx.drawImage(sc,0,0); gctx.filter="none";
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(sc,0,0);
+    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=.44; ctx.drawImage(gcv,0,0); ctx.restore();
+    /* ごく浅い樽型（ブラウン管の曲面） */
+    var B=0.016;
+    sc2c.clearRect(0,0,W,H);
+    for(var y=0;y<H;y+=4){
+      var ny=(y+2)/H*2-1, s=1+B*ny*ny;
+      var dw=W*s, dx=(W-dw)/2;
+      sc2c.drawImage(cv,0,y,W,4,dx,y,dw,4);
+    }
+    ctx.clearRect(0,0,W,H);
+    for(var x=0;x<W;x+=4){
+      var nx=(x+2)/W*2-1, s2=1+B*nx*nx;
+      var dh=H*s2, dy=(H-dh)/2;
+      ctx.drawImage(sc2,x,0,4,H,x,dy,4,dh);
+    }
+  }
+
+  return {draw:draw};
+})();
 function drawC(){
-  var b = BOARDS[S.board], list = upcoming(3), host = document.getElementById("crtBody");
+  var b = BOARDS[S.board], list = upcoming(3);
   document.getElementById("cAirport").textContent = b.name.replace(/\s*第\dターミナル/,"");
   document.getElementById("cCo").textContent = b.code==="KIX" ? "KANSAI INTERNATIONAL AIRPORT" : "TOKYO HANEDA AIRPORT";
   document.getElementById("cDir").innerHTML = b.term.replace("T","第")+"ターミナル 出発　<b>DEPARTURES</b>";
   document.getElementById("cTerm").textContent = b.term;
   document.getElementById("cBase2").textContent = b.code + " " + b.term;
-  if (!list.length){
-    host.innerHTML = '<div class="kt-empty"><div class="kte1">本日の出発は終了しました</div><div class="kte2">またのご利用をお待ちしております</div></div>';
-    return;
+  if (list.length){
+    var lead = list[0], key = lead.r.flt+"|"+lead.r.hhmm;
+    if (LAST.c && LAST.c!==key){ for (var k=0;k<3;k++) flapClick(0.04*k,.09); }
+    if (LAST.cDest !== lead.r.dest){
+      document.getElementById("crtGhost").textContent = lead.r.dest;
+      LAST.cDest = lead.r.dest;
+    }
+    LAST.c = key;
+    if (lead.d<=25 && lead.d>0) announce("board", lead.r, lead.d);
   }
-  var html = "";
-  for (var i=0;i<list.length;i++) html += ktRow(list[i], i===0?"lead":i===1?"sub":"sub3");
-  if (list.length>1) html += '<div class="kt-more">このあと '+Math.max(0, upcomingAll()-3)+'便</div>';
-  host.innerHTML = html;
-  var lead = list[0], key = lead.r.flt+"|"+lead.r.hhmm;
-  if (LAST.c && LAST.c!==key){ for (var k=0;k<3;k++) flapClick(0.04*k,.09); }
-  if (LAST.cDest !== lead.r.dest){
-    document.getElementById("crtGhost").textContent = lead.r.dest;
-    LAST.cDest = lead.r.dest;
-  }
-  LAST.c = key;
-  if (lead.d<=25 && lead.d>0) announce("board", lead.r, lead.d);
+  CRT.draw(list);
 }
 
 /* ============ 全体更新 ============ */
@@ -1234,7 +1424,7 @@ function updateSrc(){
     : 'データ出典：羽田空港旅客ターミナル 公式フライト情報（<a href="https://www.tokyo-haneda.com/flight/dms_search.html" target="_blank" rel="noopener">tokyo-haneda.com</a>）2026年12月17日 出発便の定刻。';
   document.getElementById("srcNote").innerHTML =
     '<b>'+b.name+'</b>：本日 '+b.n+'便（国内 '+b.nDom+'便／国際 '+b.nInt+'便）を収録。'+src+
-    '<br>現時刻（Asia/Tokyo）に合わせて「これから出発する便」が自動で繰り上がります。備考欄の「搭乗案内・搭乗中・まもなく出発」は定刻までの残り時間から作る表示で、実際の運航状況（遅延・欠航・搭乗口変更・保安検査の混雑）を示すものではありません。航空会社のロゴは各社を色と文字組みで見分けられるよう作ったイメージで、公式ロゴそのものではありません。';
+    '<br>現時刻（Asia/Tokyo）に合わせて「これから出発する便」が自動で繰り上がります。備考欄の「搭乗案内・搭乗中・まもなく出発」は定刻までの残り時間から作る表示で、実際の運航状況（遅延・欠航・搭乗口変更・保安検査の混雑）を示すものではありません。航空会社のロゴは各社の商標で、便を識別するために表示しています。';
 }
 function setMode(m){
   S.mode = m;
@@ -1246,7 +1436,7 @@ function setMode(m){
     motor(0.45);
   }
   if (m==="c"){
-    var gl=document.querySelector(".glass"); gl.classList.remove("warming"); void gl.offsetWidth;
+    var gl=document.querySelector(".glass"); gl.classList.remove("warming"); void gl.offsetWidth; gl.classList.add("warming");
   }
   LAST={s:null,r:null,c:null,cDest:null};
   var u = new URL(location.href); u.searchParams.set("m", m); history.replaceState(null,"",u.toString());
@@ -1320,7 +1510,7 @@ function openList(){
     var f = x.f, d = x.d, rk = (d < -1) ? ["出発済",""] : remark(d);
     html += '<div class="mitem" data-hhmm="'+f.hhmm+'"'+(d<-1?' style="opacity:.45"':'')+'>'+
       '<span class="t">'+f.hhmm.slice(0,2)+':'+f.hhmm.slice(2)+'</span>'+
-      airBadge(f.flt, f.aljp, "fill")+
+      airLogoPlate(f.flt, f.aljp, "flap")+
       '<span class="d">'+esc(f.dest)+'<small>'+esc(f.desten)+'</small></span>'+
       '<span class="k">'+esc(f.flt)+' ・ '+esc(rk[0])+'</span></div>';
   });
