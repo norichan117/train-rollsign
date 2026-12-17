@@ -65,7 +65,8 @@ select#boardSel{
 .alo-plate{display:inline-flex;align-items:center;justify-content:center;gap:.34em;min-width:0;max-width:100%;
   background:linear-gradient(180deg,#fff 0%,#f7f9fb 46%,#e8edf3 54%,#f3f6fa 100%);border-radius:.12em;
   padding:.14em .4em;box-shadow:0 0 0 .045em rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.85) inset,0 1px 2px rgba(0,0,0,.4)}
-.alo-plate .alo{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:none}
+.alo-plate .alo{display:block;width:100%;height:100%;object-fit:contain;flex:none}
+.alo-plate.has-tx .alo{width:auto;max-width:74%;flex:1 1 auto}
 .alo-plate .alo-tx{font-style:normal;font-weight:900;font-size:1.02em;letter-spacing:.08em;color:#14161a;line-height:1;white-space:nowrap}
 .alo-plate.film{background:none;box-shadow:none;padding:0}
 .alo-plate.film{width:100%;height:clamp(24px,3.3vw,44px)}
@@ -146,7 +147,7 @@ select#boardSel{
   box-shadow:0 0 0 1px rgba(0,0,0,.92),0 1px 0 rgba(255,255,255,.9) inset,0 -1px 3px rgba(0,0,0,.28) inset;position:relative;overflow:hidden}
 .alflap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,.22),rgba(0,0,0,.10));pointer-events:none;z-index:3}
 .alflap .alo-plate{background:none;box-shadow:none;padding:0;width:100%;height:100%}
-.alflap .alo{max-height:2.08em}
+.alflap .alo{max-height:none}
 .alflap .alo-tx{font-size:1.1em}
 .alflap .alb{font-size:1.22em;position:relative;z-index:2}
 .c-dest{min-width:0;display:flex;flex-direction:column;gap:.16em;justify-content:center}
@@ -228,7 +229,7 @@ select#boardSel{
 }
 .knType{display:flex;flex-direction:column;align-items:center;gap:.28em;flex:none;min-width:clamp(120px,16vw,244px)}
 .knType .alo-plate{width:100%;height:clamp(24px,3.7vw,52px)}
-.knType .alo-plate .alo{max-height:100%}
+.knType .alo-plate .alo{height:100%}
 .knType .alo-plate .alo-tx{font-size:clamp(11px,1.3vw,16px);letter-spacing:.1em;color:#151513}
 .knType .alb{font-size:clamp(16px,2.35vw,32px);padding:.2em .34em;box-shadow:none;border:.075em solid var(--bg);background:#fff}
 .knType .kind{font-size:clamp(7px,.82vw,9.5px);font-weight:800;letter-spacing:.16em;color:#6a6558}
@@ -275,7 +276,7 @@ select#boardSel{
 .knRow .f{font-size:clamp(8.5px,1vw,11px);font-weight:800;color:#a6b4c3;white-space:nowrap}
 .knRow .alb{font-size:clamp(7.5px,.9vw,10px)}
 .knRow .alo-plate{padding:.1em .3em}
-.knRow .alo-plate{height:clamp(13px,1.7vw,20px)}
+.knRow .alo-plate{width:6.2em;height:clamp(13px,1.7vw,20px)}
 
 /* ================= モード3 近鉄 ブラウン管 ================= */
 .crtStage{display:flex;justify-content:center}
@@ -412,7 +413,7 @@ select#boardSel{
 .mitem .k{font-size:9.5px;color:#7f8fa0;border:1px solid #263140;padding:2px 6px;border-radius:999px;white-space:nowrap}
 .mitem .alb{font-size:9px}
 .mitem .alo-plate{padding:.08em .3em}
-.mitem .alo-plate{height:14px}
+.mitem .alo-plate{width:62px;height:18px}
 .mitem .alo-plate .alo-tx{font-size:8px}
 .srcnote{font-size:10.5px;color:#72808f;line-height:1.75;margin:14px auto 0;max-width:1220px}
 .srcnote b{color:#93a5b7;font-weight:800}
@@ -446,7 +447,7 @@ select#boardSel{
   .c-tm .fc{font-size:1.6em}
   .c-flt .fc{font-size:1.22em}
   .alflap{min-width:0;width:9.2em;height:2.7em;padding:.1em .3em}
-  .alflap .alo{max-height:2.05em}
+  .alflap .alo{max-height:none}
   .alflap .alo-plate{height:100%}
   .alflap .alo-tx{font-size:.82em}
   .solAirport span{display:none}
