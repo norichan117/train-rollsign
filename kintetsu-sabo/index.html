@@ -890,7 +890,8 @@ function drawEnamel(ctx, rnd){
 }
 
 function drawEdgeLine(ctx, m){
-  // 縁の内側の細い色線
+  // 縁の内側の細い色線（白地に白線は見えないので引かない）
+  if(!m.fieldIsColor && m.ink === ENAMEL) return;
   ctx.save();
   roundRectPath(ctx, 23.5, 23.5, W-47, H-47, 6);
   ctx.strokeStyle = m.ink;
@@ -961,7 +962,8 @@ function drawShape(ctx, m, g){
 
 function drawBand(ctx, m){
   if(m.band !== "top" && m.band !== "bottom") return;
-  if(m.bandFill === "color") return;   // 色帯は地と同じなので継ぎ目を出さない
+  if(m.bandFill === "color" && m.fieldIsColor) return;   // 地と同じ色の帯は継ぎ目を出さない
+  if(m.bandFill !== "color" && !m.fieldIsColor) return;  // 白地に白帯は重ねない（境目が出る）
   ctx.save();
   roundRectPath(ctx,0,0,W,H,15);
   ctx.clip();
@@ -982,7 +984,6 @@ function drawBand(ctx, m){
   // 白帯にも汚れ・焼けを乗せる
   if(m.bandFill !== "color"){
     ctx.save();
-    ctx.beginPath(); ctx.rect(x0,y,x1-x0,BH); ctx.clip();
     for(let i=0;i<10;i++){
       const gx = x0 + rndUnit(i*5.3+11)*(x1-x0), gy = y + rndUnit(i*2.7+4)*BH;
       const rad = 26 + Math.abs(rndUnit(i*7.9+6))*90;
@@ -999,9 +1000,6 @@ function drawBand(ctx, m){
     ctx.fillStyle = lg2; ctx.fillRect(x0,y,x1-x0,BH);
     ctx.restore();
   }
-  ctx.strokeStyle = "rgba(0,0,0,.14)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x0+0.5, y+0.5, x1-x0-1, BH-1);
   ctx.restore();
 }
 
